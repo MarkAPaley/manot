@@ -10,6 +10,25 @@ tables through TDbf.
 The interface is in English by design (see "Not planned" below);
 everything typed in, printed or archived can be Hebrew, English or both.
 
+## Screenshots
+
+The same pictures as in the Microsoft Store, taken with the made-up
+demo congregation, Beth Demo: none of the names or numbers are real.
+
+![Every household in one place: People, addresses and this season's gifts, with one search box for names, streets, phones and email.](images/store-screenshots/captioned/01-households.png)
+
+![Finds the family you mean: Names that sound alike or are spelled differently all turn up: Cohen, Kohen, Cohn.](images/store-screenshots/captioned/02-search.png)
+
+![An order in a few clicks: Pick the families and groups; the running total suggests the next multiple of 18.](images/store-screenshots/captioned/03-new-order.png)
+
+![One click works out the whole season: Group orders expanded, gifts back added, baskets and money counted, and who to call listed.](images/store-screenshots/captioned/04-compute.png)
+
+![Who has paid, and who still owes: Charged, paid and balance for every household, and each total rounded up to a multiple of 18.](images/store-screenshots/captioned/05-payments.png)
+
+![Cards with every name, fitted for you: Preview any household's card, then check that every card fits before printing.](images/store-screenshots/captioned/06-cards.png)
+
+![One household, every detail: A field per line: type, status, delivery, what to do if they are away, diet and mourning.](images/store-screenshots/captioned/07-one-household.png)
+
 ## Downloads
 
 A release is these files (bundleme.sh writes them to `src/releases`, which git ignores):
