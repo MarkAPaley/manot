@@ -1,0 +1,54 @@
+# Build output (executables go to bin/<cpu>-<os>/, units to lib/)
+bin/
+lib/
+
+# Release packages, the AppImage's staging folder (bundleme.sh) and the
+# Store listing import folder (make_store_listing.py)
+/releases/
+/AppDir/
+/store-listing/
+
+# An old build that once landed next to the sources
+/manot
+
+# Compiler by-products, wherever the unit output directory points
+*.o
+*.ppu
+*.a
+*.or
+*.compiled
+*.dbg
+*.rsj
+*.rst
+*.lrt
+
+# Whole-program-optimisation feedback files (the WPO build modes' -Fw)
+*.wpo
+
+# Resources Lazarus regenerates from manot.lpi when it builds
+*.res
+
+# Lazarus per-user session files and editor backups
+*.lps
+backup/
+*.bak
+*~
+
+# Placeholder device nodes the Claude Code sandbox creates in the repo root
+/.bash_profile
+/.bashrc
+/.gitconfig
+/.gitmodules
+/.idea
+/.mcp.json
+/.profile
+/.ripgreprc
+/.vscode
+/.zprofile
+/.zshrc
+
+# Claude Code project settings (local only)
+/.claude/
+
+# graphify knowledge graph output (local only)
+/graphify-out/

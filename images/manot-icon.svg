@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- manot's icon: a Mishloach Manot gift bag holding a chocolate bar, a
+     granola bar and hamantaschen. Original artwork for manot (GPL v2 or
+     later, like the program). Render with:
+       inkscape images/manot-icon.svg -w 1024 -h 1024 -o images/manot-1024.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <g stroke="#2b1d16" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+
+    <!-- bag handles, behind the sweets -->
+    <path d="M150 262 Q150 150 256 150 Q362 150 362 262" fill="none" stroke-width="16"/>
+
+    <!-- chocolate bar, foil peeled back, standing up at the back left -->
+    <g transform="rotate(-12 170 200)">
+      <rect x="118" y="78" width="104" height="190" rx="10" fill="#6b3a1f"/>
+      <path d="M118 125 H222 M118 165 H222 M170 78 V175" fill="none" stroke="#4a2612" stroke-width="7"/>
+      <path d="M118 182 L222 168 L222 268 Q222 276 214 276 L126 276 Q118 276 118 268 Z" fill="#c9ced6"/>
+      <path d="M118 182 L222 168" fill="none"/>
+    </g>
+
+    <!-- granola bar in its wrapper, at the back right -->
+    <g transform="rotate(14 340 190)">
+      <path d="M300 70 L312 84 L300 98 L380 98 L368 84 L380 70 Z" fill="#e8a33d"/>
+      <rect x="300" y="96" width="80" height="190" rx="8" fill="#e8a33d"/>
+      <rect x="312" y="140" width="56" height="70" rx="6" fill="#f6dfa4" stroke-width="8"/>
+      <circle cx="328" cy="160" r="5" fill="#a0612c" stroke="none"/>
+      <circle cx="350" cy="174" r="5" fill="#a0612c" stroke="none"/>
+      <circle cx="334" cy="190" r="5" fill="#a0612c" stroke="none"/>
+    </g>
+
+    <!-- hamantash, in front, middle -->
+    <g transform="translate(256 172) scale(1.2)">
+      <path d="M0 -78 Q10 -78 16 -66 L74 38 Q80 50 68 54 L-68 54 Q-80 50 -74 38 L-16 -66 Q-10 -78 0 -78 Z" fill="#e9b45c"/>
+      <path d="M0 -34 L34 26 L-34 26 Z" fill="#7a2140" stroke-width="10"/>
+    </g>
+
+    <!-- the gift bag -->
+    <path d="M100 250 L412 250 L440 468 Q442 482 428 482 L84 482 Q70 482 72 468 Z" fill="#7b3fb5"/>
+    <path d="M100 250 L412 250 L416 284 L96 284 Z" fill="#9b5fd6" stroke-width="10"/>
+
+    <!-- ribbon and bow -->
+    <path d="M96 340 L416 340" fill="none" stroke="#f2c14e" stroke-width="26"/>
+    <path d="M96 340 L416 340" fill="none" stroke-width="0"/>
+    <path d="M256 340 Q214 300 196 318 Q182 338 256 340 Z" fill="#f2c14e" stroke-width="10"/>
+    <path d="M256 340 Q298 300 316 318 Q330 338 256 340 Z" fill="#f2c14e" stroke-width="10"/>
+    <path d="M256 340 L232 392 M256 340 L280 392" fill="none" stroke="#f2c14e" stroke-width="14"/>
+    <circle cx="256" cy="340" r="15" fill="#f2c14e" stroke-width="10"/>
+
+    <!-- a small Purim star on the bag -->
+    <path d="M256 412 l10 18 l20 0 l-10 17 l10 17 l-20 0 l-10 18 l-10 -18 l-20 0 l10 -17 l-10 -17 l20 0 Z" fill="#f2c14e" stroke-width="8"/>
+  </g>
+</svg>

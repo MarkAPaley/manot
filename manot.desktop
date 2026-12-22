@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=manot
+GenericName=Mishloach Manot fundraiser manager
+Comment=Run a synagogue's Mishloach Manot fundraiser
+Icon=manot
+Exec=manot
+Terminal=false
+Categories=Office;
+Keywords=Purim;mishloach;manot;synagogue;fundraiser;

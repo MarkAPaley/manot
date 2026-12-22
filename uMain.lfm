@@ -1,0 +1,1034 @@
+object frmMain: TfrmMain
+  Height = 760
+  Left = 160
+  Top = 100
+  Width = 1200
+  Caption = 'manot'
+  ClientHeight = 760
+  ClientWidth = 1200
+  LCLVersion = '4.99.0.0'
+  Menu = MainMenu1
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  Position = poScreenCenter
+  object pnlTop: TPanel
+    Height = 44
+    Left = 0
+    Top = 0
+    Width = 1200
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 44
+    ClientWidth = 1200
+    TabOrder = 0
+    object lblSynagogue: TLabel
+      Height = 44
+      Left = 8
+      Top = 0
+      Width = 46
+      Align = alLeft
+      BorderSpacing.Left = 8
+      Caption = 'manot'
+      Font.Style = [fsBold]
+      Layout = tlCenter
+      ParentFont = False
+      ShowAccelChar = False
+    end
+    object lblYear: TLabel
+      Height = 44
+      Left = 70
+      Top = 0
+      Width = 48
+      Align = alLeft
+      BorderSpacing.Left = 16
+      Caption = 'Season'
+      Layout = tlCenter
+    end
+    object lblPurim: TLabel
+      Height = 44
+      Left = 134
+      Top = 0
+      Width = 775
+      Align = alClient
+      AutoSize = False
+      BorderSpacing.Left = 16
+      Caption = 'Purim'
+      Layout = tlCenter
+      ParentShowHint = False
+      ShowHint = True
+    end
+    object btnPrevStage: TButton
+      Height = 32
+      Hint = 'Go back one stage'
+      Left = 915
+      Top = 6
+      Width = 36
+      Align = alRight
+      BorderSpacing.Around = 6
+      Caption = '<'
+      OnClick = btnPrevStageClick
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 0
+    end
+    object lblStage: TLabel
+      Height = 44
+      Left = 957
+      Top = 0
+      Width = 41
+      Align = alRight
+      BorderSpacing.Left = 4
+      BorderSpacing.Right = 4
+      Caption = 'Stage'
+      Font.Style = [fsBold]
+      Layout = tlCenter
+      ParentFont = False
+    end
+    object btnNextStage: TButton
+      Height = 32
+      Left = 1004
+      Top = 6
+      Width = 190
+      Align = alRight
+      BorderSpacing.Around = 6
+      Caption = 'Next stage >'
+      OnClick = btnNextStageClick
+      TabOrder = 1
+    end
+  end
+  object pcMain: TPageControl
+    Height = 697
+    Left = 0
+    Top = 44
+    Width = 1200
+    ActivePage = tsHouseholds
+    Align = alClient
+    OnChange = pcMainChange
+    TabIndex = 0
+    TabOrder = 1
+    object tsHouseholds: TTabSheet
+      Caption = 'Households'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlSearch: TPanel
+        Height = 666
+        Left = 0
+        Top = 0
+        Width = 400
+        Align = alLeft
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 400
+        TabOrder = 0
+        object lblSearch: TLabel
+          Height = 34
+          Left = 6
+          Top = 6
+          Width = 388
+          Align = alTop
+          BorderSpacing.Around = 6
+          Caption = 'Find a household: any part of a name (English or Hebrew), street, phone, email, or #ID.'
+          WordWrap = True
+        end
+        object edtSearch: TEdit
+          Height = 34
+          Left = 6
+          Top = 46
+          Width = 388
+          Align = alTop
+          BorderSpacing.Left = 6
+          BorderSpacing.Right = 6
+          OnChange = edtSearchChange
+          OnKeyDown = edtSearchKeyDown
+          TabOrder = 0
+        end
+        object pnlSearchButtons: TPanel
+          Height = 40
+          Left = 0
+          Top = 626
+          Width = 400
+          Align = alBottom
+          BevelOuter = bvNone
+          ClientHeight = 40
+          ClientWidth = 400
+          TabOrder = 2
+          object btnNewHousehold: TButton
+            Height = 28
+            Left = 6
+            Top = 6
+            Width = 150
+            Align = alLeft
+            BorderSpacing.Around = 6
+            Caption = 'New household'
+            OnClick = btnNewHouseholdClick
+            TabOrder = 0
+          end
+        end
+        object sgHits: TStringGrid
+          Height = 534
+          Left = 6
+          Top = 86
+          Width = 388
+          Align = alClient
+          BorderSpacing.Around = 6
+          ColCount = 3
+          FixedCols = 0
+          OnSelection = sgHitsSelection
+          Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goColSizing, goRowSelect, goSmoothScroll]
+          RowCount = 1
+          TabOrder = 1
+        end
+      end
+      object splHH: TSplitter
+        Height = 666
+        Left = 400
+        Top = 0
+        Width = 5
+      end
+      object pnlHH: TPanel
+        Height = 666
+        Left = 405
+        Top = 0
+        Width = 785
+        Align = alClient
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 785
+        TabOrder = 1
+        object navHH: TDBNavigator
+          Height = 28
+          Left = 0
+          Top = 0
+          Width = 785
+          Align = alTop
+          BevelOuter = bvNone
+          ChildSizing.ControlsPerLine = 100
+          ChildSizing.EnlargeHorizontal = crsScaleChilds
+          ChildSizing.EnlargeVertical = crsScaleChilds
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ShrinkHorizontal = crsScaleChilds
+          ChildSizing.ShrinkVertical = crsScaleChilds
+          ClientHeight = 28
+          ClientWidth = 785
+          Options = []
+          TabOrder = 0
+        end
+        object pcHHView: TPageControl
+          Height = 320
+          Left = 0
+          Top = 28
+          Width = 785
+          ActivePage = tsHHBrowse
+          Align = alTop
+          OnChanging = pcHHViewChanging
+          TabIndex = 0
+          TabOrder = 1
+          object tsHHBrowse: TTabSheet
+            Caption = 'Browse'
+            ClientHeight = 289
+            ClientWidth = 775
+            object gridHH: TDBGrid
+              Height = 289
+              Left = 0
+              Top = 0
+              Width = 775
+              Align = alClient
+              Color = clWindow
+              Columns = <>
+              OnDblClick = gridHHDblClick
+              TabOrder = 0
+            end
+          end
+          object tsHHRecord: TTabSheet
+            Caption = 'One household'
+            ClientHeight = 289
+            ClientWidth = 775
+            object lblHHRecord: TLabel
+              Height = 34
+              Left = 6
+              Top = 4
+              Width = 763
+              Align = alTop
+              BorderSpacing.Left = 6
+              BorderSpacing.Right = 6
+              BorderSpacing.Top = 4
+              Caption = 'The household picked on the Browse tab, one field per line. The buttons above move to another household; a change is saved when you press the tick or move to another household.'
+              WordWrap = True
+            end
+          end
+        end
+        object splHHDetail: TSplitter
+          Cursor = crVSplit
+          Height = 5
+          Left = 0
+          Top = 348
+          Width = 785
+          Align = alTop
+          ResizeAnchor = akTop
+        end
+        object pcHHDetail: TPageControl
+          Height = 313
+          Left = 0
+          Top = 353
+          Width = 785
+          ActivePage = tsPeople
+          Align = alClient
+          OnChange = pcHHDetailChange
+          TabIndex = 0
+          TabOrder = 2
+          object tsPeople: TTabSheet
+            Caption = 'People'
+            ClientHeight = 282
+            ClientWidth = 775
+            object navPeople: TDBNavigator
+              Height = 26
+              Left = 0
+              Top = 0
+              Width = 775
+              Align = alTop
+              BevelOuter = bvNone
+              ChildSizing.ControlsPerLine = 100
+              ChildSizing.EnlargeHorizontal = crsScaleChilds
+              ChildSizing.EnlargeVertical = crsScaleChilds
+              ChildSizing.Layout = cclLeftToRightThenTopToBottom
+              ChildSizing.ShrinkHorizontal = crsScaleChilds
+              ChildSizing.ShrinkVertical = crsScaleChilds
+              ClientHeight = 26
+              ClientWidth = 775
+              Options = []
+              TabOrder = 0
+            end
+            object gridPeople: TDBGrid
+              Height = 256
+              Left = 0
+              Top = 26
+              Width = 775
+              Align = alClient
+              Color = clWindow
+              Columns = <>
+              TabOrder = 1
+            end
+          end
+          object tsAddresses: TTabSheet
+            Caption = 'Addresses'
+            ClientHeight = 282
+            ClientWidth = 775
+            object navAddr: TDBNavigator
+              Height = 26
+              Left = 0
+              Top = 0
+              Width = 775
+              Align = alTop
+              BevelOuter = bvNone
+              ChildSizing.ControlsPerLine = 100
+              ChildSizing.EnlargeHorizontal = crsScaleChilds
+              ChildSizing.EnlargeVertical = crsScaleChilds
+              ChildSizing.Layout = cclLeftToRightThenTopToBottom
+              ChildSizing.ShrinkHorizontal = crsScaleChilds
+              ChildSizing.ShrinkVertical = crsScaleChilds
+              ClientHeight = 26
+              ClientWidth = 775
+              Options = []
+              TabOrder = 0
+            end
+            object gridAddr: TDBGrid
+              Height = 256
+              Left = 0
+              Top = 26
+              Width = 775
+              Align = alClient
+              Color = clWindow
+              Columns = <>
+              TabOrder = 1
+            end
+          end
+          object tsHHOrders: TTabSheet
+            Caption = 'This season''s gifts'
+            ClientHeight = 282
+            ClientWidth = 775
+            object memoHHOrders: TMemo
+              Height = 282
+              Left = 0
+              Top = 0
+              Width = 775
+              Align = alClient
+              ReadOnly = True
+              ScrollBars = ssAutoBoth
+              TabOrder = 0
+              WordWrap = False
+            end
+          end
+        end
+      end
+    end
+    object tsGroups: TTabSheet
+      Caption = 'Groups'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlGroupsLeft: TPanel
+        Height = 666
+        Left = 0
+        Top = 0
+        Width = 620
+        Align = alLeft
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 620
+        TabOrder = 0
+        object navGroups: TDBNavigator
+          Height = 28
+          Left = 0
+          Top = 0
+          Width = 620
+          Align = alTop
+          BevelOuter = bvNone
+          ChildSizing.ControlsPerLine = 100
+          ChildSizing.EnlargeHorizontal = crsScaleChilds
+          ChildSizing.EnlargeVertical = crsScaleChilds
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ShrinkHorizontal = crsScaleChilds
+          ChildSizing.ShrinkVertical = crsScaleChilds
+          ClientHeight = 28
+          ClientWidth = 620
+          Options = []
+          TabOrder = 0
+        end
+        object gridGroups: TDBGrid
+          Height = 638
+          Left = 0
+          Top = 28
+          Width = 620
+          Align = alClient
+          Color = clWindow
+          Columns = <>
+          TabOrder = 1
+        end
+      end
+      object splGroups: TSplitter
+        Height = 666
+        Left = 620
+        Top = 0
+        Width = 5
+      end
+      object pnlMembers: TPanel
+        Height = 666
+        Left = 625
+        Top = 0
+        Width = 565
+        Align = alClient
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 565
+        TabOrder = 1
+        object lblMembers: TLabel
+          Height = 17
+          Left = 6
+          Top = 6
+          Width = 553
+          Align = alTop
+          BorderSpacing.Around = 6
+          Caption = 'Members'
+          ShowAccelChar = False
+        end
+        object pnlMemberButtons: TPanel
+          Height = 40
+          Left = 0
+          Top = 626
+          Width = 565
+          Align = alBottom
+          BevelOuter = bvNone
+          ClientHeight = 40
+          ClientWidth = 565
+          TabOrder = 1
+          object btnAddMembers: TButton
+            Height = 28
+            Left = 6
+            Top = 6
+            Width = 140
+            Align = alLeft
+            BorderSpacing.Around = 6
+            Caption = 'Add members...'
+            OnClick = btnAddMembersClick
+            TabOrder = 0
+          end
+          object btnRemoveMember: TButton
+            Height = 28
+            Left = 152
+            Top = 6
+            Width = 100
+            Align = alLeft
+            BorderSpacing.Around = 6
+            Caption = 'Remove'
+            OnClick = btnRemoveMemberClick
+            TabOrder = 1
+          end
+        end
+        object lbMembers: TListBox
+          Height = 591
+          Left = 6
+          Top = 29
+          Width = 553
+          Align = alClient
+          BorderSpacing.Around = 6
+          ItemHeight = 0
+          TabOrder = 0
+          TopIndex = -1
+        end
+      end
+    end
+    object tsOrders: TTabSheet
+      Caption = 'Orders'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlOrdersTop: TPanel
+        Height = 40
+        Left = 0
+        Top = 0
+        Width = 1190
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 40
+        ClientWidth = 1190
+        TabOrder = 0
+        object btnNewOrder: TButton
+          Height = 28
+          Left = 6
+          Top = 6
+          Width = 120
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'New order...'
+          OnClick = btnNewOrderClick
+          TabOrder = 0
+        end
+        object btnImport: TButton
+          Height = 28
+          Left = 132
+          Top = 6
+          Width = 230
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Import order forms (CSV)...'
+          OnClick = btnImportClick
+          TabOrder = 1
+        end
+        object btnDeleteOrder: TButton
+          Height = 28
+          Left = 368
+          Top = 6
+          Width = 120
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Delete order'
+          OnClick = btnDeleteOrderClick
+          TabOrder = 2
+        end
+        object cbOrderFilter: TComboBox
+          Height = 28
+          Left = 494
+          Top = 6
+          Width = 200
+          Align = alLeft
+          BorderSpacing.Around = 6
+          ItemHeight = 0
+          Items.Strings = (
+            'All'
+            'Orders only'
+            'Reciprocal'
+            'Through groups'
+            'Held over a cap'
+            'Late'
+          )
+          OnChange = cbOrderFilterChange
+          Style = csDropDownList
+          TabOrder = 3
+        end
+        object lblOrderCount: TLabel
+          Height = 40
+          Left = 700
+          Top = 0
+          Width = 490
+          Align = alClient
+          BorderSpacing.Left = 6
+          Layout = tlCenter
+        end
+      end
+      object sgOrders: TStringGrid
+        Height = 626
+        Left = 0
+        Top = 40
+        Width = 1190
+        Align = alClient
+        FixedCols = 0
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goColSizing, goRowSelect, goSmoothScroll]
+        RowCount = 1
+        TabOrder = 1
+      end
+    end
+    object tsCompute: TTabSheet
+      Caption = 'Compute'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlComputeTop: TPanel
+        Height = 48
+        Left = 0
+        Top = 0
+        Width = 1190
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 48
+        ClientWidth = 1190
+        TabOrder = 0
+        object btnCompute: TButton
+          Height = 36
+          Left = 6
+          Top = 6
+          Width = 140
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Compute'
+          Font.Style = [fsBold]
+          OnClick = btnComputeClick
+          ParentFont = False
+          TabOrder = 0
+        end
+        object lblComputeHint: TLabel
+          Height = 48
+          Left = 152
+          Top = 0
+          Width = 1038
+          Align = alClient
+          BorderSpacing.Left = 6
+          Caption = 'Expands group orders, adds reciprocal gifts (with caps), counts baskets and money, and lists what needs attention. Safe to run as often as you like: only the computed orders are rewritten.'
+          Layout = tlCenter
+          WordWrap = True
+        end
+      end
+      object memoReport: TMemo
+        Height = 618
+        Left = 0
+        Top = 48
+        Width = 1190
+        Align = alClient
+        ReadOnly = True
+        ScrollBars = ssAutoBoth
+        TabOrder = 1
+        WordWrap = False
+      end
+    end
+    object tsPayments: TTabSheet
+      Caption = 'Payments'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlPayTop: TPanel
+        Height = 40
+        Left = 0
+        Top = 0
+        Width = 1190
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 40
+        ClientWidth = 1190
+        TabOrder = 0
+        object btnRecordPayment: TButton
+          Height = 28
+          Left = 6
+          Top = 6
+          Width = 160
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Record payment...'
+          OnClick = btnRecordPaymentClick
+          TabOrder = 0
+        end
+        object btnRefreshBalances: TButton
+          Height = 28
+          Left = 172
+          Top = 6
+          Width = 120
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Recalculate'
+          OnClick = btnRefreshBalancesClick
+          TabOrder = 1
+        end
+        object cbBalanceFilter: TComboBox
+          Height = 28
+          Left = 298
+          Top = 6
+          Width = 180
+          Align = alLeft
+          BorderSpacing.Around = 6
+          ItemHeight = 0
+          Items.Strings = (
+            'Everyone'
+            'Owes money'
+            'Paid in full'
+            'In credit'
+            'Held over a cap'
+          )
+          OnChange = cbBalanceFilterChange
+          Style = csDropDownList
+          TabOrder = 2
+        end
+        object lblBalanceTotals: TLabel
+          Height = 40
+          Left = 484
+          Top = 0
+          Width = 706
+          Align = alClient
+          BorderSpacing.Left = 6
+          Layout = tlCenter
+        end
+      end
+      object sgBalances: TStringGrid
+        Height = 386
+        Left = 0
+        Top = 40
+        Width = 1190
+        Align = alClient
+        FixedCols = 0
+        OnDblClick = sgBalancesDblClick
+        Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goColSizing, goRowSelect, goSmoothScroll]
+        RowCount = 1
+        TabOrder = 1
+      end
+      object splPay: TSplitter
+        Cursor = crVSplit
+        Height = 5
+        Left = 0
+        Top = 426
+        Width = 1190
+        Align = alBottom
+        ResizeAnchor = akBottom
+      end
+      object navPayments: TDBNavigator
+        Height = 26
+        Left = 0
+        Top = 431
+        Width = 1190
+        Align = alBottom
+        BevelOuter = bvNone
+        ChildSizing.ControlsPerLine = 100
+        ChildSizing.EnlargeHorizontal = crsScaleChilds
+        ChildSizing.EnlargeVertical = crsScaleChilds
+        ChildSizing.Layout = cclLeftToRightThenTopToBottom
+        ChildSizing.ShrinkHorizontal = crsScaleChilds
+        ChildSizing.ShrinkVertical = crsScaleChilds
+        ClientHeight = 26
+        ClientWidth = 1190
+        Options = []
+        TabOrder = 2
+      end
+      object gridPayments: TDBGrid
+        Height = 209
+        Left = 0
+        Top = 457
+        Width = 1190
+        Align = alBottom
+        Color = clWindow
+        Columns = <>
+        TabOrder = 3
+      end
+    end
+    object tsBaskets: TTabSheet
+      Caption = 'Baskets'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlBasketsLeft: TPanel
+        Height = 666
+        Left = 0
+        Top = 0
+        Width = 560
+        Align = alLeft
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 560
+        TabOrder = 0
+        object navBaskets: TDBNavigator
+          Height = 26
+          Left = 0
+          Top = 0
+          Width = 560
+          Align = alTop
+          BevelOuter = bvNone
+          ChildSizing.ControlsPerLine = 100
+          ChildSizing.EnlargeHorizontal = crsScaleChilds
+          ChildSizing.EnlargeVertical = crsScaleChilds
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ShrinkHorizontal = crsScaleChilds
+          ChildSizing.ShrinkVertical = crsScaleChilds
+          ClientHeight = 26
+          ClientWidth = 560
+          Options = []
+          TabOrder = 0
+        end
+        object gridBaskets: TDBGrid
+          Height = 180
+          Left = 0
+          Top = 26
+          Width = 560
+          Align = alTop
+          Color = clWindow
+          Columns = <>
+          TabOrder = 1
+        end
+        object navBom: TDBNavigator
+          Height = 26
+          Left = 0
+          Top = 206
+          Width = 560
+          Align = alTop
+          BevelOuter = bvNone
+          ChildSizing.ControlsPerLine = 100
+          ChildSizing.EnlargeHorizontal = crsScaleChilds
+          ChildSizing.EnlargeVertical = crsScaleChilds
+          ChildSizing.Layout = cclLeftToRightThenTopToBottom
+          ChildSizing.ShrinkHorizontal = crsScaleChilds
+          ChildSizing.ShrinkVertical = crsScaleChilds
+          ClientHeight = 26
+          ClientWidth = 560
+          Options = []
+          TabOrder = 2
+        end
+        object gridBom: TDBGrid
+          Height = 434
+          Left = 0
+          Top = 232
+          Width = 560
+          Align = alClient
+          Color = clWindow
+          Columns = <>
+          TabOrder = 3
+        end
+      end
+      object splBaskets: TSplitter
+        Height = 666
+        Left = 560
+        Top = 0
+        Width = 5
+      end
+      object pnlShopping: TPanel
+        Height = 666
+        Left = 565
+        Top = 0
+        Width = 625
+        Align = alClient
+        BevelOuter = bvNone
+        ClientHeight = 666
+        ClientWidth = 625
+        TabOrder = 1
+        object btnShopping: TButton
+          Height = 30
+          Left = 6
+          Top = 6
+          Width = 613
+          Align = alTop
+          BorderSpacing.Around = 6
+          Caption = 'Make the shopping list (uses the last Compute)'
+          OnClick = btnShoppingClick
+          TabOrder = 0
+        end
+        object memoShopping: TMemo
+          Height = 618
+          Left = 6
+          Top = 42
+          Width = 613
+          Align = alClient
+          BorderSpacing.Around = 6
+          ReadOnly = True
+          ScrollBars = ssAutoBoth
+          TabOrder = 1
+          WordWrap = False
+        end
+      end
+    end
+    object tsSettings: TTabSheet
+      Caption = 'Settings'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object pnlSettingsTop: TPanel
+        Height = 44
+        Left = 0
+        Top = 0
+        Width = 1190
+        Align = alTop
+        BevelOuter = bvNone
+        ClientHeight = 44
+        ClientWidth = 1190
+        TabOrder = 0
+        object lblYearCaption: TLabel
+          Height = 44
+          Left = 6
+          Top = 0
+          Width = 110
+          Align = alLeft
+          BorderSpacing.Left = 6
+          Caption = 'Working season:'
+          Layout = tlCenter
+        end
+        object seYear: TSpinEdit
+          Height = 28
+          Left = 124
+          Top = 8
+          Width = 80
+          Align = alLeft
+          BorderSpacing.Around = 8
+          MaxValue = 2200
+          MinValue = 2000
+          TabOrder = 0
+          Value = 2027
+        end
+        object btnSetYear: TButton
+          Height = 32
+          Left = 212
+          Top = 6
+          Width = 120
+          Align = alLeft
+          BorderSpacing.Around = 6
+          Caption = 'Switch season'
+          OnClick = btnSetYearClick
+          TabOrder = 1
+        end
+        object btnSaveSettings: TButton
+          Height = 32
+          Left = 1050
+          Top = 6
+          Width = 134
+          Align = alRight
+          BorderSpacing.Around = 6
+          Caption = 'Save settings'
+          Font.Style = [fsBold]
+          OnClick = btnSaveSettingsClick
+          ParentFont = False
+          TabOrder = 2
+        end
+        object lblSettingsHint: TLabel
+          Height = 44
+          Left = 338
+          Top = 0
+          Width = 706
+          Align = alClient
+          BorderSpacing.Left = 6
+          Layout = tlCenter
+          WordWrap = True
+        end
+      end
+      object vleSettings: TValueListEditor
+        Height = 622
+        Left = 0
+        Top = 44
+        Width = 1190
+        Align = alClient
+        RowCount = 2
+        TabOrder = 1
+        TitleCaptions.Strings = (
+          'Setting'
+          'Value'
+        )
+        ColWidths = (
+          64
+          1122
+        )
+      end
+    end
+    object tsLog: TTabSheet
+      Caption = 'Log'
+      ClientHeight = 666
+      ClientWidth = 1190
+      object gridLog: TDBGrid
+        Height = 666
+        Left = 0
+        Top = 0
+        Width = 1190
+        Align = alClient
+        Color = clWindow
+        Columns = <>
+        ReadOnly = True
+        TabOrder = 0
+      end
+    end
+  end
+  object StatusBar1: TStatusBar
+    Height = 19
+    Left = 0
+    Top = 741
+    Width = 1200
+    Panels = <>
+  end
+  object MainMenu1: TMainMenu
+    Left = 980
+    Top = 120
+    object mnuFile: TMenuItem
+      Caption = '&File'
+      object mnuOpen: TMenuItem
+        Caption = '&Open data folder...'
+        OnClick = mnuOpenClick
+      end
+      object mnuDemo: TMenuItem
+        Caption = 'Create a &demo congregation...'
+        OnClick = mnuDemoClick
+      end
+      object mnuExportCSV: TMenuItem
+        Caption = '&Export all tables to CSV...'
+        OnClick = mnuExportCSVClick
+      end
+      object mnuPack: TMenuItem
+        Caption = '&Pack tables'
+        OnClick = mnuPackClick
+      end
+      object mnuSep1: TMenuItem
+        Caption = '-'
+      end
+      object mnuExit: TMenuItem
+        Caption = 'E&xit'
+        OnClick = mnuExitClick
+      end
+    end
+    object mnuTools: TMenuItem
+      Caption = '&Tools'
+      object mnuCompute: TMenuItem
+        Caption = '&Compute now'
+        OnClick = mnuComputeClick
+        ShortCut = 116
+      end
+      object mnuRebuildKeys: TMenuItem
+        Caption = 'Rebuild &search keys'
+        OnClick = mnuRebuildKeysClick
+      end
+    end
+    object mnuHelp: TMenuItem
+      Caption = '&Help'
+      object mnuLicense: TMenuItem
+        Caption = '&License'
+        OnClick = mnuLicenseClick
+      end
+      object mnuPrivacy: TMenuItem
+        Caption = '&Privacy policy'
+        OnClick = mnuPrivacyClick
+      end
+      object mnuHelpSep: TMenuItem
+        Caption = '-'
+      end
+      object mnuAbout: TMenuItem
+        Caption = '&About manot'
+        OnClick = mnuAboutClick
+      end
+    end
+  end
+  object tmrIndex: TTimer
+    Enabled = False
+    Interval = 700
+    OnTimer = tmrIndexTimer
+    Left = 1040
+    Top = 120
+  end
+  object tmrSearch: TTimer
+    Enabled = False
+    Interval = 180
+    OnTimer = tmrSearchTimer
+    Left = 1100
+    Top = 120
+  end
+end

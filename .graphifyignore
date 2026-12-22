@@ -1,0 +1,3 @@
+# build output from lazbuild (copies of sources, binaries)
+lib/
+bin/

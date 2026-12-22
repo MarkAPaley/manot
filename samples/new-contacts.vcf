@@ -1,0 +1,21 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Noa & Ari Brand-New
+N:Brand-New;Noa & Ari;;;
+EMAIL:noa@brandnew.example
+TEL;TYPE=CELL:201-555-0999
+ADR;TYPE=HOME:;;77 Willow Way;Springfield;NJ;07001;USA
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Benjamin Rosenbaum
+N:Rosenbaum;Benjamin;;;
+EMAIL:benjamin.rosenbaum1@example.org
+TEL;TYPE=CELL:973-555-0101
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moshe Rosenberg
+N:Rosenberg;Moshe;;;
+EMAIL:mr@another.example
+END:VCARD

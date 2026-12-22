@@ -1,0 +1,25 @@
+manot 1.0 - sample output (made-up demo congregation; nothing here is real)
+
+route-map/route-map.html   the demo's 19 delivery routes planned by map. Open
+                           it in a web browser (keep the assets and fonts
+                           folders next to it). The streets come from
+                           OpenStreetMap, so it needs the internet; the demo
+                           addresses are invented, so their positions are an
+                           invented grid laid over a real town.
+driver-sheets-by-map.pdf   one page per route, stops in driving order, the
+                           route's distance, Google Maps QR codes
+demo-households.vcf        the demo's current households (not those deceased
+                           or moved away) exported as contacts
+                           (File > Export all households as contacts)
+new-contacts.vcf           three contacts to try File > Import contacts with,
+                           on a demo congregation: one new family, one that
+                           matches by email (adds a phone), one by name
+                           (adds an email)
+screenshots/               the File menu, the watched folder offering a file,
+                           the contacts review window, the Print tab's route
+                           planning, and the route map (the Linux build,
+                           with manot's standard fonts)
+
+All of it comes from File > Create a demo congregation, through the same
+routines the program's menus use; tests/samplegen.lpr makes the files again
+and says how the screenshots were taken.

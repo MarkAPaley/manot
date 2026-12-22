@@ -1,0 +1,16 @@
+Package/Identity/Name
+28112MarkAPaleySoftware.manotMishloachManotManager
+Package/Identity/Publisher
+CN=C2D6BF2F-AF54-4772-A100-2AFC9AF9495D
+Package/Properties/PublisherDisplayName
+Mark A Paley Software
+Package Family Name (PFN)
+28112MarkAPaleySoftware.manotMishloachManotManager_pg94yt9yeyxj0
+Package SID
+S-1-15-2-467986785-4220509148-359236057-3968611565-1625243746-88617053-1524545618
+Store ID
+9NZM99Z1CMN3
+Store deep link
+Available after the product is live
+Web Store URL
+Available after the product is live

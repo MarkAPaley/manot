@@ -1,0 +1,35 @@
+manot - Mishloach Manot fundraiser manager
+
+Copyright (C) 2026 Mark A Paley
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0.html>.
+
+TAccessDbf, CheckDbfFileAccess, TFilePath.Combine, CombinePath and the sb()
+string builders are adapted from filey (same author, same licence).
+
+Bundled with manot, under their own licences (both compatible with the GPL):
+
+* fonts/ - Frank Ruhl Libre, Heebo, Rubik, Suez One, Amatic SC and Noto
+  Serif Hebrew, from the Fontsource packages of the Google Fonts releases.
+  SIL Open Font License 1.1; each font's copyright notice and licence text
+  is in fonts/licenses/.
+* assets/qrcode.js and assets/qrcode_UTF8.js - QR Code Generator for
+  JavaScript, (c) 2009, 2011 Kazuhiko Arase, MIT licence (see
+  assets/qrcode-LICENSE.txt). "QR Code" is a registered trademark of DENSO
+  WAVE INCORPORATED.
+
+* assets/leaflet/ - Leaflet 1.9.4, (c) 2010-2023 Volodymyr Agafonkin,
+  (c) 2010-2011 CloudMade, BSD 2-Clause licence (assets/leaflet/
+  LICENSE-leaflet.txt). The route map's street tiles are loaded from
+  OpenStreetMap when the map is opened: (c) OpenStreetMap contributors,
+  ODbL (https://www.openstreetmap.org/copyright).
+
+assets/manot-cards.js is part of manot (GPL, as above).
+
+Map locations come from the U.S. Census Bureau's geocoder
+(https://geocoding.geo.census.gov), a free public service; manot is not
+endorsed by the Census Bureau.

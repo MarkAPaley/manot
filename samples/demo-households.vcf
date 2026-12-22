@@ -1,0 +1,3736 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosenbaum Family
+N:Rosenbaum;Benjamin & Miriam;;;
+EMAIL;TYPE=INTERNET:benjamin.rosenbaum1@example.org
+TEL;TYPE=VOICE:(201) 555-0101
+ADR;TYPE=HOME:;;11 Maple Ave;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #1 (Rosenbaum\, Benjamin & Miriam)
+X-MANOT-ID:1
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Rosenberg\, Moshe & Elizabeth
+N:Rosenberg;Moshe & Elizabeth;;;
+EMAIL;TYPE=INTERNET:moshe.rosenberg2@example.org
+TEL;TYPE=VOICE:(201) 555-0163
+ADR;TYPE=HOME:;;12 Maple Ave;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #2 (Rosenberg\, Moshe & Elizabeth)
+X-MANOT-ID:2
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosenfelds and the bunnies
+N:Rosenfeld;Aaron & Esther;;;
+EMAIL;TYPE=INTERNET:aaron.rosenfeld3@example.org
+TEL;TYPE=VOICE:(201) 555-0126
+ADR;TYPE=HOME:;;13 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #3 (Rosenfeld\, Aaron & Esther)
+X-MANOT-ID:3
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Ichabod Ferguson (formerly "I have forgotten")
+N:Ferguson;Ichabod;;;
+EMAIL;TYPE=INTERNET:ichabod.ferguson4@example.org
+TEL;TYPE=VOICE:(201) 555-0169
+ADR;TYPE=HOME:;;631 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #4 (Ferguson\, Rose)
+X-MANOT-ID:4
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Zucker Family
+N:Zucker;Ari & Dina;;;
+EMAIL;TYPE=INTERNET:ari.zucker5@example.org
+TEL;TYPE=VOICE:(201) 555-0166
+ADR;TYPE=HOME:;;328 Elm St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #5 (Zucker\, Ari & Dina)
+X-MANOT-ID:5
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Gordon\, Samuel & Rivka
+N:Gordon;Samuel & Rivka;;;
+EMAIL;TYPE=INTERNET:samuel.gordon7@example.org
+TEL;TYPE=VOICE:(201) 555-0137
+ADR;TYPE=HOME:;;139 Hillcrest Dr;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #7 (Gordon\, Samuel & Rivka)
+X-MANOT-ID:7
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Liebermans and all our pets
+N:Lieberman;Adam;;;
+EMAIL;TYPE=INTERNET:adam.lieberman8@example.org
+TEL;TYPE=VOICE:(201) 555-0186
+ADR;TYPE=HOME:;;69 Maple Ave;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #8 (Lieberman\, Adam)
+X-MANOT-ID:8
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fines and our goldfish
+N:Fine;William;;;
+EMAIL;TYPE=INTERNET:william.fine10@example.org
+TEL;TYPE=VOICE:(201) 555-0197
+ADR;TYPE=HOME:;;820 Birch Rd;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #10 (Fine\, William)
+X-MANOT-ID:10
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Zucker Family
+N:Zucker;Aaron & Chaya;;;
+EMAIL;TYPE=INTERNET:aaron.zucker11@example.org
+TEL;TYPE=VOICE:(201) 555-0197
+ADR;TYPE=HOME:;;160 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #11 (Zucker\, Aaron & Chaya)
+X-MANOT-ID:11
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Feldman Family · משפחת Feldman
+N:Feldman;Aaron & Rachel;;;
+EMAIL;TYPE=INTERNET:aaron.feldman12@example.org
+TEL;TYPE=VOICE:(201) 555-0153
+ADR;TYPE=HOME:;;212 Maple Ave;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #12 (Feldman\, Aaron & Rachel)
+X-MANOT-ID:12
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jonathan & Yael Shapiro
+N:Shapiro;Jonathan;;;
+EMAIL;TYPE=INTERNET:jonathan.shapiro13@example.org
+TEL;TYPE=VOICE:(201) 555-0176
+ADR;TYPE=HOME:;;300 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #13 (Shapiro\, Jonathan)
+X-MANOT-ID:13
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Samuel & Esther Silver
+N:Silver;Samuel;;;
+EMAIL;TYPE=INTERNET:samuel.silver14@example.org
+TEL;TYPE=VOICE:(201) 555-0145
+ADR;TYPE=HOME:;;176 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #14 (Silver\, Samuel)
+X-MANOT-ID:14
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת פרידמן
+N:פרידמן;יוסף;;;
+EMAIL;TYPE=INTERNET:family15@example.org
+TEL;TYPE=VOICE:(201) 555-0107
+ADR;TYPE=HOME:;;306 Park Pl;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #15 (פרידמן\, יוסף ורחל)
+X-MANOT-ID:15
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levys and the bunnies
+N:Levy;William & Sarah;;;
+EMAIL;TYPE=INTERNET:william.levy16@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;722 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #16 (Levy\, William & Sarah)
+X-MANOT-ID:16
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weiss Family
+N:Weiss;Jacob & Tova;;;
+EMAIL;TYPE=INTERNET:jacob.weiss17@example.org
+TEL;TYPE=VOICE:(201) 555-0188
+ADR;TYPE=HOME:;;253 Park Pl;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #17 (Weiss\, Jacob & Tova)
+X-MANOT-ID:17
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Kaplan\, Sarah
+N:Kaplan;Michael;;;
+EMAIL;TYPE=INTERNET:michael.kaplan18@example.org
+TEL;TYPE=VOICE:(201) 555-0139
+ADR;TYPE=HOME:;;487 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #18 (Kaplan\, Sarah)
+X-MANOT-ID:18
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Marcus\, Daniel & Susan
+N:Marcus;Daniel & Susan;;;
+EMAIL;TYPE=INTERNET:daniel.marcus19@example.org
+TEL;TYPE=VOICE:(201) 555-0124
+ADR;TYPE=HOME:;;679 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #19 (Marcus\, Daniel & Susan)
+X-MANOT-ID:19
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת פרץ
+N:פרץ;משה;;;
+EMAIL;TYPE=INTERNET:family20@example.org
+TEL;TYPE=VOICE:(201) 555-0193
+ADR;TYPE=HOME:;;22 Park Pl;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #20 (פרץ\, משה ומרים)
+X-MANOT-ID:20
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bernstein Family
+N:Bernstein;Adam & Deborah;;;
+EMAIL;TYPE=INTERNET:adam.bernstein21@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;715 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #21 (Bernstein\, Adam & Deborah)
+X-MANOT-ID:21
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:William & Judith Perlman
+N:Perlman;William;;;
+EMAIL;TYPE=INTERNET:william.perlman22@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;478 Willow Way;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #22 (Perlman\, William)
+X-MANOT-ID:22
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Daniel & Miriam Rosen
+N:Rosen;Daniel;;;
+EMAIL;TYPE=INTERNET:daniel.rosen23@example.org
+TEL;TYPE=VOICE:(201) 555-0194
+ADR;TYPE=HOME:;;267 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #23 (Rosen\, Daniel)
+X-MANOT-ID:23
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Marcuss and the bunnies
+N:Marcus;Noah & Judith;;;
+EMAIL;TYPE=INTERNET:noah.marcus24@example.org
+TEL;TYPE=VOICE:(201) 555-0151
+ADR;TYPE=HOME:;;587 Park Pl;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #24 (Marcus\, Noah & Judith)
+X-MANOT-ID:24
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bernstein Family · משפחת Bernstein
+N:Bernstein;Robert & Sarah;;;
+EMAIL;TYPE=INTERNET:robert.bernstein25@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;848 Birch Rd;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #25 (Bernstein\, Robert & Sarah)
+X-MANOT-ID:25
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Reich Family
+N:Reich;Isaac & Sarah;;;
+EMAIL;TYPE=INTERNET:isaac.reich26@example.org
+TEL;TYPE=VOICE:(201) 555-0197
+ADR;TYPE=HOME:;;535 Birch Rd;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #26 (Reich\, Isaac & Sarah)
+X-MANOT-ID:26
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Frank Family
+N:Frank;Isaac & Dina;;;
+EMAIL;TYPE=INTERNET:isaac.frank27@example.org
+TEL;TYPE=VOICE:(201) 555-0149
+ADR;TYPE=HOME:;;296 Cedar Ln;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #27 (Frank\, Isaac & Dina)
+X-MANOT-ID:27
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Friedman\, Isaac & Yael
+N:Friedman;Isaac & Yael;;;
+EMAIL;TYPE=INTERNET:isaac.friedman28@example.org
+TEL;TYPE=VOICE:(201) 555-0157
+ADR;TYPE=HOME:;;148 Willow Way;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #28 (Friedman\, Isaac & Yael)
+X-MANOT-ID:28
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Eli & Ruth Weinberg
+N:Weinberg;Eli & Ruth;;;
+EMAIL;TYPE=INTERNET:eli.weinberg29@example.org
+TEL;TYPE=VOICE:(201) 555-0162
+ADR;TYPE=HOME:;;175 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #29 (Weinberg\, Eli & Ruth)
+X-MANOT-ID:29
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bernstein Family
+N:Bernstein;Benjamin & Rebecca;;;
+EMAIL;TYPE=INTERNET:benjamin.bernstein30@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;134 Hillcrest Dr;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #30 (Bernstein\, Benjamin & Rebecca)
+X-MANOT-ID:30
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:David & Chaya Stern
+N:Stern;David;;;
+EMAIL;TYPE=INTERNET:david.stern31@example.org
+TEL;TYPE=VOICE:(201) 555-0186
+ADR;TYPE=HOME:;;413 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #31 (Stern\, David)
+X-MANOT-ID:31
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Berger\, William
+N:Berger;William;;;
+EMAIL;TYPE=INTERNET:william.berger32@example.org
+TEL;TYPE=VOICE:(201) 555-0168
+ADR;TYPE=HOME:;;581 Maple Ave;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #32 (Berger\, William)
+X-MANOT-ID:32
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Stern Family
+N:Stern;Joseph & Hannah;;;
+EMAIL;TYPE=INTERNET:joseph.stern33@example.org
+TEL;TYPE=VOICE:(201) 555-0183
+ADR;TYPE=HOME:;;506 Hillcrest Dr;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #33 (Stern\, Joseph & Hannah)
+X-MANOT-ID:33
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Baron\, Aaron
+N:Baron;Aaron;;;
+EMAIL;TYPE=INTERNET:aaron.baron34@example.org
+TEL;TYPE=VOICE:(201) 555-0126
+ADR;TYPE=HOME:;;894 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #34 (Baron\, Aaron)
+X-MANOT-ID:34
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Silvers and our dog Biscuit
+N:Silver;Aaron & Elizabeth;;;
+EMAIL;TYPE=INTERNET:aaron.silver35@example.org
+TEL;TYPE=VOICE:(201) 555-0134
+ADR;TYPE=HOME:;;316 Park Pl;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #35 (Silver\, Aaron & Elizabeth)
+X-MANOT-ID:35
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Noah & Esther Diamond
+N:Diamond;Noah & Esther;;;
+EMAIL;TYPE=INTERNET:noah.diamond36@example.org
+TEL;TYPE=VOICE:(201) 555-0102
+ADR;TYPE=HOME:;;197 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #36 (Diamond\, Noah & Esther)
+X-MANOT-ID:36
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Hirsch Family
+N:Hirsch;Ari & Leah;;;
+EMAIL;TYPE=INTERNET:ari.hirsch37@example.org
+TEL;TYPE=VOICE:(201) 555-0121
+ADR;TYPE=HOME:;;894 Hillcrest Dr;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #37 (Hirsch\, Ari & Leah)
+X-MANOT-ID:37
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Stern\, Eli & Ruth
+N:Stern;Eli & Ruth;;;
+EMAIL;TYPE=INTERNET:eli.stern38@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;782 Birch Rd;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #38 (Stern\, Eli & Ruth)
+X-MANOT-ID:38
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Siegels and our goldfish
+N:Siegel;Benjamin & Judith;;;
+EMAIL;TYPE=INTERNET:benjamin.siegel39@example.org
+TEL;TYPE=VOICE:(201) 555-0121
+ADR;TYPE=HOME:;;870 Park Pl;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #39 (Siegel\, Benjamin & Judith)
+X-MANOT-ID:39
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Aaron & Rebecca Gordon
+N:Gordon;Aaron & Rebecca;;;
+EMAIL;TYPE=INTERNET:aaron.gordon40@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;149 Willow Way;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #40 (Gordon\, Aaron & Rebecca)
+X-MANOT-ID:40
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Cantors and the bunnies
+N:Cantor;Jacob & Rachel;;;
+EMAIL;TYPE=INTERNET:jacob.cantor41@example.org
+TEL;TYPE=VOICE:(201) 555-0190
+ADR;TYPE=HOME:;;205 Cedar Ln;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #41 (Cantor\, Jacob & Rachel)
+X-MANOT-ID:41
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bergers and Rugelach the dog
+N:Berger;Avi;;;
+EMAIL;TYPE=INTERNET:avi.berger42@example.org
+TEL;TYPE=VOICE:(201) 555-0138
+ADR;TYPE=HOME:;;838 Birch Rd;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #42 (Berger\, Leah)
+X-MANOT-ID:42
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levi Family
+N:Levi;Jacob;;;
+EMAIL;TYPE=INTERNET:jacob.levi43@example.org
+TEL;TYPE=VOICE:(201) 555-0169
+ADR;TYPE=HOME:;;336 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #43 (Levi\, Miriam)
+X-MANOT-ID:43
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Joseph & Leah Kaplan
+N:Kaplan;Joseph & Leah;;;
+EMAIL;TYPE=INTERNET:joseph.kaplan44@example.org
+TEL;TYPE=VOICE:(201) 555-0199
+ADR;TYPE=HOME:;;891 Birch Rd;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #44 (Kaplan\, Joseph & Leah)
+X-MANOT-ID:44
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Zuckers and Rugelach the dog
+N:Zucker;Daniel & Tova;;;
+EMAIL;TYPE=INTERNET:daniel.zucker45@example.org
+TEL;TYPE=VOICE:(201) 555-0151
+ADR;TYPE=HOME:;;287 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #45 (Zucker\, Daniel & Tova)
+X-MANOT-ID:45
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family
+N:Strauss;Joseph & Dina;;;
+EMAIL;TYPE=INTERNET:joseph.strauss46@example.org
+TEL;TYPE=VOICE:(201) 555-0164
+ADR;TYPE=HOME:;;143 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #46 (Strauss\, Joseph & Dina)
+X-MANOT-ID:46
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Landau\, Ari & Deborah
+N:Landau;Ari & Deborah;;;
+EMAIL;TYPE=INTERNET:ari.landau47@example.org
+TEL;TYPE=VOICE:(201) 555-0148
+ADR;TYPE=HOME:;;138 Elm St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #47 (Landau\, Ari & Deborah)
+X-MANOT-ID:47
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Epsteins and the bunnies
+N:Epstein;Joseph & Dina;;;
+EMAIL;TYPE=INTERNET:joseph.epstein48@example.org
+TEL;TYPE=VOICE:(201) 555-0111
+ADR;TYPE=HOME:;;267 Willow Way;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #48 (Epstein\, Joseph & Dina)
+X-MANOT-ID:48
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Moskovitz Family · משפחת Moskovitz
+N:Moskovitz;Adam & Susan;;;
+EMAIL;TYPE=INTERNET:adam.moskovitz49@example.org
+TEL;TYPE=VOICE:(201) 555-0187
+ADR;TYPE=HOME:;;323 Park Pl;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #49 (Moskovitz\, Adam & Susan)
+X-MANOT-ID:49
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Aaron & Yael Stein
+N:Stein;Aaron;;;
+EMAIL;TYPE=INTERNET:aaron.stein50@example.org
+TEL;TYPE=VOICE:(201) 555-0134
+ADR;TYPE=HOME:;;210 Oak St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #50 (Stein\, Aaron)
+X-MANOT-ID:50
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Eli & Dina Silver
+N:Silver;Eli & Dina;;;
+EMAIL;TYPE=INTERNET:eli.silver51@example.org
+TEL;TYPE=VOICE:(201) 555-0168
+ADR;TYPE=HOME:;;281 Willow Way;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #51 (Silver\, Eli & Dina)
+X-MANOT-ID:51
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Jacobss and all our pets
+N:Jacobs;Jonathan & Naomi;;;
+EMAIL;TYPE=INTERNET:jonathan.jacobs52@example.org
+TEL;TYPE=VOICE:(201) 555-0147
+ADR;TYPE=HOME:;;882 Willow Way;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #52 (Jacobs\, Jonathan & Naomi)
+X-MANOT-ID:52
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Landau Family
+N:Landau;Robert & Rivka;;;
+EMAIL;TYPE=INTERNET:robert.landau53@example.org
+TEL;TYPE=VOICE:(201) 555-0145
+ADR;TYPE=HOME:;;752 Birch Rd;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #53 (Landau\, Robert & Rivka)
+X-MANOT-ID:53
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosen Family
+N:Rosen;David;;;
+EMAIL;TYPE=INTERNET:david.rosen54@example.org
+TEL;TYPE=VOICE:(201) 555-0118
+ADR;TYPE=HOME:;;594 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #54 (Rosen\, David)
+X-MANOT-ID:54
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levys and Rugelach the dog
+N:Levy;Samuel & Judith;;;
+EMAIL;TYPE=INTERNET:samuel.levy55@example.org
+TEL;TYPE=VOICE:(201) 555-0161
+ADR;TYPE=HOME:;;525 Willow Way;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #55 (Levy\, Samuel & Judith)
+X-MANOT-ID:55
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldstein Family
+N:Goldstein;Avi & Miriam;;;
+EMAIL;TYPE=INTERNET:avi.goldstein56@example.org
+TEL;TYPE=VOICE:(201) 555-0104
+ADR;TYPE=HOME:;;371 Chestnut St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #56 (Goldstein\, Avi & Miriam)
+X-MANOT-ID:56
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moskowitz\, Moshe & Rachel
+N:Moskowitz;Moshe & Rachel;;;
+EMAIL;TYPE=INTERNET:moshe.moskowitz57@example.org
+TEL;TYPE=VOICE:(201) 555-0146
+ADR;TYPE=HOME:;;280 Hillcrest Dr;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #57 (Moskowitz\, Moshe & Rachel)
+X-MANOT-ID:57
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Meyer Family
+N:Meyer;Joseph & Rivka;;;
+EMAIL;TYPE=INTERNET:joseph.meyer58@example.org
+TEL;TYPE=VOICE:(201) 555-0195
+ADR;TYPE=HOME:;;217 Maple Ave;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #58 (Meyer\, Joseph & Rivka)
+X-MANOT-ID:58
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Isaac & Chaya Shapiro
+N:Shapiro;Isaac & Chaya;;;
+EMAIL;TYPE=INTERNET:isaac.shapiro59@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;489 Elm St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #59 (Shapiro\, Isaac & Chaya)
+X-MANOT-ID:59
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fine Family
+N:Fine;Avi;;;
+EMAIL;TYPE=INTERNET:avi.fine60@example.org
+TEL;TYPE=VOICE:(201) 555-0198
+ADR;TYPE=HOME:;;242 Sycamore Ct;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #60 (Fine\, Avi)
+X-MANOT-ID:60
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Samuel & Yael Applebaum
+N:Applebaum;Samuel;;;
+EMAIL;TYPE=INTERNET:samuel.applebaum61@example.org
+TEL;TYPE=VOICE:(201) 555-0107
+ADR;TYPE=HOME:;;54 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #61 (Applebaum\, Yael)
+X-MANOT-ID:61
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weisss and our dog Biscuit
+N:Weiss;Aaron & Hannah;;;
+EMAIL;TYPE=INTERNET:aaron.weiss62@example.org
+TEL;TYPE=VOICE:(201) 555-0110
+ADR;TYPE=HOME:;;117 Sycamore Ct;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #62 (Weiss\, Aaron & Hannah)
+X-MANOT-ID:62
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Brenner Family · משפחת Brenner
+N:Brenner;William & Ruth;;;
+EMAIL;TYPE=INTERNET:william.brenner63@example.org
+TEL;TYPE=VOICE:(201) 555-0177
+ADR;TYPE=HOME:;;858 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #63 (Brenner\, William & Ruth)
+X-MANOT-ID:63
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Rubin\, Ari & Leah
+N:Rubin;Ari & Leah;;;
+EMAIL;TYPE=INTERNET:ari.rubin64@example.org
+TEL;TYPE=VOICE:(201) 555-0178
+ADR;TYPE=HOME:;;233 Elm St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #64 (Rubin\, Ari & Leah)
+X-MANOT-ID:64
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Eisen Family
+N:Eisen;Avi & Hannah;;;
+EMAIL;TYPE=INTERNET:avi.eisen65@example.org
+TEL;TYPE=VOICE:(201) 555-0144
+ADR;TYPE=HOME:;;633 Cedar Ln;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #65 (Eisen\, Avi & Hannah)
+X-MANOT-ID:65
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Feldmans and Latke the cat
+N:Feldman;Noah & Ruth;;;
+EMAIL;TYPE=INTERNET:noah.feldman66@example.org
+TEL;TYPE=VOICE:(201) 555-0138
+ADR;TYPE=HOME:;;782 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #66 (Feldman\, Noah & Ruth)
+X-MANOT-ID:66
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Katz Family
+N:Katz;Adam & Yael;;;
+EMAIL;TYPE=INTERNET:adam.katz67@example.org
+TEL;TYPE=VOICE:(201) 555-0131
+ADR;TYPE=HOME:;;745 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #67 (Katz\, Adam & Yael)
+X-MANOT-ID:67
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Marcus Family
+N:Marcus;Moshe;;;
+EMAIL;TYPE=INTERNET:moshe.marcus68@example.org
+TEL;TYPE=VOICE:(201) 555-0177
+ADR;TYPE=HOME:;;200 Oak St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #68 (Marcus\, Moshe)
+X-MANOT-ID:68
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Eisen\, Adam & Hannah
+N:Eisen;Adam & Hannah;;;
+EMAIL;TYPE=INTERNET:adam.eisen69@example.org
+TEL;TYPE=VOICE:(201) 555-0136
+ADR;TYPE=HOME:;;440 Chestnut St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #69 (Eisen\, Adam & Hannah)
+X-MANOT-ID:69
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Stein\, Robert & Esther
+N:Stein;Robert & Esther;;;
+EMAIL;TYPE=INTERNET:robert.stein70@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;280 Cedar Ln;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #70 (Stein\, Robert & Esther)
+X-MANOT-ID:70
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת פרץ
+N:פרץ;יוסף;;;
+EMAIL;TYPE=INTERNET:family71@example.org
+TEL;TYPE=VOICE:(201) 555-0196
+ADR;TYPE=HOME:;;695 Maple Ave;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #71 (פרץ\, יוסף ולאה)
+X-MANOT-ID:71
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Aaron & Ruth Strauss
+N:Strauss;Aaron & Ruth;;;
+EMAIL;TYPE=INTERNET:aaron.strauss72@example.org
+TEL;TYPE=VOICE:(201) 555-0170
+ADR;TYPE=HOME:;;822 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #72 (Strauss\, Aaron & Ruth)
+X-MANOT-ID:72
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Cohen Family
+N:Cohen;Samuel;;;
+EMAIL;TYPE=INTERNET:samuel.cohen73@example.org
+TEL;TYPE=VOICE:(201) 555-0136
+ADR;TYPE=HOME:;;775 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #73 (Cohen\, Susan)
+X-MANOT-ID:73
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Abrams Family · משפחת Abrams
+N:Abrams;Jacob & Sarah;;;
+EMAIL;TYPE=INTERNET:jacob.abrams74@example.org
+TEL;TYPE=VOICE:(201) 555-0177
+ADR;TYPE=HOME:;;895 Elm St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #74 (Abrams\, Jacob & Sarah)
+X-MANOT-ID:74
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Mizrahi Family · משפחת Mizrahi
+N:Mizrahi;William;;;
+EMAIL;TYPE=INTERNET:william.mizrahi75@example.org
+TEL;TYPE=VOICE:(201) 555-0148
+ADR;TYPE=HOME:;;498 Birch Rd;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #75 (Mizrahi\, William)
+X-MANOT-ID:75
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת כהן
+N:כהן;דוד;;;
+EMAIL;TYPE=INTERNET:family76@example.org
+TEL;TYPE=VOICE:(201) 555-0191
+ADR;TYPE=HOME:;;544 Park Pl;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #76 (כהן\, דוד ורחל)
+X-MANOT-ID:76
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Brenner Family
+N:Brenner;Jonathan & Dina;;;
+EMAIL;TYPE=INTERNET:jonathan.brenner77@example.org
+TEL;TYPE=VOICE:(201) 555-0185
+ADR;TYPE=HOME:;;615 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #77 (Brenner\, Jonathan & Dina)
+X-MANOT-ID:77
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Goldstein\, Elizabeth
+N:Goldstein;Jonathan;;;
+EMAIL;TYPE=INTERNET:jonathan.goldstein78@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;605 Cedar Ln;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #78 (Goldstein\, Elizabeth)
+X-MANOT-ID:78
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Halpern Family · משפחת Halpern
+N:Halpern;Robert;;;
+EMAIL;TYPE=INTERNET:robert.halpern79@example.org
+TEL;TYPE=VOICE:(201) 555-0143
+ADR;TYPE=HOME:;;664 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #79 (Halpern\, Rivka)
+X-MANOT-ID:79
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Zucker\, Benjamin & Leah
+N:Zucker;Benjamin & Leah;;;
+EMAIL;TYPE=INTERNET:benjamin.zucker80@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;18 Sycamore Ct;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #80 (Zucker\, Benjamin & Leah)
+X-MANOT-ID:80
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Moskowitzs and all our pets
+N:Moskowitz;Joseph & Elizabeth;;;
+EMAIL;TYPE=INTERNET:joseph.moskowitz81@example.org
+TEL;TYPE=VOICE:(201) 555-0145
+ADR;TYPE=HOME:;;402 Sycamore Ct;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #81 (Moskowitz\, Joseph & Elizabeth)
+X-MANOT-ID:81
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Shvarts Family
+N:Shvarts;Ari & Judith;;;
+EMAIL;TYPE=INTERNET:ari.shvarts82@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;770 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #82 (Shvarts\, Ari & Judith)
+X-MANOT-ID:82
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Friedmans and all our pets
+N:Friedman;Isaac & Susan;;;
+EMAIL;TYPE=INTERNET:isaac.friedman83@example.org
+TEL;TYPE=VOICE:(201) 555-0159
+ADR;TYPE=HOME:;;129 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #83 (Friedman\, Isaac & Susan)
+X-MANOT-ID:83
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weiss Family
+N:Weiss;Isaac & Susan;;;
+EMAIL;TYPE=INTERNET:isaac.weiss84@example.org
+TEL;TYPE=VOICE:(201) 555-0127
+ADR;TYPE=HOME:;;157 Oak St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #84 (Weiss\, Isaac & Susan)
+X-MANOT-ID:84
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Katz Family
+N:Katz;Jacob & Deborah;;;
+EMAIL;TYPE=INTERNET:jacob.katz85@example.org
+TEL;TYPE=VOICE:(201) 555-0186
+ADR;TYPE=HOME:;;310 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #85 (Katz\, Jacob & Deborah)
+X-MANOT-ID:85
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Schwartz Family
+N:Schwartz;Avi & Hannah;;;
+EMAIL;TYPE=INTERNET:avi.schwartz86@example.org
+TEL;TYPE=VOICE:(201) 555-0140
+ADR;TYPE=HOME:;;557 Oak St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #86 (Schwartz\, Avi & Hannah)
+X-MANOT-ID:86
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jonathan & Leah Cohen
+N:Cohen;Jonathan & Leah;;;
+EMAIL;TYPE=INTERNET:jonathan.cohen87@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;354 Oak St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #87 (Cohen\, Jonathan & Leah)
+X-MANOT-ID:87
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Stern Family · משפחת Stern
+N:Stern;Aaron & Rebecca;;;
+EMAIL;TYPE=INTERNET:aaron.stern88@example.org
+TEL;TYPE=VOICE:(201) 555-0113
+ADR;TYPE=HOME:;;877 Hillcrest Dr;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #88 (Stern\, Aaron & Rebecca)
+X-MANOT-ID:88
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levy Family
+N:Levy;Adam;;;
+EMAIL;TYPE=INTERNET:adam.levy89@example.org
+TEL;TYPE=VOICE:(201) 555-0168
+ADR;TYPE=HOME:;;257 Willow Way;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #89 (Levy\, Adam)
+X-MANOT-ID:89
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Kramer\, Jacob & Sarah
+N:Kramer;Jacob & Sarah;;;
+EMAIL;TYPE=INTERNET:jacob.kramer90@example.org
+TEL;TYPE=VOICE:(201) 555-0198
+ADR;TYPE=HOME:;;453 Hillcrest Dr;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #90 (Kramer\, Jacob & Sarah)
+X-MANOT-ID:90
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Cohn\, Jacob & Judith
+N:Cohn;Jacob & Judith;;;
+EMAIL;TYPE=INTERNET:jacob.cohn91@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;468 Chestnut St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #91 (Cohn\, Jacob & Judith)
+X-MANOT-ID:91
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levys and Latke the cat
+N:Levy;Benjamin & Tova;;;
+EMAIL;TYPE=INTERNET:benjamin.levy92@example.org
+TEL;TYPE=VOICE:(201) 555-0130
+ADR;TYPE=HOME:;;397 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #92 (Levy\, Benjamin & Tova)
+X-MANOT-ID:92
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Baron Family
+N:Baron;Eli & Susan;;;
+EMAIL;TYPE=INTERNET:eli.baron93@example.org
+TEL;TYPE=VOICE:(201) 555-0198
+ADR;TYPE=HOME:;;180 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #93 (Baron\, Eli & Susan)
+X-MANOT-ID:93
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Kramer Family
+N:Kramer;William & Dina;;;
+EMAIL;TYPE=INTERNET:william.kramer94@example.org
+TEL;TYPE=VOICE:(201) 555-0140
+ADR;TYPE=HOME:;;794 Park Pl;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #94 (Kramer\, William & Dina)
+X-MANOT-ID:94
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fishman Family
+N:Fishman;Samuel & Naomi;;;
+EMAIL;TYPE=INTERNET:samuel.fishman95@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;144 Elm St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #95 (Fishman\, Samuel & Naomi)
+X-MANOT-ID:95
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levi Family
+N:Levi;Avi & Sarah;;;
+EMAIL;TYPE=INTERNET:avi.levi96@example.org
+TEL;TYPE=VOICE:(201) 555-0130
+ADR;TYPE=HOME:;;504 Sycamore Ct;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #96 (Levi\, Avi & Sarah)
+X-MANOT-ID:96
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Baron Family
+N:Baron;Jacob & Leah;;;
+EMAIL;TYPE=INTERNET:jacob.baron97@example.org
+TEL;TYPE=VOICE:(201) 555-0180
+ADR;TYPE=HOME:;;325 Elm St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #97 (Baron\, Jacob & Leah)
+X-MANOT-ID:97
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת ביטון
+N:ביטון;משה;;;
+EMAIL;TYPE=INTERNET:family98@example.org
+TEL;TYPE=VOICE:(201) 555-0166
+ADR;TYPE=HOME:;;823 Birch Rd;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #98 (ביטון\, משה ורחל)
+X-MANOT-ID:98
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Diamonds and the bunnies
+N:Diamond;Jacob & Chaya;;;
+EMAIL;TYPE=INTERNET:jacob.diamond99@example.org
+TEL;TYPE=VOICE:(201) 555-0117
+ADR;TYPE=HOME:;;360 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #99 (Diamond\, Jacob & Chaya)
+X-MANOT-ID:99
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Blums and Rugelach the dog
+N:Blum;Daniel;;;
+EMAIL;TYPE=INTERNET:daniel.blum100@example.org
+TEL;TYPE=VOICE:(201) 555-0117
+ADR;TYPE=HOME:;;199 Hillcrest Dr;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #100 (Blum\, Yael)
+X-MANOT-ID:100
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Marcus Family
+N:Marcus;Jonathan & Judith;;;
+EMAIL;TYPE=INTERNET:jonathan.marcus101@example.org
+TEL;TYPE=VOICE:(201) 555-0141
+ADR;TYPE=HOME:;;352 Willow Way;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #101 (Marcus\, Jonathan & Judith)
+X-MANOT-ID:101
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Isaac & Hannah Adler
+N:Adler;Isaac;;;
+EMAIL;TYPE=INTERNET:isaac.adler102@example.org
+TEL;TYPE=VOICE:(201) 555-0180
+ADR;TYPE=HOME:;;791 Maple Ave;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #102 (Adler\, Hannah)
+X-MANOT-ID:102
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Ari & Chaya Gold
+N:Gold;Ari & Chaya;;;
+EMAIL;TYPE=INTERNET:ari.gold103@example.org
+TEL;TYPE=VOICE:(201) 555-0128
+ADR;TYPE=HOME:;;286 Park Pl;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #103 (Gold\, Ari & Chaya)
+X-MANOT-ID:103
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Fishman\, Judith
+N:Fishman;Daniel;;;
+EMAIL;TYPE=INTERNET:daniel.fishman104@example.org
+TEL;TYPE=VOICE:(201) 555-0138
+ADR;TYPE=HOME:;;562 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #104 (Fishman\, Judith)
+X-MANOT-ID:104
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Applebaum Family
+N:Applebaum;Isaac & Miriam;;;
+EMAIL;TYPE=INTERNET:isaac.applebaum105@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;364 Oak St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #105 (Applebaum\, Isaac & Miriam)
+X-MANOT-ID:105
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת אברהם
+N:אברהם;דוד;;;
+EMAIL;TYPE=INTERNET:family106@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;13 Cedar Ln;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #106 (אברהם\, דוד ולאה)
+X-MANOT-ID:106
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moskovitz\, Michael
+N:Moskovitz;Michael;;;
+EMAIL;TYPE=INTERNET:michael.moskovitz107@example.org
+TEL;TYPE=VOICE:(201) 555-0170
+ADR;TYPE=HOME:;;878 Oak St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #107 (Moskovitz\, Michael)
+X-MANOT-ID:107
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldstein Family
+N:Goldstein;Avi & Leah;;;
+EMAIL;TYPE=INTERNET:avi.goldstein108@example.org
+TEL;TYPE=VOICE:(201) 555-0196
+ADR;TYPE=HOME:;;449 Oak St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #108 (Goldstein\, Avi & Leah)
+X-MANOT-ID:108
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Singer Family
+N:Singer;Samuel & Yael;;;
+EMAIL;TYPE=INTERNET:samuel.singer109@example.org
+TEL;TYPE=VOICE:(201) 555-0127
+ADR;TYPE=HOME:;;238 Birch Rd;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #109 (Singer\, Samuel & Yael)
+X-MANOT-ID:109
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Blum Family
+N:Blum;Benjamin & Deborah;;;
+EMAIL;TYPE=INTERNET:benjamin.blum110@example.org
+TEL;TYPE=VOICE:(201) 555-0198
+ADR;TYPE=HOME:;;219 Park Pl;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #110 (Blum\, Benjamin & Deborah)
+X-MANOT-ID:110
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Moskovitzs and Rugelach the dog
+N:Moskovitz;Aaron;;;
+EMAIL;TYPE=INTERNET:aaron.moskovitz111@example.org
+TEL;TYPE=VOICE:(201) 555-0147
+ADR;TYPE=HOME:;;818 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #111 (Moskovitz\, Aaron)
+X-MANOT-ID:111
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fine Family
+N:Fine;David & Yael;;;
+EMAIL;TYPE=INTERNET:david.fine112@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;31 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #112 (Fine\, David & Yael)
+X-MANOT-ID:112
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת שפירא
+N:שפירא;יעקב;;;
+EMAIL;TYPE=INTERNET:family113@example.org
+TEL;TYPE=VOICE:(201) 555-0117
+ADR;TYPE=HOME:;;430 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #113 (שפירא\, יעקב ושרה)
+X-MANOT-ID:113
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Michael & Miriam Landau
+N:Landau;Michael & Miriam;;;
+EMAIL;TYPE=INTERNET:michael.landau114@example.org
+TEL;TYPE=VOICE:(201) 555-0166
+ADR;TYPE=HOME:;;333 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #114 (Landau\, Michael & Miriam)
+X-MANOT-ID:114
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segals and all our pets
+N:Segal;Daniel;;;
+EMAIL;TYPE=INTERNET:daniel.segal115@example.org
+TEL;TYPE=VOICE:(201) 555-0123
+ADR;TYPE=HOME:;;475 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #115 (Segal\, Leah)
+X-MANOT-ID:115
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weinbergs and Latke the cat
+N:Weinberg;Joseph & Rebecca;;;
+EMAIL;TYPE=INTERNET:joseph.weinberg116@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;325 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #116 (Weinberg\, Joseph & Rebecca)
+X-MANOT-ID:116
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weisss and all our pets
+N:Weiss;Jacob & Miriam;;;
+EMAIL;TYPE=INTERNET:jacob.weiss117@example.org
+TEL;TYPE=VOICE:(201) 555-0178
+ADR;TYPE=HOME:;;689 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #117 (Weiss\, Jacob & Miriam)
+X-MANOT-ID:117
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gross Family · משפחת Gross
+N:Gross;Robert;;;
+EMAIL;TYPE=INTERNET:robert.gross118@example.org
+TEL;TYPE=VOICE:(201) 555-0139
+ADR;TYPE=HOME:;;339 Park Pl;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #118 (Gross\, Ruth)
+X-MANOT-ID:118
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Kramer Family · משפחת Kramer
+N:Kramer;Samuel & Miriam;;;
+EMAIL;TYPE=INTERNET:samuel.kramer119@example.org
+TEL;TYPE=VOICE:(201) 555-0122
+ADR;TYPE=HOME:;;835 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #119 (Kramer\, Samuel & Miriam)
+X-MANOT-ID:119
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Reich Family · משפחת Reich
+N:Reich;Robert;;;
+EMAIL;TYPE=INTERNET:robert.reich120@example.org
+TEL;TYPE=VOICE:(201) 555-0113
+ADR;TYPE=HOME:;;579 Sycamore Ct;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #120 (Reich\, Robert)
+X-MANOT-ID:120
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Mizrahi Family
+N:Mizrahi;Jacob & Miriam;;;
+EMAIL;TYPE=INTERNET:jacob.mizrahi121@example.org
+TEL;TYPE=VOICE:(201) 555-0164
+ADR;TYPE=HOME:;;311 Park Pl;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #121 (Mizrahi\, Jacob & Miriam)
+X-MANOT-ID:121
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Stein\, Adam & Esther
+N:Stein;Adam & Esther;;;
+EMAIL;TYPE=INTERNET:adam.stein122@example.org
+TEL;TYPE=VOICE:(201) 555-0197
+ADR;TYPE=HOME:;;874 Oak St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #122 (Stein\, Adam & Esther)
+X-MANOT-ID:122
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Halperns and all our pets
+N:Halpern;Noah & Judith;;;
+EMAIL;TYPE=INTERNET:noah.halpern123@example.org
+TEL;TYPE=VOICE:(201) 555-0181
+ADR;TYPE=HOME:;;520 Hillcrest Dr;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #123 (Halpern\, Noah & Judith)
+X-MANOT-ID:123
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Goldstein\, Eli & Tova
+N:Goldstein;Eli & Tova;;;
+EMAIL;TYPE=INTERNET:eli.goldstein124@example.org
+TEL;TYPE=VOICE:(201) 555-0125
+ADR;TYPE=HOME:;;361 Sycamore Ct;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #124 (Goldstein\, Eli & Tova)
+X-MANOT-ID:124
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bernstein Family · משפחת Bernstein
+N:Bernstein;David;;;
+EMAIL;TYPE=INTERNET:david.bernstein125@example.org
+TEL;TYPE=VOICE:(201) 555-0198
+ADR;TYPE=HOME:;;768 Cedar Ln;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #125 (Bernstein\, Yael)
+X-MANOT-ID:125
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Mizrahis and the bunnies
+N:Mizrahi;Samuel & Susan;;;
+EMAIL;TYPE=INTERNET:samuel.mizrahi126@example.org
+TEL;TYPE=VOICE:(201) 555-0111
+ADR;TYPE=HOME:;;305 Birch Rd;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #126 (Mizrahi\, Samuel & Susan)
+X-MANOT-ID:126
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Aaron & Rivka Fine
+N:Fine;Aaron & Rivka;;;
+EMAIL;TYPE=INTERNET:aaron.fine127@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;822 Hillcrest Dr;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #127 (Fine\, Aaron & Rivka)
+X-MANOT-ID:127
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Noah & Rivka Kaplan
+N:Kaplan;Noah & Rivka;;;
+EMAIL;TYPE=INTERNET:noah.kaplan128@example.org
+TEL;TYPE=VOICE:(201) 555-0157
+ADR;TYPE=HOME:;;494 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #128 (Kaplan\, Noah & Rivka)
+X-MANOT-ID:128
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Epstein Family · משפחת Epstein
+N:Epstein;Benjamin & Sarah;;;
+EMAIL;TYPE=INTERNET:benjamin.epstein129@example.org
+TEL;TYPE=VOICE:(201) 555-0160
+ADR;TYPE=HOME:;;523 Chestnut St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #129 (Epstein\, Benjamin & Sarah)
+X-MANOT-ID:129
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Frank Family
+N:Frank;Ari & Judith;;;
+EMAIL;TYPE=INTERNET:ari.frank130@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;333 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #130 (Frank\, Ari & Judith)
+X-MANOT-ID:130
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Cohen Family
+N:Cohen;Eli;;;
+EMAIL;TYPE=INTERNET:eli.cohen131@example.org
+TEL;TYPE=VOICE:(201) 555-0172
+ADR;TYPE=HOME:;;718 Oak St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #131 (Cohen\, Hannah)
+X-MANOT-ID:131
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jonathan & Elizabeth Gross
+N:Gross;Jonathan;;;
+EMAIL;TYPE=INTERNET:jonathan.gross132@example.org
+TEL;TYPE=VOICE:(201) 555-0148
+ADR;TYPE=HOME:;;156 Willow Way;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #132 (Gross\, Jonathan)
+X-MANOT-ID:132
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת ביטון
+N:ביטון;יוסף;;;
+EMAIL;TYPE=INTERNET:family133@example.org
+TEL;TYPE=VOICE:(201) 555-0119
+ADR;TYPE=HOME:;;55 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #133 (ביטון\, יוסף ושרה)
+X-MANOT-ID:133
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Shapiro Family
+N:Shapiro;Aaron & Naomi;;;
+EMAIL;TYPE=INTERNET:aaron.shapiro134@example.org
+TEL;TYPE=VOICE:(201) 555-0118
+ADR;TYPE=HOME:;;84 Hillcrest Dr;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #134 (Shapiro\, Aaron & Naomi)
+X-MANOT-ID:134
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Epstein Family
+N:Epstein;Jacob & Yael;;;
+EMAIL;TYPE=INTERNET:jacob.epstein135@example.org
+TEL;TYPE=VOICE:(201) 555-0155
+ADR;TYPE=HOME:;;253 Park Pl;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #135 (Epstein\, Jacob & Yael)
+X-MANOT-ID:135
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldstein Family
+N:Goldstein;Jacob & Leah;;;
+EMAIL;TYPE=INTERNET:jacob.goldstein136@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;428 Hillcrest Dr;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #136 (Goldstein\, Jacob & Leah)
+X-MANOT-ID:136
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Siegels and Rugelach the dog
+N:Siegel;Avi & Susan;;;
+EMAIL;TYPE=INTERNET:avi.siegel137@example.org
+TEL;TYPE=VOICE:(201) 555-0163
+ADR;TYPE=HOME:;;816 Oak St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #137 (Siegel\, Avi & Susan)
+X-MANOT-ID:137
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Silver Family · משפחת Silver
+N:Silver;Adam;;;
+EMAIL;TYPE=INTERNET:adam.silver138@example.org
+TEL;TYPE=VOICE:(201) 555-0153
+ADR;TYPE=HOME:;;223 Hillcrest Dr;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #138 (Silver\, Yael)
+X-MANOT-ID:138
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Peretz\, Judith
+N:Peretz;Moshe;;;
+EMAIL;TYPE=INTERNET:moshe.peretz139@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;269 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #139 (Peretz\, Judith)
+X-MANOT-ID:139
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rubin Family
+N:Rubin;Daniel & Ruth;;;
+EMAIL;TYPE=INTERNET:daniel.rubin140@example.org
+TEL;TYPE=VOICE:(201) 555-0172
+ADR;TYPE=HOME:;;406 Sycamore Ct;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #140 (Rubin\, Daniel & Ruth)
+X-MANOT-ID:140
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Perlman Family
+N:Perlman;William;;;
+EMAIL;TYPE=INTERNET:william.perlman141@example.org
+TEL;TYPE=VOICE:(201) 555-0138
+ADR;TYPE=HOME:;;134 Cedar Ln;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #141 (Perlman\, Chaya)
+X-MANOT-ID:141
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Siegel\, Robert
+N:Siegel;Robert;;;
+EMAIL;TYPE=INTERNET:robert.siegel142@example.org
+TEL;TYPE=VOICE:(201) 555-0135
+ADR;TYPE=HOME:;;370 Elm St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #142 (Siegel\, Robert)
+X-MANOT-ID:142
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת ביטון
+N:ביטון;משה;;;
+EMAIL;TYPE=INTERNET:family143@example.org
+TEL;TYPE=VOICE:(201) 555-0167
+ADR;TYPE=HOME:;;768 Chestnut St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #143 (ביטון\, משה ומרים)
+X-MANOT-ID:143
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Samuel & Rachel Weinberg
+N:Weinberg;Samuel & Rachel;;;
+EMAIL;TYPE=INTERNET:samuel.weinberg144@example.org
+TEL;TYPE=VOICE:(201) 555-0167
+ADR;TYPE=HOME:;;396 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #144 (Weinberg\, Samuel & Rachel)
+X-MANOT-ID:144
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Feldman Family
+N:Feldman;Jonathan & Judith;;;
+EMAIL;TYPE=INTERNET:jonathan.feldman145@example.org
+TEL;TYPE=VOICE:(201) 555-0174
+ADR;TYPE=HOME:;;684 Chestnut St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #145 (Feldman\, Jonathan & Judith)
+X-MANOT-ID:145
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Nadlers and our dog Biscuit
+N:Nadler;Noah & Judith;;;
+EMAIL;TYPE=INTERNET:noah.nadler146@example.org
+TEL;TYPE=VOICE:(201) 555-0132
+ADR;TYPE=HOME:;;634 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #146 (Nadler\, Noah & Judith)
+X-MANOT-ID:146
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת ביטון
+N:ביטון;יוסף;;;
+EMAIL;TYPE=INTERNET:family147@example.org
+TEL;TYPE=VOICE:(201) 555-0158
+ADR;TYPE=HOME:;;660 Oak St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #147 (ביטון\, יוסף ולאה)
+X-MANOT-ID:147
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldstein Family
+N:Goldstein;Robert;;;
+EMAIL;TYPE=INTERNET:robert.goldstein148@example.org
+TEL;TYPE=VOICE:(201) 555-0107
+ADR;TYPE=HOME:;;432 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #148 (Goldstein\, Robert)
+X-MANOT-ID:148
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Horowitzs and our goldfish
+N:Horowitz;Michael & Leah;;;
+EMAIL;TYPE=INTERNET:michael.horowitz149@example.org
+TEL;TYPE=VOICE:(201) 555-0125
+ADR;TYPE=HOME:;;494 Willow Way;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #149 (Horowitz\, Michael & Leah)
+X-MANOT-ID:149
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Landaus and Rugelach the dog
+N:Landau;Michael & Rivka;;;
+EMAIL;TYPE=INTERNET:michael.landau150@example.org
+TEL;TYPE=VOICE:(201) 555-0189
+ADR;TYPE=HOME:;;270 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #150 (Landau\, Michael & Rivka)
+X-MANOT-ID:150
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Barons and Rugelach the dog
+N:Baron;Ari & Dina;;;
+EMAIL;TYPE=INTERNET:ari.baron151@example.org
+TEL;TYPE=VOICE:(201) 555-0104
+ADR;TYPE=HOME:;;346 Birch Rd;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #151 (Baron\, Ari & Dina)
+X-MANOT-ID:151
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Mizrahis and our goldfish
+N:Mizrahi;Jacob & Leah;;;
+EMAIL;TYPE=INTERNET:jacob.mizrahi152@example.org
+TEL;TYPE=VOICE:(201) 555-0141
+ADR;TYPE=HOME:;;441 Cedar Ln;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #152 (Mizrahi\, Jacob & Leah)
+X-MANOT-ID:152
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Baron\, Moshe & Ruth
+N:Baron;Moshe & Ruth;;;
+EMAIL;TYPE=INTERNET:moshe.baron153@example.org
+TEL;TYPE=VOICE:(201) 555-0156
+ADR;TYPE=HOME:;;44 Cedar Ln;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #153 (Baron\, Moshe & Ruth)
+X-MANOT-ID:153
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Marcus\, Samuel & Sarah
+N:Marcus;Samuel & Sarah;;;
+EMAIL;TYPE=INTERNET:samuel.marcus154@example.org
+TEL;TYPE=VOICE:(201) 555-0189
+ADR;TYPE=HOME:;;213 Maple Ave;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #154 (Marcus\, Samuel & Sarah)
+X-MANOT-ID:154
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Siegel\, Elizabeth
+N:Siegel;Eli;;;
+EMAIL;TYPE=INTERNET:eli.siegel155@example.org
+TEL;TYPE=VOICE:(201) 555-0167
+ADR;TYPE=HOME:;;563 Hillcrest Dr;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #155 (Siegel\, Elizabeth)
+X-MANOT-ID:155
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Weinbergs and our dog Biscuit
+N:Weinberg;Samuel;;;
+EMAIL;TYPE=INTERNET:samuel.weinberg156@example.org
+TEL;TYPE=VOICE:(201) 555-0101
+ADR;TYPE=HOME:;;12 Hillcrest Dr;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #156 (Weinberg\, Samuel)
+X-MANOT-ID:156
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Siegel Family · משפחת Siegel
+N:Siegel;Jonathan & Leah;;;
+EMAIL;TYPE=INTERNET:jonathan.siegel157@example.org
+TEL;TYPE=VOICE:(201) 555-0122
+ADR;TYPE=HOME:;;875 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #157 (Siegel\, Jonathan & Leah)
+X-MANOT-ID:157
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gordon Family
+N:Gordon;Jacob & Tova;;;
+EMAIL;TYPE=INTERNET:jacob.gordon158@example.org
+TEL;TYPE=VOICE:(201) 555-0149
+ADR;TYPE=HOME:;;480 Oak St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #158 (Gordon\, Jacob & Tova)
+X-MANOT-ID:158
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Stern Family
+N:Stern;Aaron & Ruth;;;
+EMAIL;TYPE=INTERNET:aaron.stern159@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;212 Maple Ave;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #159 (Stern\, Aaron & Ruth)
+X-MANOT-ID:159
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Levi\, Samuel & Judith
+N:Levi;Samuel & Judith;;;
+EMAIL;TYPE=INTERNET:samuel.levi160@example.org
+TEL;TYPE=VOICE:(201) 555-0127
+ADR;TYPE=HOME:;;274 Chestnut St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #160 (Levi\, Samuel & Judith)
+X-MANOT-ID:160
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Schwartzs and Rugelach the dog
+N:Schwartz;Noah;;;
+EMAIL;TYPE=INTERNET:noah.schwartz161@example.org
+TEL;TYPE=VOICE:(201) 555-0101
+ADR;TYPE=HOME:;;319 Willow Way;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #161 (Schwartz\, Dina)
+X-MANOT-ID:161
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Horowitz Family
+N:Horowitz;Ari;;;
+EMAIL;TYPE=INTERNET:ari.horowitz162@example.org
+TEL;TYPE=VOICE:(201) 555-0164
+ADR;TYPE=HOME:;;637 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #162 (Horowitz\, Hannah)
+X-MANOT-ID:162
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Adam & Dina Gordon
+N:Gordon;Adam & Dina;;;
+EMAIL;TYPE=INTERNET:adam.gordon163@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;686 Elm St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #163 (Gordon\, Adam & Dina)
+X-MANOT-ID:163
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Eisens and the bunnies
+N:Eisen;Jacob & Leah;;;
+EMAIL;TYPE=INTERNET:jacob.eisen164@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;165 Park Pl;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #164 (Eisen\, Jacob & Leah)
+X-MANOT-ID:164
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldberg Family · משפחת Goldberg
+N:Goldberg;Avi;;;
+EMAIL;TYPE=INTERNET:avi.goldberg165@example.org
+TEL;TYPE=VOICE:(201) 555-0155
+ADR;TYPE=HOME:;;849 Chestnut St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #165 (Goldberg\, Yael)
+X-MANOT-ID:165
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Abrams Family
+N:Abrams;Daniel & Miriam;;;
+EMAIL;TYPE=INTERNET:daniel.abrams166@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;151 Oak St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #166 (Abrams\, Daniel & Miriam)
+X-MANOT-ID:166
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Schwartz\, David
+N:Schwartz;David;;;
+EMAIL;TYPE=INTERNET:david.schwartz167@example.org
+TEL;TYPE=VOICE:(201) 555-0131
+ADR;TYPE=HOME:;;452 Chestnut St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #167 (Schwartz\, David)
+X-MANOT-ID:167
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Perlmans and all our pets
+N:Perlman;Ari & Dina;;;
+EMAIL;TYPE=INTERNET:ari.perlman168@example.org
+TEL;TYPE=VOICE:(201) 555-0173
+ADR;TYPE=HOME:;;815 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #168 (Perlman\, Ari & Dina)
+X-MANOT-ID:168
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Blum Family
+N:Blum;Jonathan & Leah;;;
+EMAIL;TYPE=INTERNET:jonathan.blum169@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;651 Willow Way;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #169 (Blum\, Jonathan & Leah)
+X-MANOT-ID:169
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldberg Family · משפחת Goldberg
+N:Goldberg;Benjamin & Esther;;;
+EMAIL;TYPE=INTERNET:benjamin.goldberg170@example.org
+TEL;TYPE=VOICE:(201) 555-0118
+ADR;TYPE=HOME:;;453 Elm St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #170 (Goldberg\, Benjamin & Esther)
+X-MANOT-ID:170
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levy Family
+N:Levy;Samuel & Naomi;;;
+EMAIL;TYPE=INTERNET:samuel.levy171@example.org
+TEL;TYPE=VOICE:(201) 555-0183
+ADR;TYPE=HOME:;;513 Elm St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #171 (Levy\, Samuel & Naomi)
+X-MANOT-ID:171
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Schwartz Family
+N:Schwartz;Avi;;;
+EMAIL;TYPE=INTERNET:avi.schwartz172@example.org
+TEL;TYPE=VOICE:(201) 555-0140
+ADR;TYPE=HOME:;;162 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #172 (Schwartz\, Yael)
+X-MANOT-ID:172
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moskovitz\, Jonathan & Susan
+N:Moskovitz;Jonathan & Susan;;;
+EMAIL;TYPE=INTERNET:jonathan.moskovitz173@example.org
+TEL;TYPE=VOICE:(201) 555-0124
+ADR;TYPE=HOME:;;140 Sycamore Ct;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #173 (Moskovitz\, Jonathan & Susan)
+X-MANOT-ID:173
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Singers and our dog Biscuit
+N:Singer;David & Elizabeth;;;
+EMAIL;TYPE=INTERNET:david.singer174@example.org
+TEL;TYPE=VOICE:(201) 555-0197
+ADR;TYPE=HOME:;;883 Sycamore Ct;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #174 (Singer\, David & Elizabeth)
+X-MANOT-ID:174
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Gordon\, Isaac & Hannah
+N:Gordon;Isaac & Hannah;;;
+EMAIL;TYPE=INTERNET:isaac.gordon175@example.org
+TEL;TYPE=VOICE:(201) 555-0104
+ADR;TYPE=HOME:;;448 Sycamore Ct;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #175 (Gordon\, Isaac & Hannah)
+X-MANOT-ID:175
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Moskowitzs and all our pets
+N:Moskowitz;Isaac & Chaya;;;
+EMAIL;TYPE=INTERNET:isaac.moskowitz176@example.org
+TEL;TYPE=VOICE:(201) 555-0155
+ADR;TYPE=HOME:;;328 Maple Ave;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #176 (Moskowitz\, Isaac & Chaya)
+X-MANOT-ID:176
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Stern Family
+N:Stern;Joseph & Yael;;;
+EMAIL;TYPE=INTERNET:joseph.stern177@example.org
+TEL;TYPE=VOICE:(201) 555-0171
+ADR;TYPE=HOME:;;552 Chestnut St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #177 (Stern\, Joseph & Yael)
+X-MANOT-ID:177
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Baron Family
+N:Baron;Isaac & Dina;;;
+EMAIL;TYPE=INTERNET:isaac.baron178@example.org
+TEL;TYPE=VOICE:(201) 555-0187
+ADR;TYPE=HOME:;;762 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #178 (Baron\, Isaac & Dina)
+X-MANOT-ID:178
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Berger\, Jonathan & Hannah
+N:Berger;Jonathan & Hannah;;;
+EMAIL;TYPE=INTERNET:jonathan.berger179@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;59 Park Pl;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #179 (Berger\, Jonathan & Hannah)
+X-MANOT-ID:179
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Halperns and all our pets
+N:Halpern;Samuel & Miriam;;;
+EMAIL;TYPE=INTERNET:samuel.halpern180@example.org
+TEL;TYPE=VOICE:(201) 555-0186
+ADR;TYPE=HOME:;;628 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #180 (Halpern\, Samuel & Miriam)
+X-MANOT-ID:180
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segals and Latke the cat
+N:Segal;Ari;;;
+EMAIL;TYPE=INTERNET:ari.segal181@example.org
+TEL;TYPE=VOICE:(201) 555-0185
+ADR;TYPE=HOME:;;576 Cedar Ln;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #181 (Segal\, Deborah)
+X-MANOT-ID:181
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Silver Family
+N:Silver;Michael & Deborah;;;
+EMAIL;TYPE=INTERNET:michael.silver182@example.org
+TEL;TYPE=VOICE:(201) 555-0136
+ADR;TYPE=HOME:;;583 Sycamore Ct;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #182 (Silver\, Michael & Deborah)
+X-MANOT-ID:182
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosen Family
+N:Rosen;Joseph & Esther;;;
+EMAIL;TYPE=INTERNET:joseph.rosen183@example.org
+TEL;TYPE=VOICE:(201) 555-0136
+ADR;TYPE=HOME:;;209 Chestnut St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #183 (Rosen\, Joseph & Esther)
+X-MANOT-ID:183
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rubins and Latke the cat
+N:Rubin;Moshe;;;
+EMAIL;TYPE=INTERNET:moshe.rubin184@example.org
+TEL;TYPE=VOICE:(201) 555-0108
+ADR;TYPE=HOME:;;157 Park Pl;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #184 (Rubin\, Leah)
+X-MANOT-ID:184
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Horowitz Family
+N:Horowitz;Noah;;;
+EMAIL;TYPE=INTERNET:noah.horowitz185@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;339 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #185 (Horowitz\, Noah)
+X-MANOT-ID:185
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Blum\, Michael & Chaya
+N:Blum;Michael & Chaya;;;
+EMAIL;TYPE=INTERNET:michael.blum186@example.org
+TEL;TYPE=VOICE:(201) 555-0135
+ADR;TYPE=HOME:;;865 Oak St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #186 (Blum\, Michael & Chaya)
+X-MANOT-ID:186
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Mizrahi Family
+N:Mizrahi;Eli;;;
+EMAIL;TYPE=INTERNET:eli.mizrahi187@example.org
+TEL;TYPE=VOICE:(201) 555-0128
+ADR;TYPE=HOME:;;590 Sycamore Ct;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #187 (Mizrahi\, Rebecca)
+X-MANOT-ID:187
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moshe & Elizabeth Diamond
+N:Diamond;Moshe & Elizabeth;;;
+EMAIL;TYPE=INTERNET:moshe.diamond188@example.org
+TEL;TYPE=VOICE:(201) 555-0108
+ADR;TYPE=HOME:;;807 Oak St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #188 (Diamond\, Moshe & Elizabeth)
+X-MANOT-ID:188
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family
+N:Strauss;Adam;;;
+EMAIL;TYPE=INTERNET:adam.strauss189@example.org
+TEL;TYPE=VOICE:(201) 555-0165
+ADR;TYPE=HOME:;;169 Maple Ave;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #189 (Strauss\, Esther)
+X-MANOT-ID:189
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Benjamin & Tova Fishman
+N:Fishman;Benjamin & Tova;;;
+EMAIL;TYPE=INTERNET:benjamin.fishman190@example.org
+TEL;TYPE=VOICE:(201) 555-0159
+ADR;TYPE=HOME:;;205 Chestnut St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #190 (Fishman\, Benjamin & Tova)
+X-MANOT-ID:190
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Marcus Family
+N:Marcus;Benjamin;;;
+EMAIL;TYPE=INTERNET:benjamin.marcus191@example.org
+TEL;TYPE=VOICE:(201) 555-0162
+ADR;TYPE=HOME:;;239 Birch Rd;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #191 (Marcus\, Benjamin)
+X-MANOT-ID:191
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Cohn\, Jacob & Deborah
+N:Cohn;Jacob & Deborah;;;
+EMAIL;TYPE=INTERNET:jacob.cohn192@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;454 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #192 (Cohn\, Jacob & Deborah)
+X-MANOT-ID:192
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Eli & Hannah Stein
+N:Stein;Eli & Hannah;;;
+EMAIL;TYPE=INTERNET:eli.stein193@example.org
+TEL;TYPE=VOICE:(201) 555-0162
+ADR;TYPE=HOME:;;827 Chestnut St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #193 (Stein\, Eli & Hannah)
+X-MANOT-ID:193
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Reich Family
+N:Reich;Jonathan & Esther;;;
+EMAIL;TYPE=INTERNET:jonathan.reich194@example.org
+TEL;TYPE=VOICE:(201) 555-0170
+ADR;TYPE=HOME:;;611 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #194 (Reich\, Jonathan & Esther)
+X-MANOT-ID:194
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Greenberg Family · משפחת Greenberg
+N:Greenberg;Moshe & Ruth;;;
+EMAIL;TYPE=INTERNET:moshe.greenberg195@example.org
+TEL;TYPE=VOICE:(201) 555-0182
+ADR;TYPE=HOME:;;823 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #195 (Greenberg\, Moshe & Ruth)
+X-MANOT-ID:195
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Epsteins and our goldfish
+N:Epstein;Moshe;;;
+EMAIL;TYPE=INTERNET:moshe.epstein196@example.org
+TEL;TYPE=VOICE:(201) 555-0105
+ADR;TYPE=HOME:;;181 Willow Way;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #196 (Epstein\, Rachel)
+X-MANOT-ID:196
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Roth\, Aaron & Elizabeth
+N:Roth;Aaron & Elizabeth;;;
+EMAIL;TYPE=INTERNET:aaron.roth197@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;426 Park Pl;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #197 (Roth\, Aaron & Elizabeth)
+X-MANOT-ID:197
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segal Family · משפחת Segal
+N:Segal;Michael;;;
+EMAIL;TYPE=INTERNET:michael.segal198@example.org
+TEL;TYPE=VOICE:(201) 555-0159
+ADR;TYPE=HOME:;;353 Elm St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #198 (Segal\, Michael)
+X-MANOT-ID:198
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moshe & Miriam Greenberg
+N:Greenberg;Moshe & Miriam;;;
+EMAIL;TYPE=INTERNET:moshe.greenberg199@example.org
+TEL;TYPE=VOICE:(201) 555-0148
+ADR;TYPE=HOME:;;297 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #199 (Greenberg\, Moshe & Miriam)
+X-MANOT-ID:199
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Noah & Judith Levy
+N:Levy;Noah & Judith;;;
+EMAIL;TYPE=INTERNET:noah.levy200@example.org
+TEL;TYPE=VOICE:(201) 555-0113
+ADR;TYPE=HOME:;;366 Hillcrest Dr;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #200 (Levy\, Noah & Judith)
+X-MANOT-ID:200
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Bernstein Family
+N:Bernstein;David;;;
+EMAIL;TYPE=INTERNET:david.bernstein201@example.org
+TEL;TYPE=VOICE:(201) 555-0125
+ADR;TYPE=HOME:;;483 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #201 (Bernstein\, Tova)
+X-MANOT-ID:201
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Noah & Elizabeth Hirsch
+N:Hirsch;Noah & Elizabeth;;;
+EMAIL;TYPE=INTERNET:noah.hirsch202@example.org
+TEL;TYPE=VOICE:(201) 555-0170
+ADR;TYPE=HOME:;;785 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #202 (Hirsch\, Noah & Elizabeth)
+X-MANOT-ID:202
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Cohns and our goldfish
+N:Cohn;Robert & Sarah;;;
+EMAIL;TYPE=INTERNET:robert.cohn203@example.org
+TEL;TYPE=VOICE:(201) 555-0190
+ADR;TYPE=HOME:;;695 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #203 (Cohn\, Robert & Sarah)
+X-MANOT-ID:203
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family
+N:Strauss;William;;;
+EMAIL;TYPE=INTERNET:william.strauss204@example.org
+TEL;TYPE=VOICE:(201) 555-0168
+ADR;TYPE=HOME:;;532 Cedar Ln;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #204 (Strauss\, Esther)
+X-MANOT-ID:204
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Kramer Family · משפחת Kramer
+N:Kramer;David & Deborah;;;
+EMAIL;TYPE=INTERNET:david.kramer205@example.org
+TEL;TYPE=VOICE:(201) 555-0166
+ADR;TYPE=HOME:;;161 Elm St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #205 (Kramer\, David & Deborah)
+X-MANOT-ID:205
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Zucker\, Rivka
+N:Zucker;William;;;
+EMAIL;TYPE=INTERNET:william.zucker206@example.org
+TEL;TYPE=VOICE:(201) 555-0181
+ADR;TYPE=HOME:;;220 Maple Ave;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #206 (Zucker\, Rivka)
+X-MANOT-ID:206
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Adam & Deborah Lieberman
+N:Lieberman;Adam & Deborah;;;
+EMAIL;TYPE=INTERNET:adam.lieberman207@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;232 Elm St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #207 (Lieberman\, Adam & Deborah)
+X-MANOT-ID:207
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת לוי
+N:לוי;יוסף;;;
+EMAIL;TYPE=INTERNET:family208@example.org
+TEL;TYPE=VOICE:(201) 555-0178
+ADR;TYPE=HOME:;;617 Birch Rd;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #208 (לוי\, יוסף ושרה)
+X-MANOT-ID:208
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Daniel & Dina Marcus
+N:Marcus;Daniel & Dina;;;
+EMAIL;TYPE=INTERNET:daniel.marcus209@example.org
+TEL;TYPE=VOICE:(201) 555-0104
+ADR;TYPE=HOME:;;430 Cedar Ln;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #209 (Marcus\, Daniel & Dina)
+X-MANOT-ID:209
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Feldman Family · משפחת Feldman
+N:Feldman;Moshe & Judith;;;
+EMAIL;TYPE=INTERNET:moshe.feldman210@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;539 Sycamore Ct;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #210 (Feldman\, Moshe & Judith)
+X-MANOT-ID:210
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Michael & Leah Klein
+N:Klein;Michael & Leah;;;
+EMAIL;TYPE=INTERNET:michael.klein211@example.org
+TEL;TYPE=VOICE:(201) 555-0101
+ADR;TYPE=HOME:;;769 Cedar Ln;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #211 (Klein\, Michael & Leah)
+X-MANOT-ID:211
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Siegel Family
+N:Siegel;Benjamin;;;
+EMAIL;TYPE=INTERNET:benjamin.siegel212@example.org
+TEL;TYPE=VOICE:(201) 555-0153
+ADR;TYPE=HOME:;;618 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #212 (Siegel\, Benjamin)
+X-MANOT-ID:212
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Horowitz Family
+N:Horowitz;Michael;;;
+EMAIL;TYPE=INTERNET:michael.horowitz213@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;419 Park Pl;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #213 (Horowitz\, Michael)
+X-MANOT-ID:213
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gross Family
+N:Gross;William & Miriam;;;
+EMAIL;TYPE=INTERNET:william.gross214@example.org
+TEL;TYPE=VOICE:(201) 555-0123
+ADR;TYPE=HOME:;;96 Maple Ave;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #214 (Gross\, William & Miriam)
+X-MANOT-ID:214
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Meyer Family · משפחת Meyer
+N:Meyer;Jacob & Yael;;;
+EMAIL;TYPE=INTERNET:jacob.meyer215@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;645 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #215 (Meyer\, Jacob & Yael)
+X-MANOT-ID:215
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Epstein\, Isaac & Tova
+N:Epstein;Isaac & Tova;;;
+EMAIL;TYPE=INTERNET:isaac.epstein216@example.org
+TEL;TYPE=VOICE:(201) 555-0161
+ADR;TYPE=HOME:;;832 Oak St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #216 (Epstein\, Isaac & Tova)
+X-MANOT-ID:216
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Daniel & Elizabeth Kohen
+N:Kohen;Daniel & Elizabeth;;;
+EMAIL;TYPE=INTERNET:daniel.kohen217@example.org
+TEL;TYPE=VOICE:(201) 555-0137
+ADR;TYPE=HOME:;;725 Oak St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #217 (Kohen\, Daniel & Elizabeth)
+X-MANOT-ID:217
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family · משפחת Strauss
+N:Strauss;Benjamin & Ruth;;;
+EMAIL;TYPE=INTERNET:benjamin.strauss218@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;530 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #218 (Strauss\, Benjamin & Ruth)
+X-MANOT-ID:218
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Applebaum\, Isaac
+N:Applebaum;Isaac;;;
+EMAIL;TYPE=INTERNET:isaac.applebaum219@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;774 Elm St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #219 (Applebaum\, Isaac)
+X-MANOT-ID:219
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Applebaums and Latke the cat
+N:Applebaum;Adam & Chaya;;;
+EMAIL;TYPE=INTERNET:adam.applebaum220@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;868 Oak St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #220 (Applebaum\, Adam & Chaya)
+X-MANOT-ID:220
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Diamond\, Joseph & Miriam
+N:Diamond;Joseph & Miriam;;;
+EMAIL;TYPE=INTERNET:joseph.diamond221@example.org
+TEL;TYPE=VOICE:(201) 555-0114
+ADR;TYPE=HOME:;;11 Park Pl;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #221 (Diamond\, Joseph & Miriam)
+X-MANOT-ID:221
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Brenner\, Adam & Rebecca
+N:Brenner;Adam & Rebecca;;;
+EMAIL;TYPE=INTERNET:adam.brenner222@example.org
+TEL;TYPE=VOICE:(201) 555-0176
+ADR;TYPE=HOME:;;454 Willow Way;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #222 (Brenner\, Adam & Rebecca)
+X-MANOT-ID:222
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Epstein\, Daniel & Rachel
+N:Epstein;Daniel & Rachel;;;
+EMAIL;TYPE=INTERNET:daniel.epstein223@example.org
+TEL;TYPE=VOICE:(201) 555-0113
+ADR;TYPE=HOME:;;249 Park Pl;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #223 (Epstein\, Daniel & Rachel)
+X-MANOT-ID:223
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moskovitz\, Moshe & Rachel
+N:Moskovitz;Moshe & Rachel;;;
+EMAIL;TYPE=INTERNET:moshe.moskovitz224@example.org
+TEL;TYPE=VOICE:(201) 555-0193
+ADR;TYPE=HOME:;;796 Elm St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #224 (Moskovitz\, Moshe & Rachel)
+X-MANOT-ID:224
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Meyers and all our pets
+N:Meyer;Avi & Dina;;;
+EMAIL;TYPE=INTERNET:avi.meyer225@example.org
+TEL;TYPE=VOICE:(201) 555-0144
+ADR;TYPE=HOME:;;837 Cedar Ln;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #225 (Meyer\, Avi & Dina)
+X-MANOT-ID:225
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Gold\, Michael & Tova
+N:Gold;Michael & Tova;;;
+EMAIL;TYPE=INTERNET:michael.gold226@example.org
+TEL;TYPE=VOICE:(201) 555-0185
+ADR;TYPE=HOME:;;717 Hillcrest Dr;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #226 (Gold\, Michael & Tova)
+X-MANOT-ID:226
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Adler\, Benjamin & Ruth
+N:Adler;Benjamin & Ruth;;;
+EMAIL;TYPE=INTERNET:benjamin.adler227@example.org
+TEL;TYPE=VOICE:(201) 555-0183
+ADR;TYPE=HOME:;;667 Park Pl;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #227 (Adler\, Benjamin & Ruth)
+X-MANOT-ID:227
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Diamond Family
+N:Diamond;Robert & Elizabeth;;;
+EMAIL;TYPE=INTERNET:robert.diamond228@example.org
+TEL;TYPE=VOICE:(201) 555-0182
+ADR;TYPE=HOME:;;317 Chestnut St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #228 (Diamond\, Robert & Elizabeth)
+X-MANOT-ID:228
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Brenner Family
+N:Brenner;Daniel & Miriam;;;
+EMAIL;TYPE=INTERNET:daniel.brenner229@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;148 Willow Way;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #229 (Brenner\, Daniel & Miriam)
+X-MANOT-ID:229
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gross Family
+N:Gross;Jonathan & Elizabeth;;;
+EMAIL;TYPE=INTERNET:jonathan.gross230@example.org
+TEL;TYPE=VOICE:(201) 555-0181
+ADR;TYPE=HOME:;;127 Willow Way;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #230 (Gross\, Jonathan & Elizabeth)
+X-MANOT-ID:230
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Goldsteins and Latke the cat
+N:Goldstein;William & Rebecca;;;
+EMAIL;TYPE=INTERNET:william.goldstein232@example.org
+TEL;TYPE=VOICE:(201) 555-0171
+ADR;TYPE=HOME:;;225 Elm St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #232 (Goldstein\, William & Rebecca)
+X-MANOT-ID:232
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gordon Family
+N:Gordon;Avi & Esther;;;
+EMAIL;TYPE=INTERNET:avi.gordon233@example.org
+TEL;TYPE=VOICE:(201) 555-0115
+ADR;TYPE=HOME:;;564 Sycamore Ct;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #233 (Gordon\, Avi & Esther)
+X-MANOT-ID:233
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:David & Hannah Epstein
+N:Epstein;David;;;
+EMAIL;TYPE=INTERNET:david.epstein234@example.org
+TEL;TYPE=VOICE:(201) 555-0164
+ADR;TYPE=HOME:;;383 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #234 (Epstein\, Hannah)
+X-MANOT-ID:234
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jacob & Hannah Katz
+N:Katz;Jacob & Hannah;;;
+EMAIL;TYPE=INTERNET:jacob.katz235@example.org
+TEL;TYPE=VOICE:(201) 555-0174
+ADR;TYPE=HOME:;;253 Elm St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #235 (Katz\, Jacob & Hannah)
+X-MANOT-ID:235
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Katz Family
+N:Katz;Avi;;;
+EMAIL;TYPE=INTERNET:avi.katz236@example.org
+TEL;TYPE=VOICE:(201) 555-0122
+ADR;TYPE=HOME:;;769 Birch Rd;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #236 (Katz\, Deborah)
+X-MANOT-ID:236
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Blums and Rugelach the dog
+N:Blum;Eli;;;
+EMAIL;TYPE=INTERNET:eli.blum237@example.org
+TEL;TYPE=VOICE:(201) 555-0177
+ADR;TYPE=HOME:;;457 Maple Ave;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #237 (Blum\, Eli)
+X-MANOT-ID:237
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Ari & Rebecca Goldberg
+N:Goldberg;Ari;;;
+EMAIL;TYPE=INTERNET:ari.goldberg238@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;118 Birch Rd;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #238 (Goldberg\, Rebecca)
+X-MANOT-ID:238
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Jacobs Family
+N:Jacobs;Aaron;;;
+EMAIL;TYPE=INTERNET:aaron.jacobs239@example.org
+TEL;TYPE=VOICE:(201) 555-0141
+ADR;TYPE=HOME:;;655 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #239 (Jacobs\, Yael)
+X-MANOT-ID:239
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jacob & Susan Singer
+N:Singer;Jacob & Susan;;;
+EMAIL;TYPE=INTERNET:jacob.singer240@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;312 Birch Rd;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #240 (Singer\, Jacob & Susan)
+X-MANOT-ID:240
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Robert & Leah Moskowitz
+N:Moskowitz;Robert & Leah;;;
+EMAIL;TYPE=INTERNET:robert.moskowitz241@example.org
+TEL;TYPE=VOICE:(201) 555-0137
+ADR;TYPE=HOME:;;421 Hillcrest Dr;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #241 (Moskowitz\, Robert & Leah)
+X-MANOT-ID:241
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Zucker\, Aaron & Hannah
+N:Zucker;Aaron & Hannah;;;
+EMAIL;TYPE=INTERNET:aaron.zucker242@example.org
+TEL;TYPE=VOICE:(201) 555-0118
+ADR;TYPE=HOME:;;488 Chestnut St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #242 (Zucker\, Aaron & Hannah)
+X-MANOT-ID:242
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת פרידמן
+N:פרידמן;יעקב;;;
+EMAIL;TYPE=INTERNET:family243@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;272 Birch Rd;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #243 (פרידמן\, יעקב ושרה)
+X-MANOT-ID:243
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת כהן
+N:כהן;משה;;;
+EMAIL;TYPE=INTERNET:family244@example.org
+TEL;TYPE=VOICE:(201) 555-0112
+ADR;TYPE=HOME:;;707 Birch Rd;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #244 (כהן\, משה ומרים)
+X-MANOT-ID:244
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת פרץ
+N:פרץ;יוסף;;;
+EMAIL;TYPE=INTERNET:family245@example.org
+TEL;TYPE=VOICE:(201) 555-0183
+ADR;TYPE=HOME:;;759 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #245 (פרץ\, יוסף ורחל)
+X-MANOT-ID:245
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:משפחת אברהם
+N:אברהם;דוד;;;
+EMAIL;TYPE=INTERNET:family246@example.org
+TEL;TYPE=VOICE:(201) 555-0158
+ADR;TYPE=HOME:;;705 Maple Ave;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #246 (אברהם\, דוד ושרה)
+X-MANOT-ID:246
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levis and all our pets
+N:Levi;Robert & Chaya;;;
+EMAIL;TYPE=INTERNET:robert.levi247@example.org
+TEL;TYPE=VOICE:(201) 555-0187
+ADR;TYPE=HOME:;;740 Cedar Ln;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #247 (Levi\, Robert & Chaya)
+X-MANOT-ID:247
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rubin Family
+N:Rubin;Benjamin & Naomi;;;
+EMAIL;TYPE=INTERNET:benjamin.rubin248@example.org
+TEL;TYPE=VOICE:(201) 555-0120
+ADR;TYPE=HOME:;;268 Cedar Ln;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #248 (Rubin\, Benjamin & Naomi)
+X-MANOT-ID:248
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:William & Sarah Goldberg
+N:Goldberg;William & Sarah;;;
+EMAIL;TYPE=INTERNET:william.goldberg249@example.org
+TEL;TYPE=VOICE:(201) 555-0146
+ADR;TYPE=HOME:;;783 Park Pl;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #249 (Goldberg\, William & Sarah)
+X-MANOT-ID:249
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family
+N:Strauss;David & Yael;;;
+EMAIL;TYPE=INTERNET:david.strauss250@example.org
+TEL;TYPE=VOICE:(201) 555-0169
+ADR;TYPE=HOME:;;191 Cedar Ln;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #250 (Strauss\, David & Yael)
+X-MANOT-ID:250
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Sachs Family
+N:Sachs;Benjamin;;;
+EMAIL;TYPE=INTERNET:benjamin.sachs251@example.org
+TEL;TYPE=VOICE:(201) 555-0199
+ADR;TYPE=HOME:;;897 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #251 (Sachs\, Susan)
+X-MANOT-ID:251
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moshe & Esther Nadler
+N:Nadler;Moshe & Esther;;;
+EMAIL;TYPE=INTERNET:moshe.nadler252@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;787 Chestnut St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #252 (Nadler\, Moshe & Esther)
+X-MANOT-ID:252
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosen Family
+N:Rosen;Eli & Yael;;;
+EMAIL;TYPE=INTERNET:eli.rosen253@example.org
+TEL;TYPE=VOICE:(201) 555-0165
+ADR;TYPE=HOME:;;311 Cedar Ln;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #253 (Rosen\, Eli & Yael)
+X-MANOT-ID:253
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Kaplan Family
+N:Kaplan;Isaac;;;
+EMAIL;TYPE=INTERNET:isaac.kaplan254@example.org
+TEL;TYPE=VOICE:(201) 555-0192
+ADR;TYPE=HOME:;;901 Maple Ave;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #254 (Kaplan\, Rivka)
+X-MANOT-ID:254
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Segal\, William & Miriam
+N:Segal;William & Miriam;;;
+EMAIL;TYPE=INTERNET:william.segal255@example.org
+TEL;TYPE=VOICE:(201) 555-0164
+ADR;TYPE=HOME:;;496 Elm St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #255 (Segal\, William & Miriam)
+X-MANOT-ID:255
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Berger Family
+N:Berger;Ari & Tova;;;
+EMAIL;TYPE=INTERNET:ari.berger256@example.org
+TEL;TYPE=VOICE:(201) 555-0149
+ADR;TYPE=HOME:;;795 Oak St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #256 (Berger\, Ari & Tova)
+X-MANOT-ID:256
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rubin Family
+N:Rubin;Robert;;;
+EMAIL;TYPE=INTERNET:robert.rubin257@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;492 Willow Way;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #257 (Rubin\, Robert)
+X-MANOT-ID:257
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Cantor\, Moshe & Esther
+N:Cantor;Moshe & Esther;;;
+EMAIL;TYPE=INTERNET:moshe.cantor258@example.org
+TEL;TYPE=VOICE:(201) 555-0159
+ADR;TYPE=HOME:;;108 Chestnut St;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #258 (Cantor\, Moshe & Esther)
+X-MANOT-ID:258
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levis and the bunnies
+N:Levi;Benjamin;;;
+EMAIL;TYPE=INTERNET:benjamin.levi259@example.org
+TEL;TYPE=VOICE:(201) 555-0114
+ADR;TYPE=HOME:;;278 Elm St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #259 (Levi\, Benjamin)
+X-MANOT-ID:259
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Cantor\, Michael & Chaya
+N:Cantor;Michael & Chaya;;;
+EMAIL;TYPE=INTERNET:michael.cantor260@example.org
+TEL;TYPE=VOICE:(201) 555-0115
+ADR;TYPE=HOME:;;869 Elm St;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #260 (Cantor\, Michael & Chaya)
+X-MANOT-ID:260
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Jonathan & Rebecca Sachs
+N:Sachs;Jonathan & Rebecca;;;
+EMAIL;TYPE=INTERNET:jonathan.sachs261@example.org
+TEL;TYPE=VOICE:(201) 555-0184
+ADR;TYPE=HOME:;;550 Park Pl;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #261 (Sachs\, Jonathan & Rebecca)
+X-MANOT-ID:261
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Frank Family
+N:Frank;Isaac;;;
+EMAIL;TYPE=INTERNET:isaac.frank262@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;838 Birch Rd;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #262 (Frank\, Naomi)
+X-MANOT-ID:262
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Berger Family
+N:Berger;Noah;;;
+EMAIL;TYPE=INTERNET:noah.berger263@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;197 Hillcrest Dr;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #263 (Berger\, Noah)
+X-MANOT-ID:263
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fine Family
+N:Fine;Isaac & Naomi;;;
+EMAIL;TYPE=INTERNET:isaac.fine264@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;827 Sycamore Ct;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #264 (Fine\, Isaac & Naomi)
+X-MANOT-ID:264
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Abrams\, Aaron & Hannah
+N:Abrams;Aaron & Hannah;;;
+EMAIL;TYPE=INTERNET:aaron.abrams265@example.org
+TEL;TYPE=VOICE:(201) 555-0118
+ADR;TYPE=HOME:;;855 Elm St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #265 (Abrams\, Aaron & Hannah)
+X-MANOT-ID:265
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segal Family
+N:Segal;Avi & Naomi;;;
+EMAIL;TYPE=INTERNET:avi.segal266@example.org
+TEL;TYPE=VOICE:(201) 555-0129
+ADR;TYPE=HOME:;;119 Maple Ave;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #266 (Segal\, Avi & Naomi)
+X-MANOT-ID:266
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Strauss Family
+N:Strauss;Moshe & Sarah;;;
+EMAIL;TYPE=INTERNET:moshe.strauss267@example.org
+TEL;TYPE=VOICE:(201) 555-0114
+ADR;TYPE=HOME:;;402 Birch Rd;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #267 (Strauss\, Moshe & Sarah)
+X-MANOT-ID:267
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Diamond Family
+N:Diamond;Daniel & Yael;;;
+EMAIL;TYPE=INTERNET:daniel.diamond268@example.org
+TEL;TYPE=VOICE:(201) 555-0183
+ADR;TYPE=HOME:;;30 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #268 (Diamond\, Daniel & Yael)
+X-MANOT-ID:268
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segal Family
+N:Segal;William & Miriam;;;
+EMAIL;TYPE=INTERNET:william.segal269@example.org
+TEL;TYPE=VOICE:(201) 555-0143
+ADR;TYPE=HOME:;;746 Cedar Ln;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #269 (Segal\, William & Miriam)
+X-MANOT-ID:269
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Fishman Family · משפחת Fishman
+N:Fishman;Samuel & Rachel;;;
+EMAIL;TYPE=INTERNET:samuel.fishman270@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;897 Hillcrest Dr;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #270 (Fishman\, Samuel & Rachel)
+X-MANOT-ID:270
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Reich Family
+N:Reich;Ari;;;
+EMAIL;TYPE=INTERNET:ari.reich272@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;772 Sycamore Ct;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #272 (Reich\, Ruth)
+X-MANOT-ID:272
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levi Family
+N:Levi;Daniel & Tova;;;
+EMAIL;TYPE=INTERNET:daniel.levi273@example.org
+TEL;TYPE=VOICE:(201) 555-0104
+ADR;TYPE=HOME:;;648 Elm St;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #273 (Levi\, Daniel & Tova)
+X-MANOT-ID:273
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Eli & Chaya Goldberg
+N:Goldberg;Eli;;;
+EMAIL;TYPE=INTERNET:eli.goldberg274@example.org
+TEL;TYPE=VOICE:(201) 555-0187
+ADR;TYPE=HOME:;;518 Birch Rd;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #274 (Goldberg\, Chaya)
+X-MANOT-ID:274
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Klein Family
+N:Klein;Jacob;;;
+EMAIL;TYPE=INTERNET:jacob.klein275@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;350 Elm St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #275 (Klein\, Jacob)
+X-MANOT-ID:275
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Rosen Family
+N:Rosen;Jonathan;;;
+EMAIL;TYPE=INTERNET:jonathan.rosen276@example.org
+TEL;TYPE=VOICE:(201) 555-0181
+ADR;TYPE=HOME:;;741 Cedar Ln;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #276 (Rosen\, Jonathan)
+X-MANOT-ID:276
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Frank\, Michael & Elizabeth
+N:Frank;Michael & Elizabeth;;;
+EMAIL;TYPE=INTERNET:michael.frank277@example.org
+TEL;TYPE=VOICE:(201) 555-0178
+ADR;TYPE=HOME:;;719 Sycamore Ct;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #277 (Frank\, Michael & Elizabeth)
+X-MANOT-ID:277
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Abrams Family
+N:Abrams;Noah;;;
+EMAIL;TYPE=INTERNET:noah.abrams279@example.org
+TEL;TYPE=VOICE:(201) 555-0182
+ADR;TYPE=HOME:;;816 Maple Ave;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #279 (Abrams\, Elizabeth)
+X-MANOT-ID:279
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Gordon Family
+N:Gordon;Isaac;;;
+EMAIL;TYPE=INTERNET:isaac.gordon280@example.org
+TEL;TYPE=VOICE:(201) 555-0193
+ADR;TYPE=HOME:;;382 Cedar Ln;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #280 (Gordon\, Isaac)
+X-MANOT-ID:280
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Kramer Family · משפחת Kramer
+N:Kramer;David;;;
+EMAIL;TYPE=INTERNET:david.kramer281@example.org
+TEL;TYPE=VOICE:(201) 555-0179
+ADR;TYPE=HOME:;;390 Oak St;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #281 (Kramer\, David)
+X-MANOT-ID:281
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Brenners and our goldfish
+N:Brenner;Samuel & Ruth;;;
+EMAIL;TYPE=INTERNET:samuel.brenner282@example.org
+TEL;TYPE=VOICE:(201) 555-0129
+ADR;TYPE=HOME:;;17 Cedar Ln;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #282 (Brenner\, Samuel & Ruth)
+X-MANOT-ID:282
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Robert & Rachel Blum
+N:Blum;Robert;;;
+EMAIL;TYPE=INTERNET:robert.blum283@example.org
+TEL;TYPE=VOICE:(201) 555-0194
+ADR;TYPE=HOME:;;660 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #283 (Blum\, Robert)
+X-MANOT-ID:283
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Applebaum Family
+N:Applebaum;Ari;;;
+EMAIL;TYPE=INTERNET:ari.applebaum284@example.org
+TEL;TYPE=VOICE:(201) 555-0152
+ADR;TYPE=HOME:;;255 Elm St;Springfield;NJ;07005;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #284 (Applebaum\, Ari)
+X-MANOT-ID:284
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Perlman Family
+N:Perlman;Samuel & Sarah;;;
+EMAIL;TYPE=INTERNET:samuel.perlman285@example.org
+TEL;TYPE=VOICE:(201) 555-0196
+ADR;TYPE=HOME:;;772 Willow Way;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #285 (Perlman\, Samuel & Sarah)
+X-MANOT-ID:285
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segal Family
+N:Segal;Benjamin & Tova;;;
+EMAIL;TYPE=INTERNET:benjamin.segal286@example.org
+TEL;TYPE=VOICE:(201) 555-0155
+ADR;TYPE=HOME:;;224 Oak St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #286 (Segal\, Benjamin & Tova)
+X-MANOT-ID:286
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Levi Family
+N:Levi;Michael;;;
+EMAIL;TYPE=INTERNET:michael.levi287@example.org
+TEL;TYPE=VOICE:(201) 555-0171
+ADR;TYPE=HOME:;;154 Oak St;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #287 (Levi\, Esther)
+X-MANOT-ID:287
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Moskowitz\, Aaron & Rivka
+N:Moskowitz;Aaron & Rivka;;;
+EMAIL;TYPE=INTERNET:aaron.moskowitz288@example.org
+TEL;TYPE=VOICE:(201) 555-0154
+ADR;TYPE=HOME:;;159 Willow Way;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #288 (Moskowitz\, Aaron & Rivka)
+X-MANOT-ID:288
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Zucker Family
+N:Zucker;David;;;
+EMAIL;TYPE=INTERNET:david.zucker289@example.org
+TEL;TYPE=VOICE:(201) 555-0196
+ADR;TYPE=HOME:;;79 Hillcrest Dr;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #289 (Zucker\, David)
+X-MANOT-ID:289
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Feldman Family
+N:Feldman;Samuel & Yael;;;
+EMAIL;TYPE=INTERNET:samuel.feldman290@example.org
+TEL;TYPE=VOICE:(201) 555-0150
+ADR;TYPE=HOME:;;182 Hillcrest Dr;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #290 (Feldman\, Samuel & Yael)
+X-MANOT-ID:290
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Greenberg Family
+N:Greenberg;Benjamin & Rivka;;;
+EMAIL;TYPE=INTERNET:benjamin.greenberg291@example.org
+TEL;TYPE=VOICE:(201) 555-0123
+ADR;TYPE=HOME:;;217 Willow Way;Springfield;NJ;07003;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #291 (Greenberg\, Benjamin & Rivka)
+X-MANOT-ID:291
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Segal Family
+N:Segal;Jonathan & Miriam;;;
+EMAIL;TYPE=INTERNET:jonathan.segal292@example.org
+TEL;TYPE=VOICE:(201) 555-0120
+ADR;TYPE=HOME:;;196 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #292 (Segal\, Jonathan & Miriam)
+X-MANOT-ID:292
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Aaron & Susan Applebaum
+N:Applebaum;Aaron & Susan;;;
+EMAIL;TYPE=INTERNET:aaron.applebaum293@example.org
+TEL;TYPE=VOICE:(201) 555-0172
+ADR;TYPE=HOME:;;349 Park Pl;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #293 (Applebaum\, Aaron & Susan)
+X-MANOT-ID:293
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Frank Family
+N:Frank;Michael;;;
+EMAIL;TYPE=INTERNET:michael.frank294@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;616 Elm St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #294 (Frank\, Michael)
+X-MANOT-ID:294
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Samuel & Miriam Fine
+N:Fine;Samuel & Miriam;;;
+EMAIL;TYPE=INTERNET:samuel.fine295@example.org
+TEL;TYPE=VOICE:(201) 555-0175
+ADR;TYPE=HOME:;;473 Willow Way;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #295 (Fine\, Samuel & Miriam)
+X-MANOT-ID:295
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Marcus Family
+N:Marcus;Benjamin & Judith;;;
+EMAIL;TYPE=INTERNET:benjamin.marcus296@example.org
+TEL;TYPE=VOICE:(201) 555-0148
+ADR;TYPE=HOME:;;828 Willow Way;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #296 (Marcus\, Benjamin & Judith)
+X-MANOT-ID:296
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:The Stern Family
+N:Stern;Isaac & Yael;;;
+EMAIL;TYPE=INTERNET:isaac.stern298@example.org
+TEL;TYPE=VOICE:(201) 555-0191
+ADR;TYPE=HOME:;;758 Chestnut St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #298 (Stern\, Isaac & Yael)
+X-MANOT-ID:298
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Joseph & Judith Klein
+N:Klein;Joseph & Judith;;;
+EMAIL;TYPE=INTERNET:joseph.klein299@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;254 Willow Way;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #299 (Klein\, Joseph & Judith)
+X-MANOT-ID:299
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Brenner\, Samuel & Judith
+N:Brenner;Samuel & Judith;;;
+EMAIL;TYPE=INTERNET:samuel.brenner300@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;620 Cedar Ln;Springfield;NJ;07002;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #300 (Brenner\, Samuel & Judith)
+X-MANOT-ID:300
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Deborah
+N:Baron;Deborah (teacher);;;
+EMAIL;TYPE=INTERNET:deborah.teacher1@example.org
+TEL;TYPE=VOICE:(201) 555-0110
+ADR;TYPE=HOME:;;522 Oak St;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #301 (Baron\, Deborah (teacher))
+X-MANOT-ID:301
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Esther
+N:Abrams;Esther (teacher);;;
+EMAIL;TYPE=INTERNET:esther.teacher2@example.org
+TEL;TYPE=VOICE:(201) 555-0113
+ADR;TYPE=HOME:;;624 Elm St;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #302 (Abrams\, Esther (teacher))
+X-MANOT-ID:302
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh William
+N:Zucker;William (teacher);;;
+EMAIL;TYPE=INTERNET:william.teacher3@example.org
+TEL;TYPE=VOICE:(201) 555-0127
+ADR;TYPE=HOME:;;842 Birch Rd;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #303 (Zucker\, William (teacher))
+X-MANOT-ID:303
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Miriam
+N:Brenner;Miriam (teacher);;;
+EMAIL;TYPE=INTERNET:miriam.teacher4@example.org
+TEL;TYPE=VOICE:(201) 555-0126
+ADR;TYPE=HOME:;;474 Sycamore Ct;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #304 (Brenner\, Miriam (teacher))
+X-MANOT-ID:304
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Rebecca
+N:Eisen;Rebecca (teacher);;;
+EMAIL;TYPE=INTERNET:rebecca.teacher5@example.org
+TEL;TYPE=VOICE:(201) 555-0116
+ADR;TYPE=HOME:;;476 Cedar Ln;Springfield;NJ;07008;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #305 (Eisen\, Rebecca (teacher))
+X-MANOT-ID:305
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Rachel
+N:Weiss;Rachel (teacher);;;
+EMAIL;TYPE=INTERNET:rachel.teacher6@example.org
+TEL;TYPE=VOICE:(201) 555-0106
+ADR;TYPE=HOME:;;694 Cedar Ln;Springfield;NJ;07007;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #306 (Weiss\, Rachel (teacher))
+X-MANOT-ID:306
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Elizabeth
+N:Blum;Elizabeth (teacher);;;
+EMAIL;TYPE=INTERNET:elizabeth.teacher7@example.org
+TEL;TYPE=VOICE:(201) 555-0128
+ADR;TYPE=HOME:;;250 Maple Ave;Springfield;NJ;07009;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #307 (Blum\, Elizabeth (teacher))
+X-MANOT-ID:307
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Benjamin
+N:Shapiro;Benjamin (teacher);;;
+EMAIL;TYPE=INTERNET:benjamin.teacher8@example.org
+TEL;TYPE=VOICE:(201) 555-0199
+ADR;TYPE=HOME:;;171 Sycamore Ct;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #308 (Shapiro\, Benjamin (teacher))
+X-MANOT-ID:308
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Esther
+N:Goldstein;Esther (teacher);;;
+EMAIL;TYPE=INTERNET:esther.teacher9@example.org
+TEL;TYPE=VOICE:(201) 555-0133
+ADR;TYPE=HOME:;;746 Chestnut St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #309 (Goldstein\, Esther (teacher))
+X-MANOT-ID:309
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Leah
+N:Eisen;Leah (teacher);;;
+EMAIL;TYPE=INTERNET:leah.teacher10@example.org
+TEL;TYPE=VOICE:(201) 555-0193
+ADR;TYPE=HOME:;;221 Birch Rd;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #310 (Eisen\, Leah (teacher))
+X-MANOT-ID:310
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Deborah
+N:Schwartz;Deborah (teacher);;;
+EMAIL;TYPE=INTERNET:deborah.teacher11@example.org
+TEL;TYPE=VOICE:(201) 555-0181
+ADR;TYPE=HOME:;;835 Oak St;Springfield;NJ;07004;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #311 (Schwartz\, Deborah (teacher))
+X-MANOT-ID:311
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Morah/Moreh Eli
+N:Horowitz;Eli (teacher);;;
+EMAIL;TYPE=INTERNET:eli.teacher12@example.org
+TEL;TYPE=VOICE:(201) 555-0140
+ADR;TYPE=HOME:;;722 Sycamore Ct;Springfield;NJ;07006;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #312 (Horowitz\, Eli (teacher))
+X-MANOT-ID:312
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Office staff member 1
+N:;;;;
+EMAIL;TYPE=INTERNET:office1@example.org
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #313 (Office staff member 1)
+X-MANOT-ID:313
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Office staff member 2
+N:;;;;
+EMAIL;TYPE=INTERNET:office2@example.org
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #314 (Office staff member 2)
+X-MANOT-ID:314
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Office staff member 3
+N:;;;;
+EMAIL;TYPE=INTERNET:office3@example.org
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #315 (Office staff member 3)
+X-MANOT-ID:315
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Office staff member 4
+N:;;;;
+EMAIL;TYPE=INTERNET:office4@example.org
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #316 (Office staff member 4)
+X-MANOT-ID:316
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Rabbi Eliana Gold
+N:Gold;Rabbi Eliana;;;
+EMAIL;TYPE=INTERNET:rabbi@example.org
+TEL;TYPE=VOICE:(201) 555-0100
+ADR;TYPE=HOME:;;1 Temple Way;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #317 (Gold\, Rabbi Eliana)
+X-MANOT-ID:317
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Cantor Avi Stern
+N:Stern;Cantor Avi;;;
+EMAIL;TYPE=INTERNET:cantor@example.org
+TEL;TYPE=VOICE:(201) 555-0101
+ADR;TYPE=HOME:;;3 Temple Way;Springfield;NJ;07001;USA
+ORG:Congregation Beth Demo (made-up data)
+NOTE:manot household #318 (Stern\, Cantor Avi)
+X-MANOT-ID:318
+X-MANOT-CONGREGATION:VWR4KS
+END:VCARD

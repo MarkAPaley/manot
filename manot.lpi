@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <ProjectOptions>
+    <Version Value="13"/>
+    <General>
+      <SessionStorage Value="InProjectDir"/>
+      <Title Value="manot"/>
+      <Scaled Value="True"/>
+      <ResourceType Value="res"/>
+      <UseXPManifest Value="True"/>
+      <XPManifest>
+        <DpiAware Value="True"/>
+        <TextName Value="MarkAPaley.manot"/>
+        <TextDesc Value="Mishloach Manot fundraiser manager"/>
+      </XPManifest>
+      <Icon Value="0"/>
+      <Resources Count="3">
+        <Resource_0 FileName="license.txt" Type="RCDATA" ResourceName="LICENSE"/>
+        <Resource_1 FileName="PRIVACY.md" Type="RCDATA" ResourceName="PRIVACY"/>
+        <Resource_2 FileName="images/edit-clear.png" Type="RCDATA" ResourceName="EDITCLEAR"/>
+      </Resources>
+    </General>
+    <VersionInfo>
+      <UseVersionInfo Value="True"/>
+      <MajorVersionNr Value="1"/>
+      <RevisionNr Value="10"/>
+      <StringTable CompanyName="Mark A Paley" FileDescription="manot - Mishloach Manot fundraiser manager" LegalCopyright="Copyright (C) 2026 Mark A Paley, GPL v2 or later" ProductName="manot"/>
+    </VersionInfo>
+    <BuildModes>
+      <Item Name="Release" Default="True"/>
+      <Item Name="Debug">
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-debug"/>
+          </SearchPaths>
+          <Parsing>
+            <SyntaxOptions>
+              <IncludeAssertionCode Value="True"/>
+            </SyntaxOptions>
+          </Parsing>
+          <CodeGeneration>
+            <Checks>
+              <IOChecks Value="True"/>
+              <RangeChecks Value="True"/>
+              <OverflowChecks Value="True"/>
+              <StackChecks Value="True"/>
+            </Checks>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <DebugInfoType Value="dsDwarf3"/>
+              <UseHeaptrc Value="True"/>
+            </Debugging>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-dDEBUG"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Linux WPO Pass1">
+        <MacroValues Count="1">
+          <Macro1 Name="LCLWidgetType" Value="qt6"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="$Env(HOME)/.local/lib"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-qt6-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-OWall
+-Xs-
+-B
+-FW$(ProjOutDir)manot.wpo
+-dWPO
+-k-rpath=$Env(HOME)/.local/lib"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Linux WPO Pass2">
+        <MacroValues Count="1">
+          <Macro1 Name="LCLWidgetType" Value="qt6"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <Libraries Value="$Env(HOME)/.local/lib"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-qt6-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+              <StripSymbols Value="True"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-Owall
+-B
+-Fw$(ProjOutDir)manot.wpo
+-dWPO
+-k-rpath=$Env(HOME)/.local/lib"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Win64 WPO Pass1">
+        <MacroValues Count="1">
+          <Macro2 Name="LCLWidgetType" Value="win32"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <TargetCPU Value="x86_64"/>
+            <TargetOS Value="win64"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-OWDEVIRTCALLS,OPTVMTS
+-Xs-
+-B
+-FW$(ProjOutDir)manot.wpo
+-dWPO"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Win64 WPO Pass2">
+        <MacroValues Count="1">
+          <Macro2 Name="LCLWidgetType" Value="win32"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <TargetCPU Value="x86_64"/>
+            <TargetOS Value="win64"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+              <StripSymbols Value="True"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-OwDEVIRTCALLS,OPTVMTS
+-B
+-Fw$(ProjOutDir)manot.wpo
+-dWPO"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Win32 WPO Pass1">
+        <MacroValues Count="1">
+          <Macro2 Name="LCLWidgetType" Value="win32"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <TargetCPU Value="i386"/>
+            <TargetOS Value="win32"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-OWDEVIRTCALLS,OPTVMTS
+-Xs-
+-B
+-FW$(ProjOutDir)manot.wpo
+-dWPO"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <Item Name="Win32 WPO Pass2">
+        <MacroValues Count="1">
+          <Macro2 Name="LCLWidgetType" Value="win32"/>
+        </MacroValues>
+        <CompilerOptions>
+          <Version Value="11"/>
+          <Target>
+            <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+          </Target>
+          <SearchPaths>
+            <IncludeFiles Value="$(ProjOutDir)"/>
+            <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)-wpo"/>
+          </SearchPaths>
+          <CodeGeneration>
+            <SmartLinkUnit Value="True"/>
+            <TargetCPU Value="i386"/>
+            <TargetOS Value="win32"/>
+            <Optimizations>
+              <OptimizationLevel Value="3"/>
+            </Optimizations>
+          </CodeGeneration>
+          <Linking>
+            <Debugging>
+              <GenerateDebugInfo Value="False"/>
+              <StripSymbols Value="True"/>
+            </Debugging>
+            <LinkSmart Value="True"/>
+            <Options>
+              <Win32>
+                <GraphicApplication Value="True"/>
+              </Win32>
+            </Options>
+          </Linking>
+          <Other>
+            <CustomOptions Value="-OwDEVIRTCALLS,OPTVMTS
+-B
+-Fw$(ProjOutDir)manot.wpo
+-dWPO"/>
+          </Other>
+        </CompilerOptions>
+      </Item>
+      <SharedMatrixOptions Count="2">
+        <Item1 ID="482917365011" Modes="Linux WPO Pass1,Linux WPO Pass2" Type="IDEMacro" MacroName="LCLWidgetType" Value="qt6"/>
+        <Item2 ID="482917365012" Modes="Win64 WPO Pass1,Win64 WPO Pass2,Win32 WPO Pass1,Win32 WPO Pass2" Type="IDEMacro" MacroName="LCLWidgetType" Value="win32"/>
+      </SharedMatrixOptions>
+    </BuildModes>
+    <PublishOptions>
+      <Version Value="2"/>
+    </PublishOptions>
+    <RunParams>
+      <FormatVersion Value="2"/>
+    </RunParams>
+    <RequiredPackages>
+      <Item>
+        <PackageName Value="LCL"/>
+      </Item>
+      <Item>
+        <PackageName Value="DateTimeCtrls"/>
+      </Item>
+    </RequiredPackages>
+    <Units>
+      <Unit>
+        <Filename Value="manot.lpr"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uMain.pas"/>
+        <ComponentName Value="frmMain"/>
+        <HasResources Value="True"/>
+        <ResourceBaseClass Value="Form"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uData.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uDBF.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uEngine.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uNames.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uSearch.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uImport.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uHebCal.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uDemo.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uMUtils.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uPicker.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uGridAlign.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uSplitters.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uDialogs.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uReport.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uCrypt.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uZipWrite.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uPrint.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uSeason.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uCards.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uPrintouts.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uArchive.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uPrintTabs.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uCardsTab.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uWatch.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uSettings.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uFonts.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uDesktop.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uVCard.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uRoute.pas"/>
+      </Unit>
+      <Unit>
+        <Filename Value="uGeo.pas"/>
+      </Unit>
+    </Units>
+  </ProjectOptions>
+  <CompilerOptions>
+    <Version Value="11"/>
+    <Target>
+      <Filename Value="bin/$(TargetCPU)-$(TargetOS)/manot"/>
+    </Target>
+    <SearchPaths>
+      <IncludeFiles Value="$(ProjOutDir)"/>
+      <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
+    </SearchPaths>
+    <CodeGeneration>
+      <SmartLinkUnit Value="True"/>
+      <Optimizations>
+        <OptimizationLevel Value="2"/>
+      </Optimizations>
+    </CodeGeneration>
+    <Linking>
+      <Debugging>
+        <GenerateDebugInfo Value="False"/>
+        <DebugInfoType Value="dsDwarf3"/>
+      </Debugging>
+      <LinkSmart Value="True"/>
+      <Options>
+        <Win32>
+          <GraphicApplication Value="True"/>
+        </Win32>
+      </Options>
+    </Linking>
+  </CompilerOptions>
+  <Debugging>
+    <Exceptions>
+      <Item>
+        <Name Value="EAbort"/>
+      </Item>
+      <Item>
+        <Name Value="ECodetoolError"/>
+      </Item>
+      <Item>
+        <Name Value="EFOpenError"/>
+      </Item>
+    </Exceptions>
+  </Debugging>
+</CONFIG>

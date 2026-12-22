@@ -1,0 +1,20 @@
+## What's new in 1.0.2
+
+- **One household tab:** the Households list is now on a **Browse** tab, with a **One household** tab beside it that shows the selected household one field per line, using the same record buttons. Double-click a row to open it there; **New household** opens a blank one. The caption column fits the captions on screen, or stays where you drag its divider (double-click to fit again).
+- **Hints:** pop-up hints explain every column of the main grids, every field on the One household tab, the search box and the season stage buttons.
+- **Columns fit their contents:** grid columns size themselves to their title and the rows on screen, refitting as you scroll, edit or resize (at most about 40 characters; the hint shows a longer value in full).
+- **Mourning until** has a calendar; leave it blank for "until further notice" (Delete clears it). The mourning columns are now the last in the list.
+- **Change log** times show seconds.
+- **Fixes:** showing a household no longer puts it into edit mode in the Linux AppImage, and the "desktop icon is there" message opens in the middle of the window.
+- The demo congregation is now described as "fictional sample data".
+
+## Downloads
+
+| File | For |
+|---|---|
+| `manot-1.0.2.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6. |
+| `manot-1.0.2.0-win64.zip` | Windows (64-bit): unzip anywhere and run `manot\manot.exe`. |
+| `manot-1.0.2.0-win32.zip` | Windows (32-bit), the same. |
+| `manot-1.0.2.0-x64.msix` | The Microsoft Store package (unsigned; the Store signs it). |
+| `manot-1.0.2.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.2.0-SHA256SUMS.txt --ignore-missing` |
+

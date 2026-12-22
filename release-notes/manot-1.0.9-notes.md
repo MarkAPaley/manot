@@ -1,0 +1,64 @@
+## What's new in 1.0.9
+
+- **Clear button** (a broom) beside the filter box in every "which household?" window: Who is sending?, Send to which families?, Payment from which household?, Preview / Print the card for which household?, and the import questions.
+- **Drag the divider** between the matches and the Chosen list in "Send to which families?" (and the Groups tab's "Add to ..."); it stays where you leave it.
+
+## Also in 1.0.8
+
+- **Drop-down lists** for A/C (Adult, Child) in the People grid and Type H/W/C/O (Home, Winter or seasonal home, College, Other) in the Addresses grid; any other letter is refused with a note of what fits.
+- **Type Hebrew names without a Hebrew keyboard:** in the Hebrew name column, keys type the Hebrew letters an Israeli keyboard gives (T for Alef, C for Bet, ...). Hebrew typed from a Hebrew keyboard comes through as it is.
+- **Tools > Hebrew keyboard:** a small on-screen keyboard of Hebrew letters (with space, hyphen, geresh, gershayim and Backspace) that types into the text box or grid cell last used, including the search box.
+- **Blank Cap and Diet** show as a centred "-", like a zero; a blank Cap means no limit.
+- **Column titles line up:** when the title row is two lines tall, two-word titles such as "Last name" are on two lines too.
+- **This season's gifts** names the household it shows, and its hint follows the household picked.
+
+## Also in 1.0.7
+
+- **Panes stay where you leave them:** every splitter is put back where it was left last time.
+- **Font zoom:** Ctrl+mouse wheel, Ctrl+NumPad+ / Ctrl+NumPad- (or Ctrl+= / Ctrl+-) make the fonts larger or smaller in every window; the size is kept.
+- **Drop-down lists** for Type, Status, Delivery and If away in the Households grid, showing what each letter means; any other letter is refused with a note of what fits.
+- **More columns fit:** column titles wrap onto two or three lines when needed, and the title row is only as tall as the columns in view need. Titles are centred, and so are the one-letter columns.
+- **Clear button** (a broom) beside the search box; Esc clears it too.
+- **Help > License** and **Help > Privacy policy** show both texts in a window.
+- **Check the figures:** reminders on the Compute report, the Payments totals and the archive cover that the amounts come without warranty and should be checked before charging anyone.
+- **Clearer hints** on the record buttons: "Next household", "New payment", and so on.
+
+## Also in 1.0.6
+
+- **IDs on the right:** household IDs in the household picker ("Who is sending?" and every other "which family?" question), and row numbers in the order-form and contacts import reviews, are now right-aligned like the other numbers.
+
+## Also in 1.0.5
+
+- **"In memory of" lasts one season:** the card line is a dedication for one season's cards. When the working season moves on to a later year (Settings > Switch season), manot says how many households have one, empties them, and lists them; the change log keeps what each said. Type it again for the new year where it is wanted.
+- **Not a yahrzeit tracker:** the Mourning until and In memory of hints, and the README, now say plainly that manot keeps no dates of death and is not a yahrzeit or memorial record.
+
+## Earlier, in 1.0.4
+
+- **Numbers line up:** number and money columns are right-aligned, and a zero shows as a centred "-" instead of 0 or $0.00, in the grids and in the Payments, Orders and search lists. Editing a zero still shows 0.00.
+- **Empty boxes:** a Yes/No never filled in shows as an empty box in every grid (on Windows it showed a dash).
+
+## Also in 1.0.3
+
+- **Windows:** on the One household tab the choices are spaced out and level with their captions, and a Yes/No field never filled in shows as an empty box instead of a dash.
+
+## Also in 1.0.2
+
+- **One household tab:** the Households list is now on a **Browse** tab, with a **One household** tab beside it that shows the selected household one field per line, using the same record buttons. Double-click a row to open it there; **New household** opens a blank one. The caption column fits the captions on screen, or stays where you drag its divider (double-click to fit again).
+- **Hints:** pop-up hints explain every column of the main grids, every field on the One household tab, the search box and the season stage buttons.
+- **Columns fit their contents:** grid columns size themselves to their title and the rows on screen, refitting as you scroll, edit or resize (at most about 40 characters; the hint shows a longer value in full).
+- **Mourning until** has a calendar; leave it blank for "until further notice" (Delete clears it). The mourning columns are now the last in the list.
+- **Change log** times show seconds.
+- **Fixes:** showing a household no longer puts it into edit mode in the Linux AppImage, and the "desktop icon is there" message opens in the middle of the window.
+- The demo congregation is now described as "fictional sample data".
+
+## Downloads
+
+| File | For |
+|---|---|
+| `manot-1.0.9.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6. |
+| `manot-1.0.9.0-win64.zip` | Windows (64-bit): unzip anywhere and run `manot\manot.exe`. |
+| `manot-1.0.9.0-win32.zip` | Windows (32-bit), the same. |
+| `manot-1.0.9.0-x64.msix` | The Microsoft Store package (unsigned; the Store signs it). |
+| `manot-1.0.9.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.9.0-SHA256SUMS.txt --ignore-missing` |
+
+

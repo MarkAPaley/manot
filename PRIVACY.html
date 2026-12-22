@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>manot privacy policy</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+  </style>
+</head>
+<body>
+<h1 id="manot-privacy-policy">manot privacy policy</h1>
+<p><em>Effective 19 December 2026. Applies to manot 1.0.0 and later.</em></p>
+<p>manot is a desktop program for running a synagogue’s Mishloach Manot fundraiser. This policy explains what happens to the information you put into it.</p>
+<h2 id="the-short-version">The short version</h2>
+<ul>
+<li><strong>manot collects nothing.</strong> It has no accounts, no sign-in, no analytics, no advertising, no crash reporting and no update check. The author never receives, sees or stores any of your information.</li>
+<li><strong>Your data stays on your computer</strong>, in a folder you choose.</li>
+<li><strong>Only the delivery-route features use the internet</strong>, and only when someone uses them: finding map locations sends street addresses (not names) to the U.S. Census Bureau, the route map shows streets from OpenStreetMap, and drivers’ directions open in Google Maps (details below).</li>
+<li><strong>Your congregation is responsible for the information it keeps</strong> in manot, just as it is for a spreadsheet or a paper list.</li>
+<li><strong>Check the figures.</strong> manot does the arithmetic for prices, totals and balances, but it comes with no warranty. Check the amounts before you charge anyone or rely on them.</li>
+</ul>
+<h2 id="what-manot-stores-and-where">What manot stores, and where</h2>
+<p>Everything you enter is kept in ordinary files (dBase tables) in your congregation’s data folder. That is <code>manot-data</code> in your home folder unless you choose another, and you can change it at any time with File &gt; Open data folder. This includes:</p>
+<ul>
+<li>households and the people in them: names in English and Hebrew, addresses, phone numbers and email addresses;</li>
+<li>orders, groups, payments, baskets, delivery routes and map locations;</li>
+<li>each household’s status, including optional notes such as an “In memory of” line for this season’s cards or a date until which gifts are paused (see “What manot keeps no record of” below);</li>
+<li>your settings, and a change log. The log records who changed what and when, using the computer’s sign-in name as “who”.</li>
+</ul>
+<p>manot also keeps a small settings file, <code>manot.ini</code>, with your window size, fonts and the location of the data folder. On Windows it is in <code>%LOCALAPPDATA%\manot</code>, and on Linux in <code>~/.config/manot</code>. It holds no information about members.</p>
+<p>Files you create yourself (printed cards, labels, PDFs, exported contacts or CSV files, and the yearly archive) are saved where you choose to save them.</p>
+<h2 id="what-leaves-your-computer">What leaves your computer</h2>
+<p>All three uses below are part of delivery-route planning. A congregation that delivers nothing, or plans its routes by hand, never uses them.</p>
+<p><strong>Finding map locations.</strong> The <em>Locate addresses</em> button (on the Print tab, after a confirmation that says what will be sent) sends the street addresses of the households to be delivered to, plus the synagogue’s own address, to the U.S. Census Bureau’s public geocoder (<code>geocoding.geo.census.gov</code>) over an encrypted connection (HTTPS). It sends the street, city, state and ZIP code, plus a row number. It sends no names, phone numbers, email addresses or anything else. It only happens when you ask for it and confirm. The Census Bureau’s own privacy policy covers what happens to the request there: <a href="https://www.census.gov/about/policies/privacy.html" class="uri">https://www.census.gov/about/policies/privacy.html</a>. If you prefer, type the locations in by hand (in the Addresses grid) and never use it.</p>
+<p><strong>The route map.</strong> The route map is a page saved on your computer and opened in your browser. It draws the routes over street maps that your browser downloads from OpenStreetMap (<code>tile.openstreetmap.org</code>). The browser asks for the map squares of the area being shown, so OpenStreetMap can tell roughly which area is being looked at. The page sends no names or addresses. See the OpenStreetMap Foundation’s privacy policy: <a href="https://osmfoundation.org/wiki/Privacy_Policy" class="uri">https://osmfoundation.org/wiki/Privacy_Policy</a>.</p>
+<p><strong>Directions for drivers.</strong> The drivers’ sheets carry links and QR codes that open the route in Google Maps. The QR codes are made on your own computer. When a driver opens one, the street addresses of that route’s stops (not names) go to Google, under Google’s privacy policy (<a href="https://policies.google.com/privacy" class="uri">https://policies.google.com/privacy</a>). Nothing is sent until someone opens a link or scans a code.</p>
+<p>Nothing else is sent anywhere by manot. When it prints, it hands a page on your own computer to your own browser (Edge, Chrome or Chromium) to make the PDF. manot itself sends no email: for emailed cards, it saves the PDFs and a mailing list for you to send with your own email program.</p>
+<h2 id="what-manot-keeps-no-record-of">What manot keeps no record of</h2>
+<p>On purpose, manot has no fields for dates of birth, gender, religious observance, income, health, or dates of death. It is not a yahrzeit or memorial tracker. A date until which gifts are paused (for example during mourning) clears itself once it has passed, and the “In memory of” card line is emptied when the working season moves on to the next year. The change log still records what those fields said, so that changes can be checked later.</p>
+<h2 id="your-congregations-responsibilities">Your congregation’s responsibilities</h2>
+<p>Because the data never reaches the author, the congregation (or whoever runs the fundraiser) decides what is entered, who may use the computer, and how long the information is kept. Your local privacy law, and any promises your congregation has made to its members, apply to that data in the usual way. We suggest:</p>
+<ul>
+<li><strong>Encrypt the computer’s disk:</strong> BitLocker or Device Encryption on Windows, or disk encryption (LUKS) on Linux. This protects manot’s folder, and everything else, if the computer is lost or stolen. manot does not encrypt its own data folder, and it does not have its own password, because a forgotten password would lock a congregation out of its records.</li>
+<li><strong>Use a separate sign-in</strong> on a shared computer, so that the data folder is not open to everyone who uses it.</li>
+<li><strong>Think before putting the data folder in a shared or cloud folder</strong> (OneDrive, Google Drive, Dropbox): everyone who can open that folder can read the data.</li>
+<li><strong>Keep backups</strong>, and keep the yearly archive somewhere safe.</li>
+<li><strong>Enter only what the fundraiser needs</strong>, and remove households that have left or asked to be removed.</li>
+</ul>
+<p>The yearly archive can be saved as a password-protected zip (AES-256, a standard format that common zip programs can open). It is only as strong as the password you choose. If the password is lost, the archive cannot be opened, by you or by anyone else.</p>
+<h2 id="accuracy-of-the-figures">Accuracy of the figures</h2>
+<p>manot works out prices, reciprocal gifts, basket counts, totals and balances from the orders, groups, prices and settings you enter. It is tested, but it is free software provided <strong>“as is”, without warranty of any kind</strong>, under the GNU General Public License, version 2. It may contain mistakes, and it can only be as right as the information entered. Please:</p>
+<ul>
+<li><strong>check the amounts</strong> (each household’s total, what it has paid and what it owes) before charging anyone, sending a bill or a reminder, or reporting the results;</li>
+<li>read the warnings Compute shows before relying on the results;</li>
+<li>check the printed reports against the payments you have actually received.</li>
+</ul>
+<p>As the licence says, the author is not liable for any loss or damage arising from use of the program, including incorrect amounts.</p>
+<h2 id="children">Children</h2>
+<p>manot is a tool for synagogue volunteers and staff. It is not directed at children, and it collects nothing from anyone, child or adult. A household record may list children’s names when the congregation chooses to enter them, and that information stays on the congregation’s computer like everything else.</p>
+<h2 id="changes-to-this-policy">Changes to this policy</h2>
+<p>If a future version of manot changes what it stores or sends, this policy will be updated before that version is released, and the date at the top will change.</p>
+</body>
+</html>
