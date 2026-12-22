@@ -34,6 +34,7 @@ BG='#f3f5f8'
 SHOTS=(
 "01-households.png|Every household in one place|People, addresses and this season's gifts, with one search box for names, streets, phones and email|1920x885+0+0"
 "02-search.png|Finds the family you mean|Names that sound alike or are spelled differently all turn up: Cohen, Kohen, Cohn|1412x706+0+130"
+"08-hebrew-keyboard.png|Hebrew without a Hebrew keyboard|Type Hebrew names as on an Israeli keyboard, or click them on the on-screen keyboard in the Tools menu|1510x830+410+130"
 "03-new-order.png|An order in a few clicks|Pick the families and groups; the running total suggests the next multiple of 18|1412x706+0+130"
 "04-compute.png|One click works out the whole season|Group orders expanded, gifts back added, baskets and money counted, and who to call listed|1500x830+0+125"
 "05-payments.png|Who has paid, and who still owes|Charged, paid and balance for every household, and each total rounded up to a multiple of 18|1180x905+0+125"

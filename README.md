@@ -19,6 +19,8 @@ demo congregation, Beth Demo: none of the names or numbers are real.
 
 ![Finds the family you mean: Names that sound alike or are spelled differently all turn up: Cohen, Kohen, Cohn.](images/store-screenshots/captioned/02-search.png)
 
+![Hebrew without a Hebrew keyboard: Type Hebrew names as on an Israeli keyboard, or click them on the on-screen keyboard in the Tools menu.](images/store-screenshots/captioned/08-hebrew-keyboard.png)
+
 ![An order in a few clicks: Pick the families and groups; the running total suggests the next multiple of 18.](images/store-screenshots/captioned/03-new-order.png)
 
 ![One click works out the whole season: Group orders expanded, gifts back added, baskets and money counted, and who to call listed.](images/store-screenshots/captioned/04-compute.png)
@@ -52,7 +54,7 @@ through Wine.
 
 | Tab | What it does |
 | --- | --- |
-| Households | One search box finds a household by any part of a name (English or Hebrew), street, phone, email or `#ID`, with sound-alike matching (Daitch-Mokotoff), nicknames (Bob = Robert) and typo tolerance (Rosenburg finds Rosenberg). Grid for households; people, addresses (home, winter, college, with date ranges) and this season's gifts underneath. |
+| Households | One search box finds a household by any part of a name (English or Hebrew), street, phone, email or `#ID`, with sound-alike matching (Daitch-Mokotoff), nicknames (Bob = Robert) and typo tolerance (Rosenburg finds Rosenberg). Grid for households; people, addresses (home, winter, college, with date ranges) and this season's gifts underneath. Hebrew names can be typed without a Hebrew keyboard: in the Hebrew name column the keys give the letters of an Israeli keyboard (T for Alef), and Tools > Hebrew keyboard shows an on-screen one that types into the last box or cell used. |
 | Groups | Groups with prices; list members (add with the multi-family picker). "Everyone in the congregation" is computed. One-basket groups and sending groups (the Sisterhood). |
 | Orders | This season's orders with names. New order dialog (sender or sending group, families, groups, running total, next multiple of 18). Import order-form CSVs (Tally or similar), with a review window. |
 | Compute | Expands group orders, adds reciprocal gifts in first-come order with caps (hold for contact, or drop), counts baskets (including card-only and shipped for members away at Purim), and reports money, people to contact, warnings and the three biggest cards. |
