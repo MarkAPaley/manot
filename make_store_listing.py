@@ -61,9 +61,9 @@ Your data stays on your PC, in a folder you choose, which can be copied or backe
 
 manot is free software under the GNU General Public License, version 2 or later. The program's menus and windows are in English."""
 
-release_notes = """Version 1.0.10.0
-Diet codes GF, LF, DF and NF (gluten-, lactose-, dairy- and nut-free), with a badge on the labels, packing lists and driver sheets and a short diet note on the card; the search box finds a phone number however it is typed, such as "(201) 555-0101" or "555-0101".
-Version 1.0.9: a Clear button beside the filter box in every "which household?" window, and a divider you can drag in "Send to which families?"."""
+release_notes = """Version 1.0.11.0
+Better Hebrew search: Hebrew and English spellings are matched letter by letter, so כהן finds Cohen, Kohen and Cohn but no longer every Hannah, and לוי finds Levi and Levy but no longer Leah.
+Version 1.0.10: diet codes GF, LF, DF and NF (gluten-, lactose-, dairy- and nut-free), with a badge on the labels, packing lists and driver sheets and a short diet note on the card; the search box finds a phone number however it is typed, such as "(201) 555-0101" or "555-0101"."""
 
 short_description = ("Runs a synagogue's Mishloach Manot fundraiser: households, orders, "
                       "reciprocity, payments and baskets, then the cards, labels, packing lists "

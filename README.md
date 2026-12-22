@@ -37,11 +37,11 @@ A release is these files (bundleme.sh writes them to `src/releases`, which git i
 
 | File | For |
 | --- | --- |
-| `manot-1.0.10.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6, so it needs nothing installed but a desktop. |
-| `manot-1.0.10.0-win64.zip` | Windows (64-bit): unzip anywhere and run `manot\manot.exe`. |
-| `manot-1.0.10.0-win32.zip` | Windows (32-bit), the same. |
-| `manot-1.0.10.0-x64.msix` | The Microsoft Store package (the Store signs and installs it). |
-| `manot-1.0.10.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.10.0-SHA256SUMS.txt --ignore-missing` |
+| `manot-1.0.11.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6, so it needs nothing installed but a desktop. |
+| `manot-1.0.11.0-win64.zip` | Windows (64-bit): unzip anywhere and run `manot\manot.exe`. |
+| `manot-1.0.11.0-win32.zip` | Windows (32-bit), the same. |
+| `manot-1.0.11.0-x64.msix` | The Microsoft Store package (the Store signs and installs it). |
+| `manot-1.0.11.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.11.0-SHA256SUMS.txt --ignore-missing` |
 
 While there is no desktop icon, manot offers at start to put one on the
 desktop (and, on Linux, in the applications menu) until the offer is
@@ -54,7 +54,7 @@ through Wine.
 
 | Tab | What it does |
 | --- | --- |
-| Households | One search box finds a household by any part of a name (English or Hebrew), street, phone, email or `#ID`, with sound-alike matching (Daitch-Mokotoff), nicknames (Bob = Robert) and typo tolerance (Rosenburg finds Rosenberg). Grid for households; people, addresses (home, winter, college, with date ranges) and this season's gifts underneath. Hebrew names can be typed without a Hebrew keyboard: in the Hebrew name column the keys give the letters of an Israeli keyboard (T for Alef), and Tools > Hebrew keyboard shows an on-screen one that types into the last box or cell used. |
+| Households | One search box finds a household by any part of a name (English or Hebrew), street, phone, email or `#ID`, with sound-alike matching (Daitch-Mokotoff), nicknames (Bob = Robert) and typo tolerance (Rosenburg finds Rosenberg). English and Hebrew spellings find each other letter by letter (Cohen finds כהן and כהן finds Cohen, Kohen and Cohn), without lumping together names that only sound vaguely alike (Hannah). Grid for households; people, addresses (home, winter, college, with date ranges) and this season's gifts underneath. Hebrew names can be typed without a Hebrew keyboard: in the Hebrew name column the keys give the letters of an Israeli keyboard (T for Alef), and Tools > Hebrew keyboard shows an on-screen one that types into the last box or cell used. |
 | Groups | Groups with prices; list members (add with the multi-family picker). "Everyone in the congregation" is computed. One-basket groups and sending groups (the Sisterhood). |
 | Orders | This season's orders with names. New order dialog (sender or sending group, families, groups, running total, next multiple of 18). Import order-form CSVs (Tally or similar), with a review window. |
 | Compute | Expands group orders, adds reciprocal gifts in first-come order with caps (hold for contact, or drop), counts baskets (including card-only and shipped for members away at Purim), and reports money, people to contact, warnings and the three biggest cards. |
