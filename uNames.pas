@@ -376,6 +376,116 @@ type
   end;
   THLTokens = array of THLToken;
 
+function EditDistance(const A, B: String): Integer;
+var
+  ua, ub: UnicodeString;
+  d: array of array of Integer;
+  i, j, cost, la, lb: Integer;
+begin
+  ua := UTF8Decode(UTF8UpperCase(A));
+  ub := UTF8Decode(UTF8UpperCase(B));
+  la := Length(ua);
+  lb := Length(ub);
+  if la = 0 then Exit(lb);
+  if lb = 0 then Exit(la);
+  SetLength(d, la + 1, lb + 1);
+  for i := 0 to la do d[i, 0] := i;
+  for j := 0 to lb do d[0, j] := j;
+  for i := 1 to la do
+    for j := 1 to lb do
+    begin
+      if ua[i] = ub[j] then cost := 0 else cost := 1;
+      d[i, j] := d[i - 1, j] + 1;
+      if d[i, j - 1] + 1 < d[i, j] then d[i, j] := d[i, j - 1] + 1;
+      if d[i - 1, j - 1] + cost < d[i, j] then d[i, j] := d[i - 1, j - 1] + cost;
+      if (i > 1) and (j > 1) and (ua[i] = ub[j - 1]) and (ua[i - 1] = ub[j]) and
+        (d[i - 2, j - 2] + cost < d[i, j]) then
+        d[i, j] := d[i - 2, j - 2] + cost;
+    end;
+  Result := d[la, lb];
+end;
+
+function HebrewToLatinSkeleton(const s: String; AKeepVav: Boolean): String;
+var
+  u: UnicodeString;
+  i: Integer;
+  c, nextc: UnicodeChar;
+begin
+  u := UTF8Decode(NormalizeHebrew(s, False));
+  Result := '';
+  for i := 1 to Length(u) do
+  begin
+    c := u[i];
+    if i < Length(u) then nextc := u[i + 1] else nextc := ' ';
+    case c of
+      #$05D1: Result := Result + 'B';
+      #$05D2: Result := Result + 'G';
+      #$05D3: Result := Result + 'D';
+      #$05D4: if not ((nextc = ' ') or (i = Length(u))) then Result := Result + 'H'; // word-final he is a vowel
+      #$05D5: if AKeepVav then Result := Result + 'V';
+      #$05D6: Result := Result + 'Z';
+      #$05D7: Result := Result + 'KH';
+      #$05D8: Result := Result + 'T';
+      #$05DB: Result := Result + 'K';
+      #$05DC: Result := Result + 'L';
+      #$05DE: Result := Result + 'M';
+      #$05E0: Result := Result + 'N';
+      #$05E1: Result := Result + 'S';
+      #$05E4: Result := Result + 'P';
+      #$05E6: Result := Result + 'TZ';
+      #$05E7: Result := Result + 'K';
+      #$05E8: Result := Result + 'R';
+      #$05E9: Result := Result + 'SH';
+      #$05EA: Result := Result + 'T';
+      ' ': Result := Result + ' ';
+      // alef, ayin and yud are (mostly) vowels here: not written
+    end;
+  end;
+  Result := Trim(Result);
+end;
+
+// Does Hebrew letter C (final forms already folded) spell token T? At the
+// start of a word kaf and bet have a dagesh: K and B, never CH or V.
+function HLAccepts(C: UnicodeChar; const T: String; AInitial: Boolean): Boolean;
+
+  function OneOf(const AList: array of String): Boolean;
+  var
+    k: Integer;
+  begin
+    for k := 0 to High(AList) do
+      if AList[k] = T then Exit(True);
+    Result := False;
+  end;
+
+begin
+  if AInitial and (C = #$05D1) then Exit(T = 'B');
+  if AInitial and (C = #$05DB) then Exit(OneOf(['K', 'C', 'CK', 'Q']));
+  case C of
+    #$05D1: Result := OneOf(['B', 'V', 'W']);                    // bet
+    #$05D2: Result := OneOf(['G', 'J']);                         // gimel
+    #$05D3: Result := OneOf(['D']);                              // dalet
+    #$05D4: Result := OneOf(['H']);                              // he
+    #$05D5: Result := OneOf(['V', 'W']);                         // vav
+    #$05D6: Result := OneOf(['Z', 'S', 'ZH']);                   // zayin
+    #$05D7: Result := OneOf(['CH', 'KH', 'H']);                  // het
+    #$05D8: Result := OneOf(['T', 'TH']);                        // tet
+    #$05D9: Result := OneOf(['Y', 'J']);                         // yud
+    #$05DB: Result := OneOf(['K', 'C', 'CH', 'KH', 'CK', 'Q']);  // kaf
+    #$05DC: Result := OneOf(['L']);                              // lamed
+    #$05DE: Result := OneOf(['M']);                              // mem
+    #$05E0: Result := OneOf(['N']);                              // nun
+    #$05E1: Result := OneOf(['S', 'C', 'Z']);                    // samekh
+    #$05E4: Result := OneOf(['P', 'F', 'PH']);                   // pe
+    #$05E6: Result := OneOf(['TZ', 'TS', 'Z', 'C', 'TSCH', 'CH']); // tsadi
+    #$05E7: Result := OneOf(['K', 'C', 'Q', 'CK']);              // qof
+    #$05E8: Result := OneOf(['R']);                              // resh
+    #$05E9: Result := OneOf(['SH', 'S', 'SCH', 'SZ']);           // shin
+    #$05EA: Result := OneOf(['T', 'TH', 'S']);                   // tav
+  else
+    Result := False;
+  end;
+end;
+
 function HLLatinTokens(const ALatin: String): THLTokens;
 const
   DIGRAPHS: array[0..11] of String = ('TSCH', 'SCH', 'CH', 'KH', 'SH', 'PH',
@@ -425,48 +535,6 @@ begin
       ((t = 'H') and AfterVowel and (i = Length(s)));
     AfterVowel := False;
     Inc(i, Length(t));
-  end;
-end;
-
-// Does Hebrew letter C (final forms already folded) spell token T? At the
-// start of a word kaf and bet have a dagesh: K and B, never CH or V.
-function HLAccepts(C: UnicodeChar; const T: String; AInitial: Boolean): Boolean;
-
-  function OneOf(const AList: array of String): Boolean;
-  var
-    k: Integer;
-  begin
-    for k := 0 to High(AList) do
-      if AList[k] = T then Exit(True);
-    Result := False;
-  end;
-
-begin
-  if AInitial and (C = #$05D1) then Exit(T = 'B');
-  if AInitial and (C = #$05DB) then Exit(OneOf(['K', 'C', 'CK', 'Q']));
-  case C of
-    #$05D1: Result := OneOf(['B', 'V', 'W']);                    // bet
-    #$05D2: Result := OneOf(['G', 'J']);                         // gimel
-    #$05D3: Result := OneOf(['D']);                              // dalet
-    #$05D4: Result := OneOf(['H']);                              // he
-    #$05D5: Result := OneOf(['V', 'W']);                         // vav
-    #$05D6: Result := OneOf(['Z', 'S', 'ZH']);                   // zayin
-    #$05D7: Result := OneOf(['CH', 'KH', 'H']);                  // het
-    #$05D8: Result := OneOf(['T', 'TH']);                        // tet
-    #$05D9: Result := OneOf(['Y', 'J']);                         // yud
-    #$05DB: Result := OneOf(['K', 'C', 'CH', 'KH', 'CK', 'Q']);  // kaf
-    #$05DC: Result := OneOf(['L']);                              // lamed
-    #$05DE: Result := OneOf(['M']);                              // mem
-    #$05E0: Result := OneOf(['N']);                              // nun
-    #$05E1: Result := OneOf(['S', 'C', 'Z']);                    // samekh
-    #$05E4: Result := OneOf(['P', 'F', 'PH']);                   // pe
-    #$05E6: Result := OneOf(['TZ', 'TS', 'Z', 'C', 'TSCH', 'CH']); // tsadi
-    #$05E7: Result := OneOf(['K', 'C', 'Q', 'CK']);              // qof
-    #$05E8: Result := OneOf(['R']);                              // resh
-    #$05E9: Result := OneOf(['SH', 'S', 'SCH', 'SZ']);           // shin
-    #$05EA: Result := OneOf(['T', 'TH', 'S']);                   // tav
-  else
-    Result := False;
   end;
 end;
 
@@ -544,74 +612,6 @@ begin
     Result := Cost[m][n] = 0
   else
     Result := Cost[m][n] <= 1;
-end;
-
-function EditDistance(const A, B: String): Integer;
-var
-  ua, ub: UnicodeString;
-  d: array of array of Integer;
-  i, j, cost, la, lb: Integer;
-begin
-  ua := UTF8Decode(UTF8UpperCase(A));
-  ub := UTF8Decode(UTF8UpperCase(B));
-  la := Length(ua);
-  lb := Length(ub);
-  if la = 0 then Exit(lb);
-  if lb = 0 then Exit(la);
-  SetLength(d, la + 1, lb + 1);
-  for i := 0 to la do d[i, 0] := i;
-  for j := 0 to lb do d[0, j] := j;
-  for i := 1 to la do
-    for j := 1 to lb do
-    begin
-      if ua[i] = ub[j] then cost := 0 else cost := 1;
-      d[i, j] := d[i - 1, j] + 1;
-      if d[i, j - 1] + 1 < d[i, j] then d[i, j] := d[i, j - 1] + 1;
-      if d[i - 1, j - 1] + cost < d[i, j] then d[i, j] := d[i - 1, j - 1] + cost;
-      if (i > 1) and (j > 1) and (ua[i] = ub[j - 1]) and (ua[i - 1] = ub[j]) and
-        (d[i - 2, j - 2] + cost < d[i, j]) then
-        d[i, j] := d[i - 2, j - 2] + cost;
-    end;
-  Result := d[la, lb];
-end;
-
-function HebrewToLatinSkeleton(const s: String; AKeepVav: Boolean): String;
-var
-  u: UnicodeString;
-  i: Integer;
-  c, nextc: UnicodeChar;
-begin
-  u := UTF8Decode(NormalizeHebrew(s, False));
-  Result := '';
-  for i := 1 to Length(u) do
-  begin
-    c := u[i];
-    if i < Length(u) then nextc := u[i + 1] else nextc := ' ';
-    case c of
-      #$05D1: Result := Result + 'B';
-      #$05D2: Result := Result + 'G';
-      #$05D3: Result := Result + 'D';
-      #$05D4: if not ((nextc = ' ') or (i = Length(u))) then Result := Result + 'H'; // word-final he is a vowel
-      #$05D5: if AKeepVav then Result := Result + 'V';
-      #$05D6: Result := Result + 'Z';
-      #$05D7: Result := Result + 'KH';
-      #$05D8: Result := Result + 'T';
-      #$05DB: Result := Result + 'K';
-      #$05DC: Result := Result + 'L';
-      #$05DE: Result := Result + 'M';
-      #$05E0: Result := Result + 'N';
-      #$05E1: Result := Result + 'S';
-      #$05E4: Result := Result + 'P';
-      #$05E6: Result := Result + 'TZ';
-      #$05E7: Result := Result + 'K';
-      #$05E8: Result := Result + 'R';
-      #$05E9: Result := Result + 'SH';
-      #$05EA: Result := Result + 'T';
-      ' ': Result := Result + ' ';
-      // alef, ayin and yud are (mostly) vowels here: not written
-    end;
-  end;
-  Result := Trim(Result);
 end;
 
 function IsDMVowel(c: Char): Boolean; inline;
