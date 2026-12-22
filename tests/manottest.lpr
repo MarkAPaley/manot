@@ -42,6 +42,39 @@ begin
   Check(DaitchMokotoffStr('Fargessen') = DaitchMokotoffStr('Ferguson'), 'Fargessen = Ferguson');
   Check(Pos('556000', DaitchMokotoffStr('Cohen')) > 0, 'Cohen has 556000');
   Check(DaitchMokotoff(HebrewToLatinSkeleton('כהן', True), False)[0] = '56', 'כהן skeleton 56');
+  // Hebrew/English spelling, letter by letter.
+  Check(HebrewLatinMatch('כהן', 'Cohen'), 'כהן = Cohen');
+  Check(HebrewLatinMatch('כהן', 'Kohn'), 'כהן = Kohn');
+  Check(HebrewLatinMatch('כוהן', 'Kohen'), 'כוהן = Kohen');
+  Check(not HebrewLatinMatch('כהן', 'Hannah'), 'כהן <> Hannah');
+  Check(not HebrewLatinMatch('כהן', 'Chana'), 'כהן <> Chana');
+  Check(HebrewLatinMatch('חנה', 'Hannah'), 'חנה = Hannah');
+  Check(HebrewLatinMatch('חנה', 'Chana'), 'חנה = Chana');
+  Check(HebrewLatinMatch('לוי', 'Levi'), 'לוי = Levi');
+  Check(HebrewLatinMatch('לוי', 'Levy'), 'לוי = Levy');
+  Check(not HebrewLatinMatch('לוי', 'Leah'), 'לוי <> Leah');
+  Check(not HebrewLatinMatch('לוי', 'Eli'), 'לוי <> Eli');
+  Check(HebrewLatinMatch('לאה', 'Leah'), 'לאה = Leah');
+  Check(not HebrewLatinMatch('לאה', 'Levi'), 'לאה <> Levi');
+  Check(not HebrewLatinMatch('לאה', 'Eli'), 'לאה <> Eli');
+  Check(not HebrewLatinMatch('לאה', 'Yael'), 'לאה <> Yael');
+  Check(HebrewLatinMatch('יעל', 'Yael'), 'יעל = Yael');
+  Check(not HebrewLatinMatch('כהן', 'Ocean'), 'כהן <> Ocean');
+  Check(HebrewLatinMatch('ארי', 'Ari'), 'ארי = Ari');
+  Check(HebrewLatinMatch('ואלי', 'Eli'), 'ואלי (and Eli) = Eli');
+  Check(HebrewLatinMatch('בנימין', 'Benjamin'), 'בנימין = Benjamin');
+  Check(HebrewLatinMatch('רבקה', 'Rivka'), 'רבקה = Rivka');
+  Check(HebrewLatinMatch('מיכאל', 'Michael'), 'מיכאל = Michael');
+  Check(HebrewLatinMatch('שוורץ', 'Schwartz'), 'שוורץ = Schwartz');
+  Check(HebrewLatinMatch('שוורץ', 'Shvarts'), 'שוורץ = Shvarts');
+  Check(HebrewLatinMatch('רוזנברג', 'Rosenberg'), 'רוזנברג = Rosenberg');
+  Check(HebrewLatinMatch('ורחל', 'Rachel'), 'ורחל (and Rachel) = Rachel');
+  Check(HebrewLatinMatch('מרים', 'Miriam'), 'מרים = Miriam');
+  Check(HebrewLatinMatch('יצחק', 'Yitzchak'), 'יצחק = Yitzchak');
+  Check(HebrewLatinMatch('אלי', 'Eli'), 'אלי = Eli');
+  Check(HebrewLatinMatch('נח', 'Noah'), 'נח = Noah');
+  Check(HebrewLatinMatch('דוד', 'David'), 'דוד = David');
+  Check(not HebrewLatinMatch('דוד', 'Deborah'), 'דוד <> Deborah');
   Check(FoldToASCII('Zoë Müller') = 'ZOE MULLER', 'ASCII folding');
   Check(EditDistance('Rosenburg', 'Rosenberg') = 1, 'edit distance');
   Check(NormalizeHebrew('כֹּהֵן') = 'כהנ', 'Hebrew normalization');
@@ -492,11 +525,41 @@ begin
       '+1 ' + F, '201.555.' + Copy(F, 11, 4)];
     for k := 0 to High(Phones) do
       Check(HasID(Idx.Search(Phones[k], 50), 1), 'phone search "' + Phones[k] + '"');
+    // Hebrew finds its English spellings, and only those.
+    Hits := Idx.Search('כהן', 50);
+    n := 0;
+    for k := 0 to High(Hits) do
+    begin
+      if Pos('Hannah', Hits[k].Display) > 0 then
+        if (Pos('Cohen', Hits[k].Display) = 0) and (Pos('Kohen', Hits[k].Display) = 0) and
+          (Pos('Cohn', Hits[k].Display) = 0) then Inc(n);
+    end;
+    Check(n = 0, 'כהן does not find unrelated Hannahs');
+    n := 0;
+    for k := 0 to High(Hits) do
+      if (Pos('Cohen', Hits[k].Display) > 0) or (Pos('Kohen', Hits[k].Display) > 0) then Inc(n);
+    Check(n >= 3, 'כהן finds the Cohens and Kohens: ' + IntToStr(n));
+    Hits := Idx.Search('Cohen', 50);
+    n := 0;
+    for k := 0 to High(Hits) do
+      if (Pos('Hannah', Hits[k].Display) > 0) and (Pos('Coh', Hits[k].Display) = 0) and
+        (Pos('Kohen', Hits[k].Display) = 0) then Inc(n);
+    Check(n = 0, 'Cohen does not find unrelated Hannahs');
+    n := 0;
+    for k := 0 to High(Hits) do
+      if Pos('כהן', Hits[k].Display) > 0 then Inc(n);
+    Check(n >= 2, 'Cohen finds the households entered as כהן');
+    Hits := Idx.Search('לוי', 50);
+    n := 0;
+    for k := 0 to High(Hits) do
+      if (Pos('Leah', Hits[k].Display) > 0) and (Pos('Lev', Hits[k].Display) = 0) then Inc(n);
+    Check(n = 0, 'לוי does not find unrelated Leahs');
     Show('rosen');
     Show('Rosenburg');
     Show('Kohen');
     Show('כהן');
     Show('Cohen');
+    Show('לוי');
     Show('Shvarts');
     Show('Bob');
     Show('maple');

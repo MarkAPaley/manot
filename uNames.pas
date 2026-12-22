@@ -34,6 +34,11 @@ You should have received a copy of the GNU General Public License along with thi
      final letters into regular ones; HebrewToLatinSkeleton writes the
      consonants out in Latin letters so they can be skeleton-coded.
 
+   * HebrewLatinMatch: the stricter bridge used by the search box. Skeleton
+     digits lump K, KH and H together (Cohen = Hannah = 56), so it instead
+     lines the Hebrew letters up with the Latin consonants one by one, each
+     Hebrew letter accepting only its usual spellings.
+
    * EditDistance: Damerau-Levenshtein (optimal string alignment), for typos
      such as Rosenburg / Rosenberg.
 
@@ -59,6 +64,10 @@ function DaitchMokotoffStr(const AName: String): String; // codes joined by '|'
 function ContainsHebrew(const s: String): Boolean;
 function NormalizeHebrew(const s: String; ADropVavYud: Boolean = False): String;
 function HebrewToLatinSkeleton(const s: String; AKeepVav: Boolean): String;
+// True when the Latin word is a plausible spelling of the Hebrew word, letter
+// by letter: Cohen, Kohn = כהן; Levi = לוי; Hannah, Chana = חנה; but not
+// Hannah = כהן or Leah = לוי. See the implementation for the rules.
+function HebrewLatinMatch(const AHebrew, ALatin: String): Boolean;
 
 function EditDistance(const A, B: String): Integer;
 
@@ -345,6 +354,197 @@ begin
 end;
 
 { ---- edit distance ---- }
+
+{ ---- Hebrew / Latin spelling match ----
+
+  The Latin word is cut into consonant tokens (vowels only separate them;
+  SCH, CH, KH, SH, PH, TH, TZ, TS, CK, SZ, ZH count as one; a doubled letter
+  counts once; a soft C is an S). A final H after a vowel (Leah, Noah) and a
+  Y that is not the first letter may be skipped; so may a leading vav ("and"). A word starting with a
+  vowel must be a Hebrew word starting with alef, ayin or yud, and the
+  other way round; a word-initial kaf or bet is only K or B. The Hebrew letters (doubled vav and yud counted once) must then
+  consume the tokens in order, each letter only a token it is usually
+  written as. Alef and ayin are silent; he, vav and yud may be silent too,
+  free at the end of the word, otherwise at a cost of 1. A match costs at
+  most 1, and a word with a single consonant (Leah, Eli) must cost 0, so
+  Leah = לאה but Leah <> לוי. }
+
+type
+  THLToken = record
+    T: String;
+    Optional: Boolean;
+  end;
+  THLTokens = array of THLToken;
+
+function HLLatinTokens(const ALatin: String): THLTokens;
+const
+  DIGRAPHS: array[0..11] of String = ('TSCH', 'SCH', 'CH', 'KH', 'SH', 'PH',
+    'TH', 'TZ', 'TS', 'CK', 'SZ', 'ZH');
+var
+  f, s, t: String;
+  i, k, n: Integer;
+  AfterVowel: Boolean;
+begin
+  Result := nil;
+  f := FoldToASCII(ALatin);
+  s := '';
+  for i := 1 to Length(f) do
+    if f[i] in ['A'..'Z'] then s := s + f[i];
+  i := 1;
+  AfterVowel := False;
+  while i <= Length(s) do
+  begin
+    if s[i] in ['A', 'E', 'I', 'O', 'U'] then
+    begin
+      AfterVowel := True;
+      Inc(i);
+      Continue;
+    end;
+    t := s[i];
+    // A soft C (Cecil, Lucy) is an S.
+    if (t = 'C') and (i < Length(s)) and (s[i + 1] in ['E', 'I', 'Y']) then
+      t := 'S'
+    else
+    for k := 0 to High(DIGRAPHS) do
+      if Copy(s, i, Length(DIGRAPHS[k])) = DIGRAPHS[k] then
+      begin
+        t := DIGRAPHS[k];
+        Break;
+      end;
+    n := Length(Result);
+    // Doubled letters (Hannah, Rossi) are one sound.
+    if (n > 0) and not AfterVowel and (Result[n - 1].T = t) then
+    begin
+      Inc(i, Length(t));
+      Continue;
+    end;
+    SetLength(Result, n + 1);
+    Result[n].T := t;
+    // Y is often a vowel (Levy), but not at the start (Yael).
+    Result[n].Optional := ((t = 'Y') and (i > 1)) or
+      ((t = 'H') and AfterVowel and (i = Length(s)));
+    AfterVowel := False;
+    Inc(i, Length(t));
+  end;
+end;
+
+// Does Hebrew letter C (final forms already folded) spell token T? At the
+// start of a word kaf and bet have a dagesh: K and B, never CH or V.
+function HLAccepts(C: UnicodeChar; const T: String; AInitial: Boolean): Boolean;
+
+  function OneOf(const AList: array of String): Boolean;
+  var
+    k: Integer;
+  begin
+    for k := 0 to High(AList) do
+      if AList[k] = T then Exit(True);
+    Result := False;
+  end;
+
+begin
+  if AInitial and (C = #$05D1) then Exit(T = 'B');
+  if AInitial and (C = #$05DB) then Exit(OneOf(['K', 'C', 'CK', 'Q']));
+  case C of
+    #$05D1: Result := OneOf(['B', 'V', 'W']);                    // bet
+    #$05D2: Result := OneOf(['G', 'J']);                         // gimel
+    #$05D3: Result := OneOf(['D']);                              // dalet
+    #$05D4: Result := OneOf(['H']);                              // he
+    #$05D5: Result := OneOf(['V', 'W']);                         // vav
+    #$05D6: Result := OneOf(['Z', 'S', 'ZH']);                   // zayin
+    #$05D7: Result := OneOf(['CH', 'KH', 'H']);                  // het
+    #$05D8: Result := OneOf(['T', 'TH']);                        // tet
+    #$05D9: Result := OneOf(['Y', 'J']);                         // yud
+    #$05DB: Result := OneOf(['K', 'C', 'CH', 'KH', 'CK', 'Q']);  // kaf
+    #$05DC: Result := OneOf(['L']);                              // lamed
+    #$05DE: Result := OneOf(['M']);                              // mem
+    #$05E0: Result := OneOf(['N']);                              // nun
+    #$05E1: Result := OneOf(['S', 'C', 'Z']);                    // samekh
+    #$05E4: Result := OneOf(['P', 'F', 'PH']);                   // pe
+    #$05E6: Result := OneOf(['TZ', 'TS', 'Z', 'C', 'TSCH', 'CH']); // tsadi
+    #$05E7: Result := OneOf(['K', 'C', 'Q', 'CK']);              // qof
+    #$05E8: Result := OneOf(['R']);                              // resh
+    #$05E9: Result := OneOf(['SH', 'S', 'SCH', 'SZ']);           // shin
+    #$05EA: Result := OneOf(['T', 'TH', 'S']);                   // tav
+  else
+    Result := False;
+  end;
+end;
+
+function HebrewLatinMatch(const AHebrew, ALatin: String): Boolean;
+const
+  NONE = 99;
+var
+  u, h: UnicodeString;
+  Tok: THLTokens;
+  Cost: array of array of Integer;
+  i, j, m, n, Silent, Needed: Integer;
+  c: UnicodeChar;
+  LatinVowel: Boolean;
+begin
+  Result := False;
+  u := UTF8Decode(NormalizeHebrew(AHebrew, False));
+  h := '';
+  for i := 1 to Length(u) do
+  begin
+    c := u[i];
+    if (c < #$05D0) or (c > #$05EA) then Continue;
+    if (h <> '') and (c = h[Length(h)]) and ((c = #$05D5) or (c = #$05D9)) then
+      Continue; // וו and יי are one letter
+    h := h + c;
+  end;
+  Tok := HLLatinTokens(ALatin);
+  m := Length(h);
+  n := Length(Tok);
+  Needed := 0;
+  for j := 0 to n - 1 do
+    if not Tok[j].Optional then Inc(Needed);
+  if (m = 0) or (Needed = 0) then Exit;
+  // A word that starts with a vowel (Ari, Ocean) is written with alef, ayin
+  // or yud first (ארי), and one that starts with alef or ayin (אלי) is
+  // spelled with a vowel first (Eli). A vav in front is "and" (ואלי).
+  LatinVowel := FoldToASCII(ALatin) <> '';
+  if LatinVowel then
+    LatinVowel := FoldToASCII(ALatin)[1] in ['A', 'E', 'I', 'O', 'U'];
+  i := 1;
+  if (m > 1) and (h[1] = #$05D5) then i := 2;
+  if LatinVowel and not ((h[i] = #$05D0) or (h[i] = #$05E2) or (h[i] = #$05D9)) then Exit;
+  if not LatinVowel and ((h[i] = #$05D0) or (h[i] = #$05E2)) then Exit;
+
+  // Cost[i][j]: cheapest way for the first i letters to spell the first j tokens.
+  SetLength(Cost, m + 1, n + 1);
+  for i := 0 to m do
+    for j := 0 to n do
+      Cost[i][j] := NONE;
+  Cost[0][0] := 0;
+  for i := 0 to m do
+    for j := 0 to n do
+    begin
+      if Cost[i][j] = NONE then Continue;
+      // skip an optional Latin token
+      if (j < n) and Tok[j].Optional and (Cost[i][j] < Cost[i][j + 1]) then
+        Cost[i][j + 1] := Cost[i][j];
+      if i = m then Continue;
+      c := h[i + 1];
+      // the letter spells the next token
+      if (j < n) and HLAccepts(c, Tok[j].T, i = 0) and (Cost[i][j] < Cost[i + 1][j + 1]) then
+        Cost[i + 1][j + 1] := Cost[i][j];
+      // the letter is silent
+      case c of
+        #$05D0, #$05E2: Silent := 0;                    // alef, ayin
+        #$05D4, #$05D5, #$05D9:                         // he, vav, yud
+          // free at the end, and a vav in front ("and") is free too
+          if (i + 1 = m) or ((i = 0) and (c = #$05D5)) then Silent := 0 else Silent := 1;
+      else
+        Silent := NONE;
+      end;
+      if (Silent < NONE) and (Cost[i][j] + Silent < Cost[i + 1][j]) then
+        Cost[i + 1][j] := Cost[i][j] + Silent;
+    end;
+  if Needed <= 1 then
+    Result := Cost[m][n] = 0
+  else
+    Result := Cost[m][n] <= 1;
+end;
 
 function EditDistance(const A, B: String): Integer;
 var

@@ -28,7 +28,8 @@ You should have received a copy of the GNU General Public License along with thi
      word contains the query (3+ letters) .....  50
      same Daitch-Mokotoff code ................  45
      typo: edit distance 1 (2 for long words) .  35 / 25
-     same skeleton code (Cohen = כהן) .........  30
+     Hebrew/English spelling (Cohen = כהן) ....  30
+     same consonants, Hebrew (כוהן = כהן) ....  30
 
    Words come from the legal name, DONATEDBY, every person's first, last and
    Hebrew names, and the street and city of each address.
@@ -264,13 +265,15 @@ begin
   inherited Destroy;
 end;
 
+// True when A and B share a code of 2 or more digits: a one-digit skeleton
+// (Leah, Lee, לוי without vav: 8) says too little to call a match.
 function AnyShared(const A, B: TStringArray): Boolean;
 var
   i, j: Integer;
 begin
   for i := 0 to High(A) do
     for j := 0 to High(B) do
-      if A[i] = B[j] then Exit(True);
+      if (Length(A[i]) >= 2) and (A[i] = B[j]) then Exit(True);
   Result := False;
 end;
 
@@ -365,13 +368,25 @@ begin
           end;
         end;
       end;
-      if (s = 0) and (UTF8Length(Q.Text) >= 3) and AnyShared(Q.Skel, W1.Skel) and
-        ((Q.IsHebrew <> W1.IsHebrew) or (Length(Q.Skel) > 0) and (Length(Q.Skel[0]) >= 2)) then
-      begin
-        s := 30;
-        if s > Result then
-          if Q.IsHebrew <> W1.IsHebrew then AWhy := 'Hebrew/English' else AWhy := 'consonants';
-      end;
+      if (s = 0) and (UTF8Length(Q.Text) >= 3) then
+        if Q.IsHebrew <> W1.IsHebrew then
+        begin
+          // Letter by letter, not by skeleton code: the codes make Hannah = כהן.
+          if (Q.IsHebrew and HebrewLatinMatch(Q.Text, W1.Text)) or
+            (W1.IsHebrew and HebrewLatinMatch(W1.Text, Q.Text)) then
+          begin
+            s := 30;
+            if s > Result then AWhy := 'Hebrew/English';
+          end;
+        end
+        // Hebrew spellings with and without vav (כוהן / כהן). Not for English:
+        // there "sounds like" and typos already cover Kohen and Cohn, and the
+        // skeleton alone makes Cohen = Hannah.
+        else if Q.IsHebrew and AnyShared(Q.Skel, W1.Skel) then
+        begin
+          s := 30;
+          if s > Result then AWhy := 'consonants';
+        end;
     end;
     if s > Result then Result := s;
   end;
