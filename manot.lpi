@@ -23,7 +23,7 @@
     <VersionInfo>
       <UseVersionInfo Value="True"/>
       <MajorVersionNr Value="1"/>
-      <RevisionNr Value="11"/>
+      <RevisionNr Value="12"/>
       <StringTable CompanyName="Mark A Paley" FileDescription="manot - Mishloach Manot fundraiser manager" LegalCopyright="Copyright (C) 2026 Mark A Paley, GPL v2 or later" ProductName="manot"/>
     </VersionInfo>
     <BuildModes>

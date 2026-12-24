@@ -24,8 +24,7 @@ uses
 
 begin
   RequireDerivedFormResource := True;
-  Application.Title := 'manot';
-  Application.Scaled := True;
+  Application.Scaled:=True;
   Application.Initialize;
   // Cut, Copy, Paste and Delete in a text field's own right-click menu (GTK2).
   InstallEditMenuFix;

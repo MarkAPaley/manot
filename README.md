@@ -37,13 +37,13 @@ A release is these files (bundleme.sh writes them to `src/releases`, which git i
 
 | File | For |
 | --- | --- |
-| `manot-1.0.11.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6, so it needs nothing installed but a desktop. |
-| `manot-1.0.11.0-setup-win64.exe` | Windows (64-bit) installer: for you alone by default (no administrator rights needed), or for all users. Uninstalling leaves your data and settings alone. |
-| `manot-1.0.11.0-setup-win32.exe` | Windows (32-bit) installer, the same. |
-| `manot-1.0.11.0-win64.zip` | Windows (64-bit) without installing: unzip anywhere and run `manot\manot.exe`. |
-| `manot-1.0.11.0-win32.zip` | Windows (32-bit), the same. |
-| `manot-1.0.11.0-x64.msix` | The Microsoft Store package (the Store signs and installs it). |
-| `manot-1.0.11.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.11.0-SHA256SUMS.txt --ignore-missing` |
+| `manot-1.0.12.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6, so it needs nothing installed but a desktop. |
+| `manot-1.0.12.0-setup-win64.exe` | Windows (64-bit) installer: for you alone by default (no administrator rights needed), or for all users. Uninstalling leaves your data and settings alone. |
+| `manot-1.0.12.0-setup-win32.exe` | Windows (32-bit) installer, the same. |
+| `manot-1.0.12.0-win64.zip` | Windows (64-bit) without installing: unzip anywhere and run `manot\manot.exe`. |
+| `manot-1.0.12.0-win32.zip` | Windows (32-bit), the same. |
+| `manot-1.0.12.0-x64.msix` | The Microsoft Store package (the Store signs and installs it). |
+| `manot-1.0.12.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.12.0-SHA256SUMS.txt --ignore-missing` |
 
 While there is no desktop icon, manot offers at start to put one on the
 desktop (and, on Linux, in the applications menu) until the offer is
