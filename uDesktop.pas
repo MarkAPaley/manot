@@ -20,7 +20,8 @@ You should have received a copy of the GNU General Public License along with thi
        ~/.local/share/icons/manot.png. Run from an AppImage, the launcher
        starts the .AppImage file ($APPIMAGE), not the copy of manot inside
        it, which is only there while it runs;
-     - Windows: manot.lnk on the user's desktop. Not in a Microsoft Store
+     - Windows: manot.lnk on the user's desktop, unless the installer put
+       one on the desktop all users share. Not in a Microsoft Store
        (MSIX) install: Windows gives a Store app its own Start menu entry,
        and a shortcut to manot.exe inside the protected WindowsApps folder
        could not start it;
@@ -651,13 +652,29 @@ begin
   else LogError('Desktop icon (Wine) not made: ' + AError);
 end;
 
-function DesktopFile: String;
+// manot.lnk in the desktop folder ACSIDL; '' if there is no such folder.
+function ShortcutIn(ACSIDL: LongInt): String;
 var
   Buf: array[0..MAX_PATH] of WideChar;
 begin
   Buf[0] := #0;
-  SHGetSpecialFolderPathW(0, @Buf[0], CSIDL_DESKTOPDIRECTORY, False);
-  Result := CombinePath(UTF8Encode(UnicodeString(PWideChar(@Buf[0]))), 'manot.lnk');
+  SHGetSpecialFolderPathW(0, @Buf[0], ACSIDL, False);
+  Result := UTF8Encode(UnicodeString(PWideChar(@Buf[0])));
+  if Result <> '' then Result := CombinePath(Result, 'manot.lnk');
+end;
+
+// The desktop shortcut's file. Windows shows the user's own desktop and the
+// one all users share as one, so a shortcut already on the shared one (from
+// the installer, installing for all users) counts; a new one goes on the
+// user's own.
+function DesktopFile: String;
+var
+  Shared: String;
+begin
+  Result := ShortcutIn(CSIDL_DESKTOPDIRECTORY);
+  if FileExists(Result) then Exit;
+  Shared := ShortcutIn(CSIDL_COMMON_DESKTOPDIRECTORY);
+  if (Shared <> '') and FileExists(Shared) then Result := Shared;
 end;
 
 function SaveShortcut(const ALink, ATarget: String; out AError: String): Boolean;
