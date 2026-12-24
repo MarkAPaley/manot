@@ -26,6 +26,11 @@
 #      * manot-<version>-win64.zip and (unless --no-win32) -win32.zip:
 #        a manot folder with manot.exe, fonts/, assets/ and license.txt,
 #        ready to unzip and run;
+#      * manot-<version>-setup-win64.exe and (unless --no-win32)
+#        -setup-win32.exe (neither with --no-installer): the Windows
+#        installers, with the same files as the zips, built from
+#        windows/manot-setup.iss by Inno Setup's command-line compiler
+#        (ISCC.exe) running under Wine;
 #      * manot-<store version>-x64.msix for the Microsoft Store (unless
 #        --no-msix): the win64 manot.exe with fonts/ and assets/, unsigned
 #        (the Store signs it on ingestion);
@@ -41,7 +46,10 @@
 # cross-compilers for win64 and win32, libQt6Pas (QT6PAS_DIR, by default
 # ~/.local/lib) and qmake6, linuxdeploy-x86_64.AppImage and
 # linuxdeploy-plugin-qt-x86_64.AppImage on the PATH, unsquashfs, zip, unzip, ImageMagick (convert, identify) and makemsix
-# (Microsoft's MSIX SDK, built with --pack; or set MAKEMSIX).
+# (Microsoft's MSIX SDK, built with --pack; or set MAKEMSIX). For the
+# installers, wine (or set WINE) and Inno Setup, installed in WINEPREFIX
+# (default ~/.wine) as "drive_c/Program Files/Inno Setup <n>/" or in
+# "Program Files (x86)"; or set ISCC to ISCC.exe itself, as a Linux path.
 #
 # linuxdeploy and its Qt plugin are themselves AppImages, which this script
 # never runs: each is unpacked with unsquashfs into ~/.cache/manot-bundle (again only when the
@@ -59,7 +67,8 @@
 # images/manot-1024.png, else images/manot.png; both are made from
 # images/manot-icon.svg).
 #
-# Usage: bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32] [--no-msix]
+# Usage: bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32]
+#                             [--no-installer] [--no-msix]
 
 set -euo pipefail
 SRC="$(cd -- "$(dirname -- "$0")" && pwd)"
@@ -73,18 +82,21 @@ warn() { printf 'WARNING: %s\n' "$*" >&2; }
 SORT=1
 BUILD=1
 NO_WIN32=0
+NO_INSTALLER=0
 NO_MSIX=0
 for ARG in "$@"; do
     case "$ARG" in
         --no-sort) SORT=0 ;;
         --no-build) BUILD=0 ;;
         --no-win32) NO_WIN32=1 ;;
+        --no-installer) NO_INSTALLER=1 ;;
         --no-msix) NO_MSIX=1 ;;
         -h|--help)
-            echo "Usage: bash $0 [--no-sort] [--no-build] [--no-win32] [--no-msix]"
+            echo "Usage: bash $0 [--no-sort] [--no-build] [--no-win32] [--no-installer] [--no-msix]"
             echo "  --no-sort   don't sort the source with pasmembersort first"
             echo "  --no-build  package the programs already in src/bin, don't build them"
-            echo "  --no-win32  no 32-bit Windows build or zip"
+            echo "  --no-win32  no 32-bit Windows build, zip or installer"
+            echo "  --no-installer  no Windows installers (Inno Setup under Wine)"
             echo "  --no-msix   no Microsoft Store MSIX package"
             exit 0 ;;
         *) die "Unknown option: $ARG (try --help)" ;;
@@ -142,6 +154,30 @@ unpack_appimage() {
     tail -c +"$((off + 1))" -- "$1" > "$img" || { rm -f -- "$img"; return 1; }
     if ! unsquashfs -n -d "$2" "$img" >/dev/null; then rm -f -- "$img"; return 1; fi
     rm -f -- "$img"
+}
+
+# Linux path $1 (which must exist) as Wine sees it on its Z: drive.
+winpath() {
+    local p
+    p="$(readlink -f -- "$1")" || return 1
+    printf 'Z:%s\n' "${p//\//\\}"
+}
+
+# ISCC.exe in $WINEPREFIX: $ISCC if set, else the newest "Inno Setup <n>".
+find_iscc() {
+    local d f found=""
+    if [[ -n "${ISCC:-}" ]]; then
+        [[ -f "$ISCC" ]] || return 1
+        printf '%s\n' "$ISCC"; return 0
+    fi
+    for d in "$WINEPREFIX/drive_c/Program Files (x86)" \
+             "$WINEPREFIX/drive_c/Program Files"; do
+        for f in "$d"/Inno\ Setup\ */ISCC.exe; do
+            if [[ -f "$f" ]]; then found="$f"; fi
+        done
+        if [[ -n "$found" ]]; then printf '%s\n' "$found"; return 0; fi
+    done
+    return 1
 }
 
 xml_escape() {
@@ -271,10 +307,10 @@ check_exe() {
 HAVE_WIN64=0
 HAVE_WIN32=0
 if [[ -f "$WINEXE" ]]; then check_exe "$WINEXE" 8664 "64-bit Windows"; HAVE_WIN64=1
-else note "no $WINEXE -- no win64 zip or MSIX."; fi
+else note "no $WINEXE -- no win64 zip, installer or MSIX."; fi
 if (( ! NO_WIN32 )); then
     if [[ -f "$WINEXE32" ]]; then check_exe "$WINEXE32" 014c "32-bit Windows"; HAVE_WIN32=1
-    else note "no $WINEXE32 -- no win32 zip."; fi
+    else note "no $WINEXE32 -- no win32 zip or installer."; fi
 fi
 
 mkdir -p -- "$OUT"
@@ -404,7 +440,51 @@ if (( HAVE_WIN64 )); then make_zip "$WINEXE" win64; fi
 if (( HAVE_WIN32 )); then make_zip "$WINEXE32" win32; fi
 echo
 
-# ---- 3c. MSIX for the Microsoft Store --------------------------------------------
+# ---- 3c. Windows installers (Inno Setup under Wine) -------------------------------
+
+make_installer() {
+    local exe="$1" arch="$2" base log
+    base="manot-$VERSION-setup-$arch"
+    log="$SRC/lib/iscc-$arch.log"
+    echo "===== Building $base.exe with $(basename -- "$(dirname -- "$ISCC_EXE")") (Wine) ====="
+    mkdir -p -- "$SRC/lib"
+    rm -f -- "$OUT/$base.exe"
+    # /Q: errors only. WINEDEBUG=-all hides Wine's chatter; the DLL
+    # overrides stop a first run from offering Wine Mono and Gecko. Output
+    # goes to a log file, not straight to the terminal: a wineserver that
+    # wine starts stays running and keeps whatever it was given open, so
+    # "bundleme.sh | tail" would never finish.
+    WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' \
+        "$WINE" "$ISCC_EXE" /Q "/O$(winpath "$OUT")" "/F$base" \
+        "/DManotVersion=$VERSION" "/DManotArch=$arch" \
+        "/DManotBin=$(winpath "$(dirname -- "$exe")")" \
+        "/DManotRoot=$(winpath "$SRC")" \
+        "$(winpath "$SRC/windows/manot-setup.iss")" < /dev/null > "$log" 2>&1 \
+        || { cat -- "$log" >&2; die "Inno Setup could not build $base.exe (see src/lib/iscc-$arch.log)."; }
+    cat -- "$log"
+    [[ -f "$OUT/$base.exe" ]] || die "Inno Setup finished, but $base.exe is missing."
+    OUTPUTS+=("$base.exe")
+}
+if (( NO_INSTALLER )); then
+    note "--no-installer -- no Windows installers."
+elif (( HAVE_WIN64 || HAVE_WIN32 )); then
+    WINE="${WINE:-wine}"
+    command -v "$WINE" >/dev/null 2>&1 \
+        || die "$WINE is not installed (Inno Setup needs it); set WINE, or use --no-installer."
+    export WINEPREFIX="${WINEPREFIX:-$HOME/.wine}"
+    [[ -d "$WINEPREFIX/drive_c" ]] || die "$WINEPREFIX is not a Wine prefix (no drive_c)."
+    [[ "$(readlink -- "$WINEPREFIX/dosdevices/z:" 2>/dev/null || true)" == "/" ]] \
+        || die "Drive Z: in $WINEPREFIX does not map to / -- ISCC.exe could not reach the files." \
+               "Add it back with winecfg (Drives tab, Autodetect)."
+    ISCC_EXE="$(find_iscc)" \
+        || die "Inno Setup's ISCC.exe was not found in $WINEPREFIX; set WINEPREFIX or ISCC," \
+               "or use --no-installer."
+    if (( HAVE_WIN64 )); then make_installer "$WINEXE" win64; fi
+    if (( HAVE_WIN32 )); then make_installer "$WINEXE32" win32; fi
+fi
+echo
+
+# ---- 3d. MSIX for the Microsoft Store --------------------------------------------
 
 if (( NO_MSIX )); then
     note "--no-msix -- no MSIX package."

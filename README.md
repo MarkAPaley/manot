@@ -38,7 +38,9 @@ A release is these files (bundleme.sh writes them to `src/releases`, which git i
 | File | For |
 | --- | --- |
 | `manot-1.0.11.0-x86_64.AppImage` | Linux (64-bit): make it executable and run it. It carries its own Qt 6, so it needs nothing installed but a desktop. |
-| `manot-1.0.11.0-win64.zip` | Windows (64-bit): unzip anywhere and run `manot\manot.exe`. |
+| `manot-1.0.11.0-setup-win64.exe` | Windows (64-bit) installer: for you alone by default (no administrator rights needed), or for all users. Uninstalling leaves your data and settings alone. |
+| `manot-1.0.11.0-setup-win32.exe` | Windows (32-bit) installer, the same. |
+| `manot-1.0.11.0-win64.zip` | Windows (64-bit) without installing: unzip anywhere and run `manot\manot.exe`. |
 | `manot-1.0.11.0-win32.zip` | Windows (32-bit), the same. |
 | `manot-1.0.11.0-x64.msix` | The Microsoft Store package (the Store signs and installs it). |
 | `manot-1.0.11.0-SHA256SUMS.txt` | Checksums: `sha256sum -c manot-1.0.11.0-SHA256SUMS.txt --ignore-missing` |
@@ -289,14 +291,16 @@ Pass1/2". `bundleme.sh` does the whole release: it sorts the units' members
 with pasmembersort (after saving the sources to `../backups`), builds the six
 modes, and packages the downloads above into `src/releases`:
 
-    bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32] [--no-msix]
+    bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32]
+                         [--no-installer] [--no-msix]
 
 Its header lists the tools it needs. Besides lazbuild and the Windows
 cross-compilers, the Linux build needs **libQt6Pas** (Lazarus's bridge to
 Qt 6), built once from Lazarus's `lcl/interfaces/qt6/cbindings` (`qmake6
 Qt6Pas.pro && make`) and kept in `~/.local/lib`; the AppImage also needs
 `linuxdeploy-x86_64.AppImage` and `linuxdeploy-plugin-qt-x86_64.AppImage` on
-the PATH. The Store package's identity comes from `Windows Store
+the PATH. The Windows installers are made from `windows/manot-setup.iss` by
+Inno Setup, run under Wine. The Store package's identity comes from `Windows Store
 Information.txt`. The Linux AppImage is Qt rather than GTK2 because a
 bundled GTK2 loads the desktop's own GTK theme engines and modules, which
 bring the system's GTK in beside it, and the program hangs at start.
