@@ -48,7 +48,7 @@ procedure GenerateDemoData(AData: TManotData; AHouseholds: Integer = 300;
 implementation
 
 uses
-  DateUtils, Math, uDBF, uEngine, uMUtils, uHebCal, uSeason, uPrint;
+  DateUtils, Math, uDBF, uEngine, uMUtils, uSeason, uPrint;
 
 const
   SURNAMES: array[0..63] of String = (
@@ -276,7 +276,7 @@ var
   Hebrew: Boolean;
   Owed: array of Currency;
   SeasonStart, Entered: TDateTime;
-  Price, Pay: Currency;
+  Pay: Currency;
   Purim: TDateTime;
   B: TAccessDbf;
 
