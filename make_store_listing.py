@@ -61,7 +61,7 @@ Your data stays on your PC, in a folder you choose, which can be copied or backe
 
 manot is free software under the GNU General Public License, version 2 or later. The program's menus and windows are in English."""
 
-release_notes = """Version 1.0.13: internal housekeeping only. manot looks and works as it did before, and your data files are unchanged.
+release_notes = """Version 1.0.13: column titles such as "Last name" are no longer cut off at the sides. Otherwise manot looks and works as it did before, and your data files are unchanged.
 Version 1.0.12: no changes to the Microsoft Store version; this release adds installers for people who download manot outside the Store.
 Version 1.0.11: better Hebrew search. Hebrew and English spellings are matched letter by letter, so כהן finds Cohen, Kohen and Cohn but no longer every Hannah, and לוי finds Levi and Levy but no longer Leah.
 Version 1.0.10: diet codes GF, LF, DF and NF (gluten-, lactose-, dairy- and nut-free), with a badge on the labels, packing lists and driver sheets and a short diet note on the card; the search box finds a phone number however it is typed, such as "(201) 555-0101" or "555-0101"."""

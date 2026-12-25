@@ -1,6 +1,7 @@
 ## What's new in 1.0.13
 
-- **Nothing you will see:** manot looks and works as it did in 1.0.12, and your data files are unchanged. If 1.0.12 suits you, there is no hurry to update.
+- **Column titles in full:** "Last name" in the People grid and "From MMDD" in the Addresses grid could be cut off at the sides, depending on the font and its size. Every column is now wide enough for the widest word of its title.
+- **Otherwise the same:** nothing else looks or works differently, and your data files are unchanged.
 - **For programmers:** objects used within a single routine (table readers, lists, files, dialogs) now mostly free themselves when it ends, through a small record, `TOwned`, in `uMUtils.pas`. It replaces 140 `try..finally` blocks in 24 units.
 
 ## Also in 1.0.12

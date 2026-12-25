@@ -2820,15 +2820,17 @@ end;
 type
   TGridAccess = class(TCustomGrid);  // the title row's height
 
-// The longest word of a column title, which the column must still fit:
-// a word with a soft hyphen counts as its two parts.
-function LongestWord(const ACaption: String): String;
+// The widest word of a column title in ACanvas's font, which the column
+// must still fit: a word with a soft hyphen counts as its two parts. In
+// pixels, not letters: "name" is wider than "Last".
+function WidestWord(ACanvas: TCanvas; const ACaption: String): String;
 var
   Words, Parts: TStringArray;
-  k, j: Integer;
+  k, j, Wide, Best: Integer;
   w: String;
 begin
   Result := '';
+  Best := 0;
   Words := ACaption.Split([' ']);
   for k := 0 to High(Words) do
   begin
@@ -2837,7 +2839,12 @@ begin
     begin
       w := Parts[j];
       if j < High(Parts) then w := w + '-';
-      if Length(w) > Length(Result) then Result := w;
+      Wide := ACanvas.TextWidth(w);
+      if Wide > Best then
+      begin
+        Best := Wide;
+        Result := w;
+      end;
     end;
   end;
 end;
@@ -2870,14 +2877,15 @@ begin
   MaxW := 40 * Max(6, AGrid.Canvas.TextWidth('0'));
   AGrid.BeginUpdate;
   try
-    // Fitted to the rows on screen and only the longest word of each title:
+    // Fitted to the rows on screen and only the widest word of each title:
     // a title wider than its data wraps onto more lines (the title row grows
     // to suit), so more columns fit side by side.
     SetLength(Titles, AGrid.Columns.Count);
+    AGrid.Canvas.Font := AGrid.TitleFont;
     for k := 0 to AGrid.Columns.Count - 1 do
     begin
       Titles[k] := ColTitle(AGrid, AGrid.Columns[k]);
-      AGrid.Columns[k].Title.Caption := LongestWord(Titles[k]);
+      AGrid.Columns[k].Title.Caption := WidestWord(AGrid.Canvas, Titles[k]);
     end;
     try
       AGrid.AutoAdjustColumns;
