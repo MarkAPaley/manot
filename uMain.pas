@@ -342,7 +342,7 @@ var
   frmMain: TfrmMain;
 
 const
-  MANOT_VERSION = '1.0.12';
+  MANOT_VERSION = '1.0.13';
   LE = LineEnding;
 
 implementation
