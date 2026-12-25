@@ -311,18 +311,15 @@ end;
 function PickHousehold(AIndex: TSearchIndex; const ATitle, AInitial: String): Integer;
 var
   Dlg: TPickerDlg;
+  DlgOwner: specialize TOwned<TPickerDlg>;
 begin
   Result := 0;
-  Dlg := TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
-    False, False);
-  try
-    if Dlg.ShowModal = mrOk then
-    begin
-      if Length(Dlg.Chosen) = 0 then Dlg.AddCurrent;
-      if Length(Dlg.Chosen) > 0 then Result := Dlg.Chosen[0];
-    end;
-  finally
-    Dlg.Free;
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
+    False, False));
+  if Dlg.ShowModal = mrOk then
+  begin
+    if Length(Dlg.Chosen) = 0 then Dlg.AddCurrent;
+    if Length(Dlg.Chosen) > 0 then Result := Dlg.Chosen[0];
   end;
 end;
 
@@ -330,36 +327,30 @@ function PickHouseholdOrNew(AIndex: TSearchIndex; const ATitle, AInitial: String
   out ANew: Boolean): Integer;
 var
   Dlg: TPickerDlg;
+  DlgOwner: specialize TOwned<TPickerDlg>;
   MR: TModalResult;
 begin
   Result := 0;
   ANew := False;
-  Dlg := TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
-    False, True);
-  try
-    MR := Dlg.ShowModal;
-    if MR = mrYes then ANew := True
-    else if MR = mrOk then
-    begin
-      if Length(Dlg.Chosen) = 0 then Dlg.AddCurrent;
-      if Length(Dlg.Chosen) > 0 then Result := Dlg.Chosen[0];
-    end;
-  finally
-    Dlg.Free;
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
+    False, True));
+  MR := Dlg.ShowModal;
+  if MR = mrYes then ANew := True
+  else if MR = mrOk then
+  begin
+    if Length(Dlg.Chosen) = 0 then Dlg.AddCurrent;
+    if Length(Dlg.Chosen) > 0 then Result := Dlg.Chosen[0];
   end;
 end;
 
 function PickHouseholds(AIndex: TSearchIndex; const ATitle: String): TIntArray;
 var
   Dlg: TPickerDlg;
+  DlgOwner: specialize TOwned<TPickerDlg>;
 begin
   Result := nil;
-  Dlg := TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, '', True, False);
-  try
-    if Dlg.ShowModal = mrOk then Result := Dlg.Chosen;
-  finally
-    Dlg.Free;
-  end;
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, '', True, False));
+  if Dlg.ShowModal = mrOk then Result := Dlg.Chosen;
 end;
 
 end.

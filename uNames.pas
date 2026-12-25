@@ -82,7 +82,7 @@ function DefaultNicknames: TStringArray;
 implementation
 
 uses
-  LazUTF8;
+  LazUTF8, uMUtils;
 
 type
   TDMRule = record
@@ -625,6 +625,7 @@ var
   Branches, NewBranches: TDMBranchArray;
   i, r, Best, BestLen, k, b, p: Integer;
   AltList: TStringList;
+  AltListOwner: specialize TOwned<TStringList>;
   NB: TDMBranch;
   Append: Boolean;
 begin
@@ -640,67 +641,63 @@ begin
   Branches[0].Code := '';
   Branches[0].Last := '';
   Branches[0].HasLast := False;
-  AltList := TStringList.Create;
-  try
-    AltList.Delimiter := '|';
-    AltList.StrictDelimiter := True;
-    i := 1;
-    while i <= Length(Input) do
-    begin
-      Best := -1;
-      BestLen := 0;
-      for r := 0 to High(DM_RULES) do
-        if (Length(DM_RULES[r].Pat) > BestLen) and
-          (Copy(Input, i, Length(DM_RULES[r].Pat)) = DM_RULES[r].Pat) then
-        begin
-          Best := r;
-          BestLen := Length(DM_RULES[r].Pat);
-        end;
-      if Best < 0 then
+  AltList := AltListOwner.Own(TStringList.Create);
+  AltList.Delimiter := '|';
+  AltList.StrictDelimiter := True;
+  i := 1;
+  while i <= Length(Input) do
+  begin
+    Best := -1;
+    BestLen := 0;
+    for r := 0 to High(DM_RULES) do
+      if (Length(DM_RULES[r].Pat) > BestLen) and
+        (Copy(Input, i, Length(DM_RULES[r].Pat)) = DM_RULES[r].Pat) then
       begin
-        Inc(i);
-        Continue;
+        Best := r;
+        BestLen := Length(DM_RULES[r].Pat);
       end;
-      if i = 1 then
-        Alts := DM_RULES[Best].AtStart
-      else if (i + BestLen <= Length(Input)) and IsDMVowel(Input[i + BestLen]) then
-        Alts := DM_RULES[Best].BeforeVowel
-      else
-        Alts := DM_RULES[Best].Other;
-      AltList.DelimitedText := Alts;
-      if AltList.Count = 0 then AltList.Add('');
-      NewBranches := nil;
-      for b := 0 to High(Branches) do
-        for k := 0 to AltList.Count - 1 do
+    if Best < 0 then
+    begin
+      Inc(i);
+      Continue;
+    end;
+    if i = 1 then
+      Alts := DM_RULES[Best].AtStart
+    else if (i + BestLen <= Length(Input)) and IsDMVowel(Input[i + BestLen]) then
+      Alts := DM_RULES[Best].BeforeVowel
+    else
+      Alts := DM_RULES[Best].Other;
+    AltList.DelimitedText := Alts;
+    if AltList.Count = 0 then AltList.Add('');
+    NewBranches := nil;
+    for b := 0 to High(Branches) do
+      for k := 0 to AltList.Count - 1 do
+      begin
+        NB := Branches[b];
+        Repl := AltList[k];
+        if Repl = '' then
         begin
-          NB := Branches[b];
-          Repl := AltList[k];
-          if Repl = '' then
+          // A vowel (not coded): it separates repeats unless we are
+          // building skeleton codes.
+          if AVowelsSeparate then
           begin
-            // A vowel (not coded): it separates repeats unless we are
-            // building skeleton codes.
-            if AVowelsSeparate then
-            begin
-              NB.Last := '';
-              NB.HasLast := True;
-            end;
-          end
-          else
-          begin
-            p := Length(NB.Last) - Length(Repl) + 1;
-            Append := (not NB.HasLast) or (p < 1) or
-              (Copy(NB.Last, p, Length(Repl)) <> Repl);
-            if Append then NB.Code := NB.Code + Repl;
-            NB.Last := Repl;
+            NB.Last := '';
             NB.HasLast := True;
           end;
-          AddBranch(NewBranches, NB);
+        end
+        else
+        begin
+          p := Length(NB.Last) - Length(Repl) + 1;
+          Append := (not NB.HasLast) or (p < 1) or
+            (Copy(NB.Last, p, Length(Repl)) <> Repl);
+          if Append then NB.Code := NB.Code + Repl;
+          NB.Last := Repl;
+          NB.HasLast := True;
         end;
-      Branches := NewBranches;
-      Inc(i, BestLen);
-    end;
-  finally
-    AltList.Free;
+        AddBranch(NewBranches, NB);
+      end;
+    Branches := NewBranches;
+    Inc(i, BestLen);
   end;
 
   for b := 0 to High(Branches) do

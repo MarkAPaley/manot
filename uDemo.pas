@@ -196,18 +196,15 @@ end;
 procedure SplitCity(const s: String; out ACity, AState, AZip: String);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
-  L := TStringList.Create;
-  try
-    L.Delimiter := '|';
-    L.StrictDelimiter := True;
-    L.DelimitedText := s;
-    ACity := L[0];
-    AState := L[1];
-    AZip := L[2];
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.Delimiter := '|';
+  L.StrictDelimiter := True;
+  L.DelimitedText := s;
+  ACity := L[0];
+  AState := L[1];
+  AZip := L[2];
 end;
 
 const

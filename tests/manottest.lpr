@@ -32,6 +32,74 @@ begin
   end;
 end;
 
+type
+  // Counts how many are alive.
+  TCounted = class
+  public
+    class var Alive: Integer;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TCounted.Create;
+begin
+  inherited Create;
+  Inc(Alive);
+end;
+
+destructor TCounted.Destroy;
+begin
+  Dec(Alive);
+  inherited Destroy;
+end;
+
+procedure TestOwned;
+
+  procedure Leave(AHow: Integer);
+  var
+    A, B: TCounted;
+    AOwner, BOwner, Unused: specialize TOwned<TCounted>;
+  begin
+    A := AOwner.Own(TCounted.Create);
+    B := BOwner.Own(TCounted.Create);
+    Check((A <> nil) and (B <> nil) and (TCounted.Alive = 2), 'TOwned hands back what it is given');
+    case AHow of
+      1: Exit;
+      2: raise Exception.Create('on purpose');
+      3:
+        begin
+          AOwner.FreeInstance;
+          AOwner.FreeInstance;
+          Check(TCounted.Alive = 1, 'TOwned.FreeInstance frees early, once');
+        end;
+      4:
+        begin
+          AOwner.Own(A);
+          Check(TCounted.Alive = 2, 'TOwned keeps an object given to it again');
+          AOwner.Own(TCounted.Create);
+          Check(TCounted.Alive = 2, 'TOwned frees the object it held before');
+          BOwner.Own(nil);
+          Check(TCounted.Alive = 1, 'TOwned takes nil');
+        end;
+    end;
+    Unused.FreeInstance;
+  end;
+
+var
+  k: Integer;
+begin
+  WriteLn('Owned objects');
+  for k := 0 to 4 do
+  begin
+    try
+      Leave(k);
+    except
+      on E: Exception do Check(E.Message = 'on purpose', 'the exception comes through TOwned');
+    end;
+    Check(TCounted.Alive = 0, sb(['TOwned frees at the end of the routine, way ', k]));
+  end;
+end;
+
 procedure TestNames;
 begin
   WriteLn('Daitch-Mokotoff and names');
@@ -1700,6 +1768,7 @@ begin
   DefaultSystemCodePage := CP_UTF8;
   SetLength(Files, ParamCount);
   for k := 1 to ParamCount do Files[k - 1] := ParamStr(k);
+  TestOwned;
   TestNames;
   TestFieldNames;
   TestCalendar;

@@ -131,7 +131,7 @@ uses
   {$IFDEF LCLGTK2}gtk2, glib2,{$ENDIF}
   {$IFDEF LCLWIN32}LCLIntf, LCLProc,{$ENDIF}
   LCLType,
-  Math, Generics.Collections, Dialogs, StdCtrls, Grids, DBGrids, uSettings;
+  Math, Generics.Collections, Dialogs, StdCtrls, Grids, DBGrids, uSettings, uMUtils;
 
 type
   TControlAccess = class(TControl);
@@ -294,32 +294,26 @@ end;
 function ChooseFontSpec(const ATitle: String; var ASpec: TFontSpec): Boolean;
 var
   D: TFontDialog;
+  DOwner: specialize TOwned<TFontDialog>;
 begin
-  D := TFontDialog.Create(nil);
-  try
-    D.Title := ATitle;
-    D.Options := D.Options - [fdEffects];
-    SpecToFont(ASpec, D.Font);
-    Result := D.Execute;
-    if Result then ASpec := FontToSpec(D.Font);
-  finally
-    D.Free;
-  end;
+  D := DOwner.Own(TFontDialog.Create(nil));
+  D.Title := ATitle;
+  D.Options := D.Options - [fdEffects];
+  SpecToFont(ASpec, D.Font);
+  Result := D.Execute;
+  if Result then ASpec := FontToSpec(D.Font);
 end;
 
 // The width of AText in AFont, in pixels.
 function TextWidthIn(AFont: TFont; const AText: String): Integer;
 var
   B: TBitmap;
+  BOwner: specialize TOwned<TBitmap>;
 begin
-  B := TBitmap.Create;
-  try
-    B.SetSize(4, 4);
-    B.Canvas.Font.Assign(AFont);
-    Result := B.Canvas.TextWidth(AText);
-  finally
-    B.Free;
-  end;
+  B := BOwner.Own(TBitmap.Create);
+  B.SetSize(4, 4);
+  B.Canvas.Font.Assign(AFont);
+  Result := B.Canvas.TextWidth(AText);
 end;
 
 // The width of a sample of ordinary text in ASpec's font, in pixels.
@@ -336,15 +330,12 @@ const
   SAMPLE = 'The Rosenbaum Family, 11 Maple Ave: Matched, adds phone 973-555-0101';
 var
   B: TBitmap;
+  BOwner: specialize TOwned<TBitmap>;
 begin
-  B := TBitmap.Create;
-  try
-    B.SetSize(4, 4);
-    SpecToFont(ASpec, B.Canvas.Font);
-    Result := B.Canvas.TextWidth(SAMPLE);
-  finally
-    B.Free;
-  end;
+  B := BOwner.Own(TBitmap.Create);
+  B.SetSize(4, 4);
+  SpecToFont(ASpec, B.Canvas.Font);
+  Result := B.Canvas.TextWidth(SAMPLE);
 end;
 
 function FontScale(ForButtons: Boolean): Double;

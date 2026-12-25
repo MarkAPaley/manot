@@ -130,27 +130,24 @@ end;
 function SavePngIcon(const ALocalFile: String): Boolean;
 var
   Png: TPortableNetworkGraphic;
+  PngOwner: specialize TOwned<TPortableNetworkGraphic>;
   Ico: TIcon;
+  IcoOwner: specialize TOwned<TIcon>;
 begin
   Result := False;
   if Application.Icon = nil then Exit;
-  Ico := TIcon.Create;
-  Png := TPortableNetworkGraphic.Create;
+  Ico := IcoOwner.Own(TIcon.Create);
+  Png := PngOwner.Own(TPortableNetworkGraphic.Create);
   try
-    try
-      Ico.Assign(Application.Icon);
-      if Ico.Count = 0 then Exit;
-      Ico.Current := Ico.GetBestIndexForSize(TSize.Create(256, 256));
-      Png.Assign(Ico);
-      ForceDirectories(ExtractFileDir(ALocalFile));
-      Png.SaveToFile(ALocalFile);
-      Result := True;
-    except
-      on E: Exception do LogError('Saving the desktop icon picture', E);
-    end;
-  finally
-    Png.Free;
-    Ico.Free;
+    Ico.Assign(Application.Icon);
+    if Ico.Count = 0 then Exit;
+    Ico.Current := Ico.GetBestIndexForSize(TSize.Create(256, 256));
+    Png.Assign(Ico);
+    ForceDirectories(ExtractFileDir(ALocalFile));
+    Png.SaveToFile(ALocalFile);
+    Result := True;
+  except
+    on E: Exception do LogError('Saving the desktop icon picture', E);
   end;
 end;
 
@@ -188,29 +185,26 @@ end;
 function LauncherWorks(const AFileName: String): Boolean;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k: Integer;
   s: String;
 begin
   Result := False;
   if not FileExists(AFileName) then Exit;
-  L := TStringList.Create;
+  L := LOwner.Own(TStringList.Create);
   try
-    try
-      L.LoadFromFile(AFileName);
-    except
-      Exit;
-    end;
-    for k := 0 to L.Count - 1 do
+    L.LoadFromFile(AFileName);
+  except
+    Exit;
+  end;
+  for k := 0 to L.Count - 1 do
+  begin
+    s := Trim(L[k]);
+    if Copy(s, 1, 8) = 'TryExec=' then
     begin
-      s := Trim(L[k]);
-      if Copy(s, 1, 8) = 'TryExec=' then
-      begin
-        s := StringReplace(Copy(s, 9, MaxInt), '\\', '\', [rfReplaceAll]);
-        Exit(FileExists(s));
-      end;
+      s := StringReplace(Copy(s, 9, MaxInt), '\\', '\', [rfReplaceAll]);
+      Exit(FileExists(s));
     end;
-  finally
-    L.Free;
   end;
 end;
 
@@ -247,25 +241,22 @@ end;
 function WriteEntry(const AFileName, AExe: String; out AError: String): Boolean;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
   AError := '';
   if LauncherWorks(AFileName) then Exit(True);
-  L := TStringList.Create;
+  L := LOwner.Own(TStringList.Create);
+  L.Text := BuildEntry(AExe);
   try
-    L.Text := BuildEntry(AExe);
-    try
-      ForceDirectories(ExtractFileDir(AFileName));
-      L.SaveToFile(AFileName);
-      Result := True;
-    except
-      on E: Exception do
-      begin
-        AError := E.Message;
-        Result := False;
-      end;
+    ForceDirectories(ExtractFileDir(AFileName));
+    L.SaveToFile(AFileName);
+    Result := True;
+  except
+    on E: Exception do
+    begin
+      AError := E.Message;
+      Result := False;
     end;
-  finally
-    L.Free;
   end;
 end;
 
@@ -528,22 +519,19 @@ end;
 procedure RunUnix(const AUnixProgram: String; const AArgs: array of String);
 var
   P: TProcess;
+  POwner: specialize TOwned<TProcess>;
   Exe, A: String;
 begin
   Exe := LocalName(AUnixProgram);
   if (Exe = '') or not FileExists(Exe) then Exit;
-  P := TProcess.Create(nil);
+  P := POwner.Own(TProcess.Create(nil));
+  P.Executable := Exe;
+  for A in AArgs do P.Parameters.Add(A);
+  P.Options := [poWaitOnExit, poNoConsole];
   try
-    P.Executable := Exe;
-    for A in AArgs do P.Parameters.Add(A);
-    P.Options := [poWaitOnExit, poNoConsole];
-    try
-      P.Execute;
-    except
-      // not run: the launcher still works from the menu
-    end;
-  finally
-    P.Free;
+    P.Execute;
+  except
+    // not run: the launcher still works from the menu
   end;
 end;
 

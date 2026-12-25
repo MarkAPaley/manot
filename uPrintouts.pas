@@ -164,6 +164,7 @@ function LabelsHTML(ASeason: TSeason; const ACards: TSeasonCardArray; AKind: TLa
   const ASpec: TLabelSpec; AStartAt: Integer; DXmm, DYmm: Double): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   PerSheet, Slot, k, r, c: Integer;
   Base: Double;
   C2: TSeasonCard;
@@ -174,101 +175,97 @@ begin
   if AStartAt > PerSheet then AStartAt := 1;
   // type size follows the label height
   Base := Min(13, Max(7.5, ASpec.H * 8.5));
-  H := THtmlOut.Create;
-  try
-    H.Line('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">');
-    H.Line('<title>manot labels</title>');
-    H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css"><style>');
-    H.Line('@page { size: ' + PaperCSSName(ASpec.Paper) + '; margin: 0; }');
-    H.Line('* { box-sizing: border-box; } html, body { margin: 0; }');
-    H.Line('body { font: ' + CssNum(Base) + 'pt/1.18 "Heebo", "Frank Ruhl Libre", sans-serif; color: #000; }');
-    H.Line('.lsheet { width: ' + CssNum(PaperWidthMM(ASpec.Paper)) + 'mm; height: ' +
-      CssNum(PaperHeightMM(ASpec.Paper)) + 'mm; position: relative; overflow: hidden;' +
-      ' break-after: page; page-break-after: always; }');
-    H.Line('.lsheet:last-child { break-after: auto; page-break-after: auto; }');
-    H.Line('.lgrid { position: absolute; inset: 0; transform: translate(' + CssNum(DXmm) + 'mm, ' +
-      CssNum(DYmm) + 'mm); }');
-    H.Line('.lbl { position: absolute; width: ' + CssNum(ASpec.W) + 'in; height: ' + CssNum(ASpec.H) +
-      'in; padding: 0.07in 0.12in; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }');
-    H.Line('.lbl .code { position: absolute; right: 0.1in; top: 0.05in; font-weight: 700; font-size: ' +
-      CssNum(Base * 1.05) + 'pt; }');
-    H.Line('.lbl .nm { font-weight: 700; font-size: ' + CssNum(Base * 1.08) +
-      'pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 0.45in; }');
-    H.Line('.lbl .ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }');
-    H.Line('.lbl .meta { font-size: ' + CssNum(Base * 0.82) + 'pt; color: #333; margin-top: 1pt; }');
-    H.Line('.badge { display: inline-block; font-size: ' + CssNum(Base * 0.7) +
-      'pt; font-weight: 700; border: 0.6pt solid #000; border-radius: 2pt; padding: 0 2pt; margin-right: 2pt; }');
-    H.Line('.ship .nm { font-size: ' + CssNum(Base * 1.12) + 'pt; padding-right: 0; }');
-    H.Line('@media screen { body { background: #888; } .lsheet { background: white; margin: 12px auto; } .lbl { outline: 0.5pt dotted #bbb; } }');
-    H.Line('</style></head><body>');
-    Slot := AStartAt - 1;
-    Open := False;
-    for k := 0 to High(ACards) do
+  H := HOwner.Own(THtmlOut.Create);
+  H.Line('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">');
+  H.Line('<title>manot labels</title>');
+  H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css"><style>');
+  H.Line('@page { size: ' + PaperCSSName(ASpec.Paper) + '; margin: 0; }');
+  H.Line('* { box-sizing: border-box; } html, body { margin: 0; }');
+  H.Line('body { font: ' + CssNum(Base) + 'pt/1.18 "Heebo", "Frank Ruhl Libre", sans-serif; color: #000; }');
+  H.Line('.lsheet { width: ' + CssNum(PaperWidthMM(ASpec.Paper)) + 'mm; height: ' +
+    CssNum(PaperHeightMM(ASpec.Paper)) + 'mm; position: relative; overflow: hidden;' +
+    ' break-after: page; page-break-after: always; }');
+  H.Line('.lsheet:last-child { break-after: auto; page-break-after: auto; }');
+  H.Line('.lgrid { position: absolute; inset: 0; transform: translate(' + CssNum(DXmm) + 'mm, ' +
+    CssNum(DYmm) + 'mm); }');
+  H.Line('.lbl { position: absolute; width: ' + CssNum(ASpec.W) + 'in; height: ' + CssNum(ASpec.H) +
+    'in; padding: 0.07in 0.12in; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }');
+  H.Line('.lbl .code { position: absolute; right: 0.1in; top: 0.05in; font-weight: 700; font-size: ' +
+    CssNum(Base * 1.05) + 'pt; }');
+  H.Line('.lbl .nm { font-weight: 700; font-size: ' + CssNum(Base * 1.08) +
+    'pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 0.45in; }');
+  H.Line('.lbl .ad { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }');
+  H.Line('.lbl .meta { font-size: ' + CssNum(Base * 0.82) + 'pt; color: #333; margin-top: 1pt; }');
+  H.Line('.badge { display: inline-block; font-size: ' + CssNum(Base * 0.7) +
+    'pt; font-weight: 700; border: 0.6pt solid #000; border-radius: 2pt; padding: 0 2pt; margin-right: 2pt; }');
+  H.Line('.ship .nm { font-size: ' + CssNum(Base * 1.12) + 'pt; padding-right: 0; }');
+  H.Line('@media screen { body { background: #888; } .lsheet { background: white; margin: 12px auto; } .lbl { outline: 0.5pt dotted #bbb; } }');
+  H.Line('</style></head><body>');
+  Slot := AStartAt - 1;
+  Open := False;
+  for k := 0 to High(ACards) do
+  begin
+    C2 := ACards[k];
+    if (AKind = lkShipping) and (C2.Delivery <> DLV_SHIP) then Continue;
+    if not Open or (Slot >= PerSheet) then
     begin
-      C2 := ACards[k];
-      if (AKind = lkShipping) and (C2.Delivery <> DLV_SHIP) then Continue;
-      if not Open or (Slot >= PerSheet) then
-      begin
-        if Open then H.Line('</div></div>');
-        H.Line('<div class="lsheet"><div class="lgrid">');
-        Open := True;
-        if Slot >= PerSheet then Slot := 0;
-      end;
-      r := Slot div ASpec.Cols;
-      c := Slot mod ASpec.Cols;
-      if AKind = lkShipping then H.Add('<div class="lbl ship" style="left:') else H.Add('<div class="lbl" style="left:');
-      H.Add(CssNum(ASpec.Left + c * ASpec.HPitch) + 'in;top:' + CssNum(ASpec.Top + r * ASpec.VPitch) + 'in">');
-      if AKind = lkBaskets then
-      begin
-        H.Add('<div class="code">');
-        H.Esc(C2.RouteCode);
-        H.Add('</div>');
-      end;
-      H.Add('<div class="nm" dir="auto">');
-      if AKind = lkShipping then H.Esc(C2.LegalName) else H.Esc(C2.Recipient);
+      if Open then H.Line('</div></div>');
+      H.Line('<div class="lsheet"><div class="lgrid">');
+      Open := True;
+      if Slot >= PerSheet then Slot := 0;
+    end;
+    r := Slot div ASpec.Cols;
+    c := Slot mod ASpec.Cols;
+    if AKind = lkShipping then H.Add('<div class="lbl ship" style="left:') else H.Add('<div class="lbl" style="left:');
+    H.Add(CssNum(ASpec.Left + c * ASpec.HPitch) + 'in;top:' + CssNum(ASpec.Top + r * ASpec.VPitch) + 'in">');
+    if AKind = lkBaskets then
+    begin
+      H.Add('<div class="code">');
+      H.Esc(C2.RouteCode);
       H.Add('</div>');
-      case C2.Delivery of
-        DLV_DELIVER, DLV_HOMEBOUND, DLV_SHIP:
+    end;
+    H.Add('<div class="nm" dir="auto">');
+    if AKind = lkShipping then H.Esc(C2.LegalName) else H.Esc(C2.Recipient);
+    H.Add('</div>');
+    case C2.Delivery of
+      DLV_DELIVER, DLV_HOMEBOUND, DLV_SHIP:
+        begin
+          if Trim(C2.Addr1) <> '' then
           begin
-            if Trim(C2.Addr1) <> '' then
-            begin
-              H.Add('<div class="ad" dir="auto">');
-              H.Esc(Trim(C2.Addr1));
-              H.Add('</div>');
-            end;
-            if (Trim(C2.Addr2) <> '') and (ASpec.H >= 1.4) then
-            begin
-              H.Add('<div class="ad" dir="auto">');
-              H.Esc(Trim(C2.Addr2));
-              H.Add('</div>');
-            end;
             H.Add('<div class="ad" dir="auto">');
-            H.Esc(CityLine(C2));
+            H.Esc(Trim(C2.Addr1));
             H.Add('</div>');
           end;
-        DLV_PICKUP: H.Add('<div class="ad"><b>PICK-UP</b> at the synagogue</div>');
-        DLV_HOLD: H.Add('<div class="ad"><b>HOLD</b> until they are back</div>');
-        DLV_DONATE: H.Add('<div class="ad"><b>DONATE</b> in their name</div>');
-        DLV_GROUP: H.Add('<div class="ad"><b>GROUP BASKET</b></div>');
-      end;
-      if AKind = lkBaskets then
-      begin
-        H.Add('<div class="meta">');
-        if C2.Delivery = DLV_HOMEBOUND then H.Add('<span class="badge">HOMEBOUND</span>');
-        H.Add(DietBadges(C2.Diet));
-        H.Esc(C2.BasketType);
-        H.Add('</div>');
-      end;
-      H.Line('</div>');
-      Inc(Slot);
+          if (Trim(C2.Addr2) <> '') and (ASpec.H >= 1.4) then
+          begin
+            H.Add('<div class="ad" dir="auto">');
+            H.Esc(Trim(C2.Addr2));
+            H.Add('</div>');
+          end;
+          H.Add('<div class="ad" dir="auto">');
+          H.Esc(CityLine(C2));
+          H.Add('</div>');
+        end;
+      DLV_PICKUP: H.Add('<div class="ad"><b>PICK-UP</b> at the synagogue</div>');
+      DLV_HOLD: H.Add('<div class="ad"><b>HOLD</b> until they are back</div>');
+      DLV_DONATE: H.Add('<div class="ad"><b>DONATE</b> in their name</div>');
+      DLV_GROUP: H.Add('<div class="ad"><b>GROUP BASKET</b></div>');
     end;
-    if Open then H.Line('</div></div>')
-    else H.Line('<p style="margin:1in">There are no labels to print.</p>');
-    H.Line('</body></html>');
-    Result := H.Text;
-  finally
-    H.Free;
+    if AKind = lkBaskets then
+    begin
+      H.Add('<div class="meta">');
+      if C2.Delivery = DLV_HOMEBOUND then H.Add('<span class="badge">HOMEBOUND</span>');
+      H.Add(DietBadges(C2.Diet));
+      H.Esc(C2.BasketType);
+      H.Add('</div>');
+    end;
+    H.Line('</div>');
+    Inc(Slot);
   end;
+  if Open then H.Line('</div></div>')
+  else H.Line('<p style="margin:1in">There are no labels to print.</p>');
+  H.Line('</body></html>');
+  Result := H.Text;
 end;
 
 { ---------------------------------------------------------------------------
@@ -304,200 +301,193 @@ const
   STOPS_PER_QR = 6; // more makes the code too dense to scan from paper
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Cards: TSeasonCardArray;
   Sections: TStringList;
+  SectionsOwner: specialize TOwned<TStringList>;
   si, k, n, a, b: Integer;
   Stops: TStringArray;
   PurimStr: String;
   Km: Double;
 begin
   Cards := ASeason.PrintedCards;
-  Sections := TStringList.Create;
-  H := THtmlOut.Create;
-  try
+  Sections := SectionsOwner.Own(TStringList.Create);
+  H := HOwner.Own(THtmlOut.Create);
+  for k := 0 to High(Cards) do
+    if Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
+      if Sections.IndexOf(SectionName(Cards[k])) < 0 then Sections.Add(SectionName(Cards[k]));
+  ReportHead(H, 'Driver sheets', AStamp, ppLetter, '', True,
+    'window.MANOT_CFG = {mode: "report"};');
+  PurimStr := FormatDateTime('dddd d mmmm yyyy', ASeason.Purim);
+  if Sections.Count = 0 then
+    H.Line('<h1>Driver sheets</h1><p>There are no deliveries this season.</p>');
+  for si := 0 to Sections.Count - 1 do
+  begin
+    if si > 0 then H.Add('<h1 class="pagebreak">') else H.Add('<h1>');
+    H.Esc('Driver sheet · ' + Sections[si]);
+    H.Line('</h1>');
+    H.Add('<div class="sub">');
+    H.Esc(ASeason.Synagogue + ' · Purim, ' + PurimStr);
+    Km := SectionKm(ASeason, Cards, Sections[si]);
+    if Km >= 0 then H.Esc(' · ' + DrivingDistanceText(ASeason.Data, Km) + ' of driving');
+    H.Line('</div>');
+    H.Line('<p>Driver: ______________________________ &nbsp; Phone: ____________________ ' +
+      '&nbsp; Out: ______ &nbsp; Back: ______</p>');
+    Stops := nil;
+    H.Line('<table class="list"><thead><tr><th>Stop</th><th>For</th><th>Address</th>' +
+      '<th>Phone</th><th>Notes</th><th>Delivered</th></tr></thead><tbody>');
     for k := 0 to High(Cards) do
-      if Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
-        if Sections.IndexOf(SectionName(Cards[k])) < 0 then Sections.Add(SectionName(Cards[k]));
-    ReportHead(H, 'Driver sheets', AStamp, ppLetter, '', True,
-      'window.MANOT_CFG = {mode: "report"};');
-    PurimStr := FormatDateTime('dddd d mmmm yyyy', ASeason.Purim);
-    if Sections.Count = 0 then
-      H.Line('<h1>Driver sheets</h1><p>There are no deliveries this season.</p>');
-    for si := 0 to Sections.Count - 1 do
     begin
-      if si > 0 then H.Add('<h1 class="pagebreak">') else H.Add('<h1>');
-      H.Esc('Driver sheet · ' + Sections[si]);
-      H.Line('</h1>');
-      H.Add('<div class="sub">');
-      H.Esc(ASeason.Synagogue + ' · Purim, ' + PurimStr);
-      Km := SectionKm(ASeason, Cards, Sections[si]);
-      if Km >= 0 then H.Esc(' · ' + DrivingDistanceText(ASeason.Data, Km) + ' of driving');
-      H.Line('</div>');
-      H.Line('<p>Driver: ______________________________ &nbsp; Phone: ____________________ ' +
-        '&nbsp; Out: ______ &nbsp; Back: ______</p>');
-      Stops := nil;
-      H.Line('<table class="list"><thead><tr><th>Stop</th><th>For</th><th>Address</th>' +
-        '<th>Phone</th><th>Notes</th><th>Delivered</th></tr></thead><tbody>');
-      for k := 0 to High(Cards) do
+      if SectionName(Cards[k]) <> Sections[si] then Continue;
+      n := Length(Stops);
+      SetLength(Stops, n + 1);
+      Stops[n] := AddressOneLine(Cards[k]);
+      H.Add('<tr><td><b>');
+      H.Esc(Cards[k].RouteCode);
+      H.Add('</b></td><td dir="auto">');
+      H.Esc(Cards[k].Recipient);
+      if Cards[k].Delivery = DLV_HOMEBOUND then H.Add('<span class="badge">HOMEBOUND</span>');
+      H.Add(DietBadges(Cards[k].Diet));
+      H.Add('</td><td dir="auto">');
+      H.Esc(Trim(Cards[k].Addr1));
+      if Trim(Cards[k].Addr2) <> '' then
       begin
-        if SectionName(Cards[k]) <> Sections[si] then Continue;
-        n := Length(Stops);
-        SetLength(Stops, n + 1);
-        Stops[n] := AddressOneLine(Cards[k]);
-        H.Add('<tr><td><b>');
-        H.Esc(Cards[k].RouteCode);
-        H.Add('</b></td><td dir="auto">');
-        H.Esc(Cards[k].Recipient);
-        if Cards[k].Delivery = DLV_HOMEBOUND then H.Add('<span class="badge">HOMEBOUND</span>');
-        H.Add(DietBadges(Cards[k].Diet));
-        H.Add('</td><td dir="auto">');
-        H.Esc(Trim(Cards[k].Addr1));
-        if Trim(Cards[k].Addr2) <> '' then
-        begin
-          H.Add('<br>');
-          H.Esc(Trim(Cards[k].Addr2));
-        end;
-        H.Add('<br><span class="muted">');
-        H.Esc(CityLine(Cards[k]));
-        H.Add('</span></td><td>');
-        H.Esc(Cards[k].Phone);
-        H.Add('</td><td dir="auto" style="max-width:1.8in">');
-        H.Esc(Cards[k].Notes);
-        H.Line('</td><td><span class="tick"></span></td></tr>');
+        H.Add('<br>');
+        H.Esc(Trim(Cards[k].Addr2));
       end;
-      H.Line('</tbody></table>');
-      if Length(Stops) > 0 then
-      begin
-        H.Line('<h3>Directions (scan with a phone camera)</h3><div class="qrrow">');
-        a := 0;
-        while a <= High(Stops) do
-        begin
-          b := Min(High(Stops), a + STOPS_PER_QR - 1);
-          H.Add('<figure><div class="qrcode" data-text="');
-          H.Esc(MapsURL(Stops, a, b));
-          H.Add('"></div><figcaption>');
-          H.Esc(sb(['Stops ', a + 1, '-', b + 1]));
-          H.Line('</figcaption></figure>');
-          // the next code starts where this one ended, so the legs join up
-          if b = High(Stops) then Break;
-          a := b;
-        end;
-        H.Line('</div>');
-      end;
+      H.Add('<br><span class="muted">');
+      H.Esc(CityLine(Cards[k]));
+      H.Add('</span></td><td>');
+      H.Esc(Cards[k].Phone);
+      H.Add('</td><td dir="auto" style="max-width:1.8in">');
+      H.Esc(Cards[k].Notes);
+      H.Line('</td><td><span class="tick"></span></td></tr>');
     end;
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
-    Sections.Free;
+    H.Line('</tbody></table>');
+    if Length(Stops) > 0 then
+    begin
+      H.Line('<h3>Directions (scan with a phone camera)</h3><div class="qrrow">');
+      a := 0;
+      while a <= High(Stops) do
+      begin
+        b := Min(High(Stops), a + STOPS_PER_QR - 1);
+        H.Add('<figure><div class="qrcode" data-text="');
+        H.Esc(MapsURL(Stops, a, b));
+        H.Add('"></div><figcaption>');
+        H.Esc(sb(['Stops ', a + 1, '-', b + 1]));
+        H.Line('</figcaption></figure>');
+        // the next code starts where this one ended, so the legs join up
+        if b = High(Stops) then Break;
+        a := b;
+      end;
+      H.Line('</div>');
+    end;
   end;
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 function PackingListHTML(ASeason: TSeason; const AStamp: String): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Cards: TSeasonCardArray;
   Sections, TypeNames: TStringList;
+  SectionsOwner, TypeNamesOwner: specialize TOwned<TStringList>;
   Counts: array of array of Integer;
   k, si, ti, n, Total: Integer;
   s: String;
 begin
   Cards := ASeason.PrintedCards;
-  Sections := TStringList.Create;
-  TypeNames := TStringList.Create;
-  H := THtmlOut.Create;
-  try
-    AddSectionCounts(ASeason, Cards, Sections);
-    for k := 0 to High(ASeason.BasketTypes) do TypeNames.Add(ASeason.BasketTypes[k].Name);
-    if TypeNames.Count = 0 then TypeNames.Add('(no basket types set up)');
-    Counts := nil;
-    SetLength(Counts, Sections.Count, TypeNames.Count);
+  Sections := SectionsOwner.Own(TStringList.Create);
+  TypeNames := TypeNamesOwner.Own(TStringList.Create);
+  H := HOwner.Own(THtmlOut.Create);
+  AddSectionCounts(ASeason, Cards, Sections);
+  for k := 0 to High(ASeason.BasketTypes) do TypeNames.Add(ASeason.BasketTypes[k].Name);
+  if TypeNames.Count = 0 then TypeNames.Add('(no basket types set up)');
+  Counts := nil;
+  SetLength(Counts, Sections.Count, TypeNames.Count);
+  for k := 0 to High(Cards) do
+  begin
+    si := Sections.IndexOf(SectionName(Cards[k]));
+    ti := TypeNames.IndexOf(Cards[k].BasketType);
+    if ti < 0 then ti := 0;
+    Inc(Counts[si][ti]);
+  end;
+  ReportHead(H, 'Packing list', AStamp, ppLetter);
+  H.Add('<h1>Packing list · Purim ');
+  H.Esc(IntToStr(ASeason.HebYear) + ' / ' + IntToStr(ASeason.Year));
+  H.Line('</h1>');
+  H.Add('<div class="sub">');
+  H.Esc(sb([ASeason.Synagogue, ' · ', Length(Cards), ' baskets with printed cards · ',
+    Length(ASeason.EmailCards), ' cards by email only (no basket)']));
+  H.Line('</div>');
+  H.Line('<h2>Baskets per route and type</h2>');
+  H.Add('<table class="list"><thead><tr><th>Route</th>');
+  for ti := 0 to TypeNames.Count - 1 do
+  begin
+    H.Add('<th class="num">');
+    H.Esc(TypeNames[ti]);
+    H.Add('</th>');
+  end;
+  H.Line('<th class="num">Total</th></tr></thead><tbody>');
+  for si := 0 to Sections.Count - 1 do
+  begin
+    H.Add('<tr><td>');
+    H.Esc(Sections[si]);
+    H.Add('</td>');
+    n := 0;
+    for ti := 0 to TypeNames.Count - 1 do
+    begin
+      H.Add('<td class="num">' + IntToStr(Counts[si][ti]) + '</td>');
+      Inc(n, Counts[si][ti]);
+    end;
+    H.Line('<td class="num">' + IntToStr(n) + '</td></tr>');
+  end;
+  H.Add('<tr class="totals"><td>All</td>');
+  Total := 0;
+  for ti := 0 to TypeNames.Count - 1 do
+  begin
+    n := 0;
+    for si := 0 to Sections.Count - 1 do Inc(n, Counts[si][ti]);
+    Inc(Total, n);
+    H.Add('<td class="num">' + IntToStr(n) + '</td>');
+  end;
+  H.Line('<td class="num">' + IntToStr(Total) + '</td></tr></tbody></table>');
+  H.Line('<p class="muted">Each basket gets its card (in the same order as the printed ' +
+    'cards) and its label. Tick the box when the basket is packed.</p>');
+
+  for si := 0 to Sections.Count - 1 do
+  begin
+    H.Add('<h2 class="pagebreak">');
+    H.Esc(Sections[si]);
+    n := 0;
+    for k := 0 to High(Cards) do
+      if SectionName(Cards[k]) = Sections[si] then Inc(n);
+    H.Esc(sb([' · ', n, ' baskets']));
+    H.Line('</h2>');
+    H.Line('<table class="list"><thead><tr><th>Packed</th><th>Code</th><th>For</th>' +
+      '<th>Basket</th><th>Diet / notes</th><th class="num">Names on card</th></tr></thead><tbody>');
     for k := 0 to High(Cards) do
     begin
-      si := Sections.IndexOf(SectionName(Cards[k]));
-      ti := TypeNames.IndexOf(Cards[k].BasketType);
-      if ti < 0 then ti := 0;
-      Inc(Counts[si][ti]);
+      if SectionName(Cards[k]) <> Sections[si] then Continue;
+      H.Add('<tr><td><span class="tick"></span></td><td><b>');
+      H.Esc(Cards[k].RouteCode);
+      H.Add('</b></td><td dir="auto">');
+      H.Esc(Cards[k].Recipient);
+      H.Add('</td><td>');
+      H.Esc(Cards[k].BasketType);
+      H.Add('</td><td>');
+      s := DietBadges(Cards[k].Diet);
+      if Cards[k].Delivery = DLV_HOMEBOUND then s := s + '<span class="badge">HOMEBOUND</span>';
+      H.Add(s);
+      H.Add('</td><td class="num">' + IntToStr(Length(Cards[k].Senders)) + '</td></tr>');
+      H.Line('');
     end;
-    ReportHead(H, 'Packing list', AStamp, ppLetter);
-    H.Add('<h1>Packing list · Purim ');
-    H.Esc(IntToStr(ASeason.HebYear) + ' / ' + IntToStr(ASeason.Year));
-    H.Line('</h1>');
-    H.Add('<div class="sub">');
-    H.Esc(sb([ASeason.Synagogue, ' · ', Length(Cards), ' baskets with printed cards · ',
-      Length(ASeason.EmailCards), ' cards by email only (no basket)']));
-    H.Line('</div>');
-    H.Line('<h2>Baskets per route and type</h2>');
-    H.Add('<table class="list"><thead><tr><th>Route</th>');
-    for ti := 0 to TypeNames.Count - 1 do
-    begin
-      H.Add('<th class="num">');
-      H.Esc(TypeNames[ti]);
-      H.Add('</th>');
-    end;
-    H.Line('<th class="num">Total</th></tr></thead><tbody>');
-    for si := 0 to Sections.Count - 1 do
-    begin
-      H.Add('<tr><td>');
-      H.Esc(Sections[si]);
-      H.Add('</td>');
-      n := 0;
-      for ti := 0 to TypeNames.Count - 1 do
-      begin
-        H.Add('<td class="num">' + IntToStr(Counts[si][ti]) + '</td>');
-        Inc(n, Counts[si][ti]);
-      end;
-      H.Line('<td class="num">' + IntToStr(n) + '</td></tr>');
-    end;
-    H.Add('<tr class="totals"><td>All</td>');
-    Total := 0;
-    for ti := 0 to TypeNames.Count - 1 do
-    begin
-      n := 0;
-      for si := 0 to Sections.Count - 1 do Inc(n, Counts[si][ti]);
-      Inc(Total, n);
-      H.Add('<td class="num">' + IntToStr(n) + '</td>');
-    end;
-    H.Line('<td class="num">' + IntToStr(Total) + '</td></tr></tbody></table>');
-    H.Line('<p class="muted">Each basket gets its card (in the same order as the printed ' +
-      'cards) and its label. Tick the box when the basket is packed.</p>');
-
-    for si := 0 to Sections.Count - 1 do
-    begin
-      H.Add('<h2 class="pagebreak">');
-      H.Esc(Sections[si]);
-      n := 0;
-      for k := 0 to High(Cards) do
-        if SectionName(Cards[k]) = Sections[si] then Inc(n);
-      H.Esc(sb([' · ', n, ' baskets']));
-      H.Line('</h2>');
-      H.Line('<table class="list"><thead><tr><th>Packed</th><th>Code</th><th>For</th>' +
-        '<th>Basket</th><th>Diet / notes</th><th class="num">Names on card</th></tr></thead><tbody>');
-      for k := 0 to High(Cards) do
-      begin
-        if SectionName(Cards[k]) <> Sections[si] then Continue;
-        H.Add('<tr><td><span class="tick"></span></td><td><b>');
-        H.Esc(Cards[k].RouteCode);
-        H.Add('</b></td><td dir="auto">');
-        H.Esc(Cards[k].Recipient);
-        H.Add('</td><td>');
-        H.Esc(Cards[k].BasketType);
-        H.Add('</td><td>');
-        s := DietBadges(Cards[k].Diet);
-        if Cards[k].Delivery = DLV_HOMEBOUND then s := s + '<span class="badge">HOMEBOUND</span>';
-        H.Add(s);
-        H.Add('</td><td class="num">' + IntToStr(Length(Cards[k].Senders)) + '</td></tr>');
-        H.Line('');
-      end;
-      H.Line('</tbody></table>');
-    end;
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
-    Sections.Free;
-    TypeNames.Free;
+    H.Line('</tbody></table>');
   end;
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 function SectionName(const C: TSeasonCard): String;
@@ -565,140 +555,134 @@ const
     '#17becf', '#8c564b', '#e377c2', '#bcbd22', '#7f7f7f', '#1a237e', '#004d40');
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Cards: TSeasonCardArray;
   Sections: TStringList;
+  SectionsOwner: specialize TOwned<TStringList>;
   si, k, n: Integer;
   DLat, DLon, Km: Double;
   HaveDepot, First: Boolean;
 begin
   Cards := ASeason.PrintedCards;
-  Sections := TStringList.Create;
-  H := THtmlOut.Create;
-  try
+  Sections := SectionsOwner.Own(TStringList.Create);
+  H := HOwner.Own(THtmlOut.Create);
+  for k := 0 to High(Cards) do
+    if Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
+      if Sections.IndexOf(SectionName(Cards[k])) < 0 then Sections.Add(SectionName(Cards[k]));
+  HaveDepot := DepotLocation(ASeason.Data, DLat, DLon);
+  H.Line('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">');
+  H.Line('<meta name="viewport" content="width=device-width, initial-scale=1">');
+  H.Add('<title>');
+  H.Esc('Delivery routes · Purim ' + IntToStr(ASeason.Year));
+  H.Line('</title>');
+  H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
+  H.Line('<link rel="stylesheet" href="assets/leaflet/leaflet.css">');
+  H.Line('<script src="assets/leaflet/leaflet.js"></script>');
+  H.Line('<style>');
+  H.Line('html, body { margin: 0; height: 100%; font: 13px/1.35 "Heebo", sans-serif; }');
+  H.Line('#wrap { display: flex; height: 100%; }');
+  H.Line('#side { width: 300px; overflow: auto; padding: 10px 12px; border-right: 1px solid #ccc; box-sizing: border-box; }');
+  H.Line('#map { flex: 1; background: #e8e8e8; }');
+  H.Line('h1 { font: 600 17px "Rubik", sans-serif; color: #1f3a68; margin: 2px 0 6px; }');
+  H.Line('.r { display: flex; align-items: center; gap: 6px; margin: 3px 0; cursor: pointer; }');
+  H.Line('.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }');
+  H.Line('.muted { color: #666; } .warn { color: #a33; }');
+  H.Line('.num { background: none; border: none; }');
+  H.Line('.num span { display: block; background: white; border: 2px solid; border-radius: 10px; font: 600 10px "Heebo", sans-serif; text-align: center; line-height: 14px; }');
+  H.Line('@media (max-width: 700px) { #wrap { flex-direction: column; } #side { width: auto; height: 35%; border-right: none; border-bottom: 1px solid #ccc; } }');
+  H.Line('</style></head><body><div id="wrap"><div id="side">');
+  H.Add('<h1>');
+  H.Esc('Delivery routes · Purim ' + IntToStr(ASeason.HebYear));
+  H.Line('</h1>');
+  H.Add('<div class="muted">');
+  H.Esc(ASeason.Synagogue);
+  if not HaveDepot then H.Esc(' (the synagogue''s address is not located; routes start at their first stop)');
+  H.Line('</div><div id="list"></div><div id="unloc"></div>');
+  H.Line('<p class="muted">Distances are straight lines times 1.3, a rough guide to driving. ' +
+    'Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; ' +
+    'without the internet the stops show on a blank background.</p>');
+  H.Line('</div><div id="map"></div></div>');
+  H.Line('<script>');
+  if HaveDepot then
+    H.Line('var depot = [' + CssNum6(DLat) + ', ' + CssNum6(DLon) + '];')
+  else
+    H.Line('var depot = null;');
+  H.Line('var routes = [');
+  for si := 0 to Sections.Count - 1 do
+  begin
+    Km := SectionKm(ASeason, Cards, Sections[si]);
+    H.Add('{name: ' + JsQ(Sections[si]) + ', colour: "' + COLOURS[si mod Length(COLOURS)] +
+      '", dist: ');
+    if Km >= 0 then H.Add(JsQ(DrivingDistanceText(ASeason.Data, Km))) else H.Add('""');
+    H.Add(', stops: [');
+    First := True;
+    n := 0;
     for k := 0 to High(Cards) do
-      if Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
-        if Sections.IndexOf(SectionName(Cards[k])) < 0 then Sections.Add(SectionName(Cards[k]));
-    HaveDepot := DepotLocation(ASeason.Data, DLat, DLon);
-    H.Line('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">');
-    H.Line('<meta name="viewport" content="width=device-width, initial-scale=1">');
-    H.Add('<title>');
-    H.Esc('Delivery routes · Purim ' + IntToStr(ASeason.Year));
-    H.Line('</title>');
-    H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
-    H.Line('<link rel="stylesheet" href="assets/leaflet/leaflet.css">');
-    H.Line('<script src="assets/leaflet/leaflet.js"></script>');
-    H.Line('<style>');
-    H.Line('html, body { margin: 0; height: 100%; font: 13px/1.35 "Heebo", sans-serif; }');
-    H.Line('#wrap { display: flex; height: 100%; }');
-    H.Line('#side { width: 300px; overflow: auto; padding: 10px 12px; border-right: 1px solid #ccc; box-sizing: border-box; }');
-    H.Line('#map { flex: 1; background: #e8e8e8; }');
-    H.Line('h1 { font: 600 17px "Rubik", sans-serif; color: #1f3a68; margin: 2px 0 6px; }');
-    H.Line('.r { display: flex; align-items: center; gap: 6px; margin: 3px 0; cursor: pointer; }');
-    H.Line('.sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }');
-    H.Line('.muted { color: #666; } .warn { color: #a33; }');
-    H.Line('.num { background: none; border: none; }');
-    H.Line('.num span { display: block; background: white; border: 2px solid; border-radius: 10px; font: 600 10px "Heebo", sans-serif; text-align: center; line-height: 14px; }');
-    H.Line('@media (max-width: 700px) { #wrap { flex-direction: column; } #side { width: auto; height: 35%; border-right: none; border-bottom: 1px solid #ccc; } }');
-    H.Line('</style></head><body><div id="wrap"><div id="side">');
-    H.Add('<h1>');
-    H.Esc('Delivery routes · Purim ' + IntToStr(ASeason.HebYear));
-    H.Line('</h1>');
-    H.Add('<div class="muted">');
-    H.Esc(ASeason.Synagogue);
-    if not HaveDepot then H.Esc(' (the synagogue''s address is not located; routes start at their first stop)');
-    H.Line('</div><div id="list"></div><div id="unloc"></div>');
-    H.Line('<p class="muted">Distances are straight lines times 1.3, a rough guide to driving. ' +
-      'Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors; ' +
-      'without the internet the stops show on a blank background.</p>');
-    H.Line('</div><div id="map"></div></div>');
-    H.Line('<script>');
-    if HaveDepot then
-      H.Line('var depot = [' + CssNum6(DLat) + ', ' + CssNum6(DLon) + '];')
-    else
-      H.Line('var depot = null;');
-    H.Line('var routes = [');
-    for si := 0 to Sections.Count - 1 do
     begin
-      Km := SectionKm(ASeason, Cards, Sections[si]);
-      H.Add('{name: ' + JsQ(Sections[si]) + ', colour: "' + COLOURS[si mod Length(COLOURS)] +
-        '", dist: ');
-      if Km >= 0 then H.Add(JsQ(DrivingDistanceText(ASeason.Data, Km))) else H.Add('""');
-      H.Add(', stops: [');
-      First := True;
-      n := 0;
-      for k := 0 to High(Cards) do
-      begin
-        if SectionName(Cards[k]) <> Sections[si] then Continue;
-        Inc(n);
-        if not First then H.Add(',');
-        First := False;
-        H.Add('{code: ' + JsQ(Cards[k].RouteCode) + ', name: ' + JsQ(Cards[k].Recipient) +
-          ', addr: ' + JsQ(AddressOneLine(Cards[k])) + ', n: ' + IntToStr(n));
-        if Cards[k].Located then
-          H.Add(', ll: [' + CssNum6(Cards[k].Lat) + ', ' + CssNum6(Cards[k].Lon) + ']')
-        else
-          H.Add(', ll: null');
-        H.Add('}');
-      end;
-      H.Line(']},');
+      if SectionName(Cards[k]) <> Sections[si] then Continue;
+      Inc(n);
+      if not First then H.Add(',');
+      First := False;
+      H.Add('{code: ' + JsQ(Cards[k].RouteCode) + ', name: ' + JsQ(Cards[k].Recipient) +
+        ', addr: ' + JsQ(AddressOneLine(Cards[k])) + ', n: ' + IntToStr(n));
+      if Cards[k].Located then
+        H.Add(', ll: [' + CssNum6(Cards[k].Lat) + ', ' + CssNum6(Cards[k].Lon) + ']')
+      else
+        H.Add(', ll: null');
+      H.Add('}');
     end;
-    H.Line('];');
-    H.Line(
-      'var map = L.map("map");' + LineEnding +
-      'L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19,' + LineEnding +
-      '  attribution: "&copy; OpenStreetMap contributors"}).addTo(map);' + LineEnding +
-      'var all = [], layers = [], unloc = [];' + LineEnding +
-      '// a view must exist before anything is drawn on the map' + LineEnding +
-      'var first = depot; routes.forEach(function (r) { r.stops.forEach(function (s) {' + LineEnding +
-      '  if (!first && s.ll) first = s.ll; }); });' + LineEnding +
-      'map.setView(first || [39.8, -98.6], first ? 14 : 4);' + LineEnding +
-      'function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }' + LineEnding +
-      'routes.forEach(function (r, i) {' + LineEnding +
-      '  var g = L.layerGroup().addTo(map), line = depot ? [depot] : [];' + LineEnding +
-      '  r.stops.forEach(function (s) {' + LineEnding +
-      '    if (!s.ll) { unloc.push(s); return; }' + LineEnding +
-      '    line.push(s.ll); all.push(s.ll);' + LineEnding +
-      '    L.marker(s.ll, {icon: L.divIcon({className: "num", html: "<span style=\"border-color:" +' + LineEnding +
-      '      r.colour + "\">" + s.n + "</span>", iconSize: [22, 18]})}).bindPopup("<b>" +' + LineEnding +
-      '      esc(s.code) + "</b> " + esc(s.name) + "<br>" + esc(s.addr)).addTo(g);' + LineEnding +
-      '  });' + LineEnding +
-      '  L.polyline(line, {color: r.colour, weight: 4, opacity: 0.8}).addTo(g);' + LineEnding +
-      '  layers.push(g);' + LineEnding +
-      '  var row = document.createElement("div"); row.className = "r";' + LineEnding +
-      '  row.innerHTML = "<input type=checkbox checked><span class=sw style=background:" + r.colour +' + LineEnding +
-      '    "></span><span><b>" + esc(r.name) + "</b> · " + r.stops.length + " stops" +' + LineEnding +
-      '    (r.dist ? " · " + esc(r.dist) : "") + "</span>";' + LineEnding +
-      '  row.querySelector("input").onchange = function () {' + LineEnding +
-      '    if (this.checked) g.addTo(map); else map.removeLayer(g); };' + LineEnding +
-      '  document.getElementById("list").appendChild(row);' + LineEnding +
-      '});' + LineEnding +
-      'if (depot) { all.push(depot); L.circleMarker(depot, {radius: 9, color: "#000", fillColor: "#ffd54f",' + LineEnding +
-      '  fillOpacity: 1}).bindPopup("Start: the synagogue").addTo(map); }' + LineEnding +
-      'if (all.length) map.fitBounds(L.latLngBounds(all).pad(0.08)); else map.setView([39.8, -98.6], 4);' + LineEnding +
-      'if (unloc.length) document.getElementById("unloc").innerHTML = "<p class=warn><b>" + unloc.length +' + LineEnding +
-      '  " stops have no map location</b> (Print tab, Locate addresses; or type the latitude and" +' + LineEnding +
-      '  " longitude in the Addresses grid):</p>" + unloc.map(function (s) { return "<div>" +' + LineEnding +
-      '  esc(s.code) + " " + esc(s.name) + " <span class=muted>" + esc(s.addr) + "</span></div>"; }).join("");');
-    H.Line('</script></body></html>');
-    Result := H.Text;
-  finally
-    H.Free;
-    Sections.Free;
+    H.Line(']},');
   end;
+  H.Line('];');
+  H.Line(
+    'var map = L.map("map");' + LineEnding +
+    'L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19,' + LineEnding +
+    '  attribution: "&copy; OpenStreetMap contributors"}).addTo(map);' + LineEnding +
+    'var all = [], layers = [], unloc = [];' + LineEnding +
+    '// a view must exist before anything is drawn on the map' + LineEnding +
+    'var first = depot; routes.forEach(function (r) { r.stops.forEach(function (s) {' + LineEnding +
+    '  if (!first && s.ll) first = s.ll; }); });' + LineEnding +
+    'map.setView(first || [39.8, -98.6], first ? 14 : 4);' + LineEnding +
+    'function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }' + LineEnding +
+    'routes.forEach(function (r, i) {' + LineEnding +
+    '  var g = L.layerGroup().addTo(map), line = depot ? [depot] : [];' + LineEnding +
+    '  r.stops.forEach(function (s) {' + LineEnding +
+    '    if (!s.ll) { unloc.push(s); return; }' + LineEnding +
+    '    line.push(s.ll); all.push(s.ll);' + LineEnding +
+    '    L.marker(s.ll, {icon: L.divIcon({className: "num", html: "<span style=\"border-color:" +' + LineEnding +
+    '      r.colour + "\">" + s.n + "</span>", iconSize: [22, 18]})}).bindPopup("<b>" +' + LineEnding +
+    '      esc(s.code) + "</b> " + esc(s.name) + "<br>" + esc(s.addr)).addTo(g);' + LineEnding +
+    '  });' + LineEnding +
+    '  L.polyline(line, {color: r.colour, weight: 4, opacity: 0.8}).addTo(g);' + LineEnding +
+    '  layers.push(g);' + LineEnding +
+    '  var row = document.createElement("div"); row.className = "r";' + LineEnding +
+    '  row.innerHTML = "<input type=checkbox checked><span class=sw style=background:" + r.colour +' + LineEnding +
+    '    "></span><span><b>" + esc(r.name) + "</b> · " + r.stops.length + " stops" +' + LineEnding +
+    '    (r.dist ? " · " + esc(r.dist) : "") + "</span>";' + LineEnding +
+    '  row.querySelector("input").onchange = function () {' + LineEnding +
+    '    if (this.checked) g.addTo(map); else map.removeLayer(g); };' + LineEnding +
+    '  document.getElementById("list").appendChild(row);' + LineEnding +
+    '});' + LineEnding +
+    'if (depot) { all.push(depot); L.circleMarker(depot, {radius: 9, color: "#000", fillColor: "#ffd54f",' + LineEnding +
+    '  fillOpacity: 1}).bindPopup("Start: the synagogue").addTo(map); }' + LineEnding +
+    'if (all.length) map.fitBounds(L.latLngBounds(all).pad(0.08)); else map.setView([39.8, -98.6], 4);' + LineEnding +
+    'if (unloc.length) document.getElementById("unloc").innerHTML = "<p class=warn><b>" + unloc.length +' + LineEnding +
+    '  " stops have no map location</b> (Print tab, Locate addresses; or type the latitude and" +' + LineEnding +
+    '  " longitude in the Addresses grid):</p>" + unloc.map(function (s) { return "<div>" +' + LineEnding +
+    '  esc(s.code) + " " + esc(s.name) + " <span class=muted>" + esc(s.addr) + "</span></div>"; }).join("");');
+  H.Line('</script></body></html>');
+  Result := H.Text;
 end;
 
 procedure SaveUTF8WithBOM(L: TStrings; const AFileName: String);
 var
   FS: TFileStream;
+  FSOwner: specialize TOwned<TFileStream>;
   s: String;
 begin
   s := #$EF#$BB#$BF + L.Text; // Excel needs the BOM to read UTF-8
-  FS := TFileStream.Create(AFileName, fmCreate);
-  try
-    FS.WriteBuffer(s[1], Length(s));
-  finally
-    FS.Free;
-  end;
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmCreate));
+  FS.WriteBuffer(s[1], Length(s));
 end;
 
 { ---------------------------------------------------------------------------
@@ -732,6 +716,7 @@ function StatementsHTML(ASeason: TSeason; ABalanceDueOnly: Boolean;
   const AStamp: String; out ACount: Integer): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   D: TDbf;
   Lines: array of TStmtLine;
   Pays: array of record
@@ -898,133 +883,123 @@ begin
     Order[i + 1] := hh;
   end;
 
-  H := THtmlOut.Create;
-  try
-    ReportHead(H, 'Statements', AStamp, ppLetter,
-      '.stmt-head { display: flex; justify-content: space-between; gap: 20pt; }' +
-      ' .addr { white-space: pre-line; margin: 10pt 0 14pt; font-size: 10.5pt; }' +
-      ' .balance { font-size: 13pt; font-weight: 700; color: #1f3a68; margin-top: 8pt; }');
-    First := True;
-    for k := 0 to High(Order) do
+  H := HOwner.Own(THtmlOut.Create);
+  ReportHead(H, 'Statements', AStamp, ppLetter,
+    '.stmt-head { display: flex; justify-content: space-between; gap: 20pt; }' +
+    ' .addr { white-space: pre-line; margin: 10pt 0 14pt; font-size: 10.5pt; }' +
+    ' .balance { font-size: 13pt; font-weight: 700; color: #1f3a68; margin-top: 8pt; }');
+  First := True;
+  for k := 0 to High(Order) do
+  begin
+    hh := Order[k];
+    ci := ChargeIndex(ASeason.R, hh);
+    Charged := 0;
+    if ci >= 0 then
+      Charged := ASeason.R.Charges[ci].Explicit + ASeason.R.Charges[ci].Reciprocal +
+        ASeason.R.Charges[ci].Shipping;
+    if hh <= High(Paid) then Bal := Charged - Paid[hh] else Bal := Charged;
+    if ABalanceDueOnly and (Bal <= 0) then Continue;
+    Inc(ACount);
+    if First then H.Add('<section>') else H.Add('<section class="pagebreak">');
+    First := False;
+    H.Add('<div class="stmt-head"><div><h1>');
+    H.Esc(ASeason.Synagogue);
+    H.Add('</h1><div class="sub">');
+    H.Esc(sb(['Mishloach Manot · Purim ', ASeason.HebYear, ' (', FormatDateTime('d mmmm yyyy',
+      ASeason.Purim), ')']));
+    H.Add('</div></div><div class="muted" style="text-align:right">Statement<br>');
+    H.Esc(FormatDateTime('d mmmm yyyy', Date));
+    H.Add('<br>Household #' + IntToStr(hh) + '</div></div>');
+    H.Add('<div class="addr" dir="auto"><b>');
+    H.Esc(ASeason.HH[hh].LegalName);
+    H.Add('</b>' + #10);
+    H.Esc(BillAddr[hh]);
+    H.Line('</div>');
+    H.Line('<table class="list"><thead><tr><th>Gift to</th><th>Kind</th>' +
+      '<th class="num">Amount</th></tr></thead><tbody>');
+    for i := 0 to High(Lines) do
     begin
-      hh := Order[k];
-      ci := ChargeIndex(ASeason.R, hh);
-      Charged := 0;
-      if ci >= 0 then
-        Charged := ASeason.R.Charges[ci].Explicit + ASeason.R.Charges[ci].Reciprocal +
-          ASeason.R.Charges[ci].Shipping;
-      if hh <= High(Paid) then Bal := Charged - Paid[hh] else Bal := Charged;
-      if ABalanceDueOnly and (Bal <= 0) then Continue;
-      Inc(ACount);
-      if First then H.Add('<section>') else H.Add('<section class="pagebreak">');
-      First := False;
-      H.Add('<div class="stmt-head"><div><h1>');
-      H.Esc(ASeason.Synagogue);
-      H.Add('</h1><div class="sub">');
-      H.Esc(sb(['Mishloach Manot · Purim ', ASeason.HebYear, ' (', FormatDateTime('d mmmm yyyy',
-        ASeason.Purim), ')']));
-      H.Add('</div></div><div class="muted" style="text-align:right">Statement<br>');
-      H.Esc(FormatDateTime('d mmmm yyyy', Date));
-      H.Add('<br>Household #' + IntToStr(hh) + '</div></div>');
-      H.Add('<div class="addr" dir="auto"><b>');
-      H.Esc(ASeason.HH[hh].LegalName);
-      H.Add('</b>' + #10);
-      H.Esc(BillAddr[hh]);
-      H.Line('</div>');
-      H.Line('<table class="list"><thead><tr><th>Gift to</th><th>Kind</th>' +
-        '<th class="num">Amount</th></tr></thead><tbody>');
-      for i := 0 to High(Lines) do
+      if Lines[i].HHID <> hh then Continue;
+      if Lines[i].Held then H.Add('<tr class="muted"><td dir="auto">') else H.Add('<tr><td dir="auto">');
+      H.Esc(Lines[i].Text);
+      H.Add('</td><td>');
+      H.Esc(Lines[i].Kind);
+      H.Add('</td><td class="num">');
+      if Lines[i].Held then H.Esc('(' + MoneyStr(Lines[i].Amount, Sym) + ' not charged)')
+      else H.Esc(MoneyStr(Lines[i].Amount, Sym));
+      H.Line('</td></tr>');
+    end;
+    H.Add('<tr class="totals"><td colspan="2">Total charged</td><td class="num">');
+    H.Esc(MoneyStr(Charged, Sym));
+    H.Line('</td></tr></tbody></table>');
+    n := 0;
+    for i := 0 to High(Pays) do if Pays[i].HHID = hh then Inc(n);
+    if n > 0 then
+    begin
+      H.Line('<h3>Payments received</h3><table class="list"><tbody>');
+      for i := 0 to High(Pays) do
       begin
-        if Lines[i].HHID <> hh then Continue;
-        if Lines[i].Held then H.Add('<tr class="muted"><td dir="auto">') else H.Add('<tr><td dir="auto">');
-        H.Esc(Lines[i].Text);
+        if Pays[i].HHID <> hh then Continue;
+        H.Add('<tr><td>');
+        if Pays[i].When > 0 then H.Esc(FormatDateTime('d mmm yyyy', Pays[i].When));
         H.Add('</td><td>');
-        H.Esc(Lines[i].Kind);
+        H.Esc(Trim(Pays[i].Method + ' ' + Pays[i].Ref));
         H.Add('</td><td class="num">');
-        if Lines[i].Held then H.Esc('(' + MoneyStr(Lines[i].Amount, Sym) + ' not charged)')
-        else H.Esc(MoneyStr(Lines[i].Amount, Sym));
+        H.Esc(MoneyStr(Pays[i].Amount, Sym));
         H.Line('</td></tr>');
       end;
-      H.Add('<tr class="totals"><td colspan="2">Total charged</td><td class="num">');
-      H.Esc(MoneyStr(Charged, Sym));
-      H.Line('</td></tr></tbody></table>');
-      n := 0;
-      for i := 0 to High(Pays) do if Pays[i].HHID = hh then Inc(n);
-      if n > 0 then
-      begin
-        H.Line('<h3>Payments received</h3><table class="list"><tbody>');
-        for i := 0 to High(Pays) do
-        begin
-          if Pays[i].HHID <> hh then Continue;
-          H.Add('<tr><td>');
-          if Pays[i].When > 0 then H.Esc(FormatDateTime('d mmm yyyy', Pays[i].When));
-          H.Add('</td><td>');
-          H.Esc(Trim(Pays[i].Method + ' ' + Pays[i].Ref));
-          H.Add('</td><td class="num">');
-          H.Esc(MoneyStr(Pays[i].Amount, Sym));
-          H.Line('</td></tr>');
-        end;
-        H.Line('</tbody></table>');
-      end;
-      H.Add('<div class="balance">');
-      if Bal > 0 then H.Esc('Balance due: ' + MoneyStr(Bal, Sym))
-      else if Bal < 0 then H.Esc('Credit: ' + MoneyStr(-Bal, Sym) + ' - thank you!')
-      else H.Esc('Paid in full - thank you!');
-      H.Line('</div>');
-      H.Line('<p class="muted" style="margin-top:14pt">Thank you for sharing the joy of Purim. ' +
-        'Questions about this statement? Please contact the synagogue office.</p>');
-      H.Line('</section>');
+      H.Line('</tbody></table>');
     end;
-    if ACount = 0 then
-      H.Line('<h1>Statements</h1><p>No household matches (nothing is owed).</p>');
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
+    H.Add('<div class="balance">');
+    if Bal > 0 then H.Esc('Balance due: ' + MoneyStr(Bal, Sym))
+    else if Bal < 0 then H.Esc('Credit: ' + MoneyStr(-Bal, Sym) + ' - thank you!')
+    else H.Esc('Paid in full - thank you!');
+    H.Line('</div>');
+    H.Line('<p class="muted" style="margin-top:14pt">Thank you for sharing the joy of Purim. ' +
+      'Questions about this statement? Please contact the synagogue office.</p>');
+    H.Line('</section>');
   end;
+  if ACount = 0 then
+    H.Line('<h1>Statements</h1><p>No household matches (nothing is owed).</p>');
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 procedure WriteEmailListCSV(ASeason: TSeason; const ACards: TSeasonCardArray;
   AFiles: TStrings; const AFileName: String);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k: Integer;
 begin
-  L := TStringList.Create;
-  try
-    L.Add('HouseholdID,Name,NameOnCard,Email,Senders,CardFile');
-    for k := 0 to High(ACards) do
-      L.Add(IntToStr(ACards[k].RcptHH) + ',' + CsvField(ACards[k].LegalName) + ',' +
-        CsvField(ACards[k].Recipient) + ',' + CsvField(ACards[k].Email) + ',' +
-        IntToStr(Length(ACards[k].Senders)) + ',' + CsvField(AFiles[k]));
-    SaveUTF8WithBOM(L, AFileName);
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.Add('HouseholdID,Name,NameOnCard,Email,Senders,CardFile');
+  for k := 0 to High(ACards) do
+    L.Add(IntToStr(ACards[k].RcptHH) + ',' + CsvField(ACards[k].LegalName) + ',' +
+      CsvField(ACards[k].Recipient) + ',' + CsvField(ACards[k].Email) + ',' +
+      IntToStr(Length(ACards[k].Senders)) + ',' + CsvField(AFiles[k]));
+  SaveUTF8WithBOM(L, AFileName);
 end;
 
 procedure WriteShippingCSV(ASeason: TSeason; const AFileName: String);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k: Integer;
   C: TSeasonCard;
 begin
-  L := TStringList.Create;
-  try
-    L.Add('Name,Address1,Address2,City,State,Zip,Country,Phone,Email,Reference,Basket');
-    for k := 0 to High(ASeason.Cards) do
-    begin
-      C := ASeason.Cards[k];
-      if C.Delivery <> DLV_SHIP then Continue;
-      L.Add(CsvField(C.LegalName) + ',' + CsvField(C.Addr1) + ',' + CsvField(C.Addr2) + ',' +
-        CsvField(C.City) + ',' + CsvField(C.State) + ',' + CsvField(C.Zip) + ',' +
-        CsvField(C.Country) + ',' + CsvField(C.Phone) + ',' + CsvField(C.Email) + ',' +
-        CsvField(C.RouteCode + ' #' + IntToStr(C.RcptHH)) + ',' + CsvField(C.BasketType));
-    end;
-    SaveUTF8WithBOM(L, AFileName);
-  finally
-    L.Free;
+  L := LOwner.Own(TStringList.Create);
+  L.Add('Name,Address1,Address2,City,State,Zip,Country,Phone,Email,Reference,Basket');
+  for k := 0 to High(ASeason.Cards) do
+  begin
+    C := ASeason.Cards[k];
+    if C.Delivery <> DLV_SHIP then Continue;
+    L.Add(CsvField(C.LegalName) + ',' + CsvField(C.Addr1) + ',' + CsvField(C.Addr2) + ',' +
+      CsvField(C.City) + ',' + CsvField(C.State) + ',' + CsvField(C.Zip) + ',' +
+      CsvField(C.Country) + ',' + CsvField(C.Phone) + ',' + CsvField(C.Email) + ',' +
+      CsvField(C.RouteCode + ' #' + IntToStr(C.RcptHH)) + ',' + CsvField(C.BasketType));
   end;
+  SaveUTF8WithBOM(L, AFileName);
 end;
 
 end.

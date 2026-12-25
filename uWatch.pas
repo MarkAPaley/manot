@@ -138,28 +138,26 @@ end;
 procedure TContactsWatch.ExportAllClick(Sender: TObject);
 var
   SD: TSaveDialog;
+  SDOwner: specialize TOwned<TSaveDialog>;
   n: Integer;
 begin
-  SD := TSaveDialog.Create(Self);
-  try
-    SD.Title := 'Save every active household as contacts';
-    SD.Filter := 'Contacts (*.vcf)|*.vcf';
-    SD.DefaultExt := 'vcf';
-    SD.FileName := 'manot-households.vcf';
-    SD.Options := SD.Options + [ofOverwritePrompt];
-    if not SD.Execute then Exit;
-    n := ExportVCards(FData, nil, SD.FileName);
-    MessageDlg(Format('%d households saved as contacts in%s%s%sImport the file into Google ' +
-      'Contacts, Outlook or a phone.', [n, LineEnding, SD.FileName, LineEnding + LineEnding]),
-      mtInformation, [mbOK], 0);
-  finally
-    SD.Free;
-  end;
+  SD := SDOwner.Own(TSaveDialog.Create(Self));
+  SD.Title := 'Save every active household as contacts';
+  SD.Filter := 'Contacts (*.vcf)|*.vcf';
+  SD.DefaultExt := 'vcf';
+  SD.FileName := 'manot-households.vcf';
+  SD.Options := SD.Options + [ofOverwritePrompt];
+  if not SD.Execute then Exit;
+  n := ExportVCards(FData, nil, SD.FileName);
+  MessageDlg(Format('%d households saved as contacts in%s%s%sImport the file into Google ' +
+    'Contacts, Outlook or a phone.', [n, LineEnding, SD.FileName, LineEnding + LineEnding]),
+    mtInformation, [mbOK], 0);
 end;
 
 procedure TContactsWatch.ExportOneClick(Sender: TObject);
 var
   SD: TSaveDialog;
+  SDOwner: specialize TOwned<TSaveDialog>;
   ID: Integer;
   HHName: String;
   IDs: TIntArray;
@@ -172,34 +170,27 @@ begin
     MessageDlg('Choose a household in the Households tab first.', mtInformation, [mbOK], 0);
     Exit;
   end;
-  SD := TSaveDialog.Create(Self);
-  try
-    SD.Title := 'Save this household as a contact';
-    SD.Filter := 'Contacts (*.vcf)|*.vcf';
-    SD.DefaultExt := 'vcf';
-    SD.FileName := SafeFileName(HHName) + '.vcf';
-    SD.Options := SD.Options + [ofOverwritePrompt];
-    if not SD.Execute then Exit;
-    IDs := nil;
-    IntArrayAdd(IDs, ID);
-    ExportVCards(FData, IDs, SD.FileName);
-  finally
-    SD.Free;
-  end;
+  SD := SDOwner.Own(TSaveDialog.Create(Self));
+  SD.Title := 'Save this household as a contact';
+  SD.Filter := 'Contacts (*.vcf)|*.vcf';
+  SD.DefaultExt := 'vcf';
+  SD.FileName := SafeFileName(HHName) + '.vcf';
+  SD.Options := SD.Options + [ofOverwritePrompt];
+  if not SD.Execute then Exit;
+  IDs := nil;
+  IntArrayAdd(IDs, ID);
+  ExportVCards(FData, IDs, SD.FileName);
 end;
 
 procedure TContactsWatch.ImportClick(Sender: TObject);
 var
   OD: TOpenDialog;
+  ODOwner: specialize TOwned<TOpenDialog>;
 begin
-  OD := TOpenDialog.Create(Self);
-  try
-    OD.Title := 'Contacts to import (from Google Contacts, Outlook, an iPhone...)';
-    OD.Filter := 'Contacts (*.vcf)|*.vcf;*.VCF|All files|*';
-    if OD.Execute then ImportVCardFile(OD.FileName);
-  finally
-    OD.Free;
-  end;
+  OD := ODOwner.Own(TOpenDialog.Create(Self));
+  OD.Title := 'Contacts to import (from Google Contacts, Outlook, an iPhone...)';
+  OD.Filter := 'Contacts (*.vcf)|*.vcf;*.VCF|All files|*';
+  if OD.Execute then ImportVCardFile(OD.FileName);
 end;
 
 function TContactsWatch.ImportOrders(const AFileName: String): Boolean;

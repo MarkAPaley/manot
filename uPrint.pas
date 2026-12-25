@@ -169,15 +169,12 @@ end;
 procedure THtmlOut.SaveToFile(const AFileName: String);
 var
   FS: TFileStream;
+  FSOwner: specialize TOwned<TFileStream>;
   s: String;
 begin
   s := FSB.ToString;
-  FS := TFileStream.Create(AFileName, fmCreate);
-  try
-    if s <> '' then FS.WriteBuffer(s[1], Length(s));
-  finally
-    FS.Free;
-  end;
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmCreate));
+  if s <> '' then FS.WriteBuffer(s[1], Length(s));
 end;
 
 procedure THtmlOut.Tag(const ATag, AText: String; const AAttrs: String);
@@ -213,21 +210,14 @@ end;
 procedure CopyFileIfNeeded(const ASrc, ADest: String);
 var
   Src, Dest: TFileStream;
+  SrcOwner, DestOwner: specialize TOwned<TFileStream>;
   SrcSize: Int64;
 begin
   SrcSize := FileBytes(ASrc);
   if FileExists(ADest) and (FileBytes(ADest) = SrcSize) then Exit;
-  Src := TFileStream.Create(ASrc, fmOpenRead or fmShareDenyNone);
-  try
-    Dest := TFileStream.Create(ADest, fmCreate);
-    try
-      if SrcSize > 0 then Dest.CopyFrom(Src, SrcSize);
-    finally
-      Dest.Free;
-    end;
-  finally
-    Src.Free;
-  end;
+  Src := SrcOwner.Own(TFileStream.Create(ASrc, fmOpenRead or fmShareDenyNone));
+  Dest := DestOwner.Own(TFileStream.Create(ADest, fmCreate));
+  if SrcSize > 0 then Dest.CopyFrom(Src, SrcSize);
 end;
 
 procedure CopyFolder(const ASrc, ADest: String);
@@ -314,24 +304,21 @@ var
   Full: String;
   i: Integer;
   SB: TStringBuilder;
+  SBOwner: specialize TOwned<TStringBuilder>;
 begin
   Full := ExpandFileName(APath);
   {$IFDEF WINDOWS}
   Full := StringReplace(Full, '\', '/', [rfReplaceAll]);
   {$ENDIF}
-  SB := TStringBuilder.Create;
-  try
-    SB.Append('file://');
-    if (Full <> '') and (Full[1] <> '/') then SB.Append('/');
-    for i := 1 to Length(Full) do
-      if Full[i] in ['A'..'Z', 'a'..'z', '0'..'9', '/', '-', '_', '.', '~', ':'] then
-        SB.Append(Full[i])
-      else
-        SB.Append('%').Append(IntToHex(Ord(Full[i]), 2));
-    Result := SB.ToString;
-  finally
-    SB.Free;
-  end;
+  SB := SBOwner.Own(TStringBuilder.Create);
+  SB.Append('file://');
+  if (Full <> '') and (Full[1] <> '/') then SB.Append('/');
+  for i := 1 to Length(Full) do
+    if Full[i] in ['A'..'Z', 'a'..'z', '0'..'9', '/', '-', '_', '.', '~', ':'] then
+      SB.Append(Full[i])
+    else
+      SB.Append('%').Append(IntToHex(Ord(Full[i]), 2));
+  Result := SB.ToString;
 end;
 
 { ---------------------------------------------------------------------------
@@ -341,6 +328,7 @@ end;
 function FindBrowser(const AOverride: String): String;
 var
   Candidates: TStringList;
+  CandidatesOwner: specialize TOwned<TStringList>;
   s: String;
   {$IFDEF WINDOWS}
   Roots: array[0..2] of String;
@@ -351,39 +339,35 @@ begin
   if (AOverride <> '') and FileExists(AOverride) then Exit(AOverride);
   s := GetEnvironmentVariable('MANOT_BROWSER');
   if (s <> '') and FileExists(s) then Exit(s);
-  Candidates := TStringList.Create;
-  try
-    {$IFDEF WINDOWS}
-    Roots[0] := GetEnvironmentVariable('ProgramFiles(x86)');
-    Roots[1] := GetEnvironmentVariable('ProgramFiles');
-    Roots[2] := GetEnvironmentVariable('LocalAppData');
-    for k := 0 to 2 do
-      if Roots[k] <> '' then
-        Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
-          'Microsoft'), 'Edge'), 'Application'), 'msedge.exe'));
-    for k := 0 to 2 do
-      if Roots[k] <> '' then
-        Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
-          'Google'), 'Chrome'), 'Application'), 'chrome.exe'));
-    for k := 0 to 2 do
-      if Roots[k] <> '' then
-        Candidates.Add(CombinePath(CombinePath(CombinePath(Roots[k],
-          'Chromium'), 'Application'), 'chrome.exe'));
-    for s in Candidates do
-      if FileExists(s) then Exit(s);
-    {$ELSE}
-    Candidates.CommaText := 'microsoft-edge,microsoft-edge-stable,google-chrome,' +
-      'google-chrome-stable,chromium,chromium-browser';
-    for s in Candidates do
-    begin
-      Result := ExeSearch(s, GetEnvironmentVariable('PATH'));
-      if Result <> '' then Exit;
-    end;
-    if FileExists('/snap/bin/chromium') then Exit('/snap/bin/chromium');
-    {$ENDIF}
-  finally
-    Candidates.Free;
+  Candidates := CandidatesOwner.Own(TStringList.Create);
+  {$IFDEF WINDOWS}
+  Roots[0] := GetEnvironmentVariable('ProgramFiles(x86)');
+  Roots[1] := GetEnvironmentVariable('ProgramFiles');
+  Roots[2] := GetEnvironmentVariable('LocalAppData');
+  for k := 0 to 2 do
+    if Roots[k] <> '' then
+      Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
+        'Microsoft'), 'Edge'), 'Application'), 'msedge.exe'));
+  for k := 0 to 2 do
+    if Roots[k] <> '' then
+      Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
+        'Google'), 'Chrome'), 'Application'), 'chrome.exe'));
+  for k := 0 to 2 do
+    if Roots[k] <> '' then
+      Candidates.Add(CombinePath(CombinePath(CombinePath(Roots[k],
+        'Chromium'), 'Application'), 'chrome.exe'));
+  for s in Candidates do
+    if FileExists(s) then Exit(s);
+  {$ELSE}
+  Candidates.CommaText := 'microsoft-edge,microsoft-edge-stable,google-chrome,' +
+    'google-chrome-stable,chromium,chromium-browser';
+  for s in Candidates do
+  begin
+    Result := ExeSearch(s, GetEnvironmentVariable('PATH'));
+    if Result <> '' then Exit;
   end;
+  if FileExists('/snap/bin/chromium') then Exit('/snap/bin/chromium');
+  {$ENDIF}
 end;
 
 function FindPrinterOffset(const A: TPrinterOffsetArray; const AName: String;
@@ -430,27 +414,24 @@ function HtmlEsc(const s: String): String;
 var
   i: Integer;
   SB: TStringBuilder;
+  SBOwner: specialize TOwned<TStringBuilder>;
 begin
   // Quick path: nothing to escape (the usual case for names).
   i := 1;
   while (i <= Length(s)) and not (s[i] in ['&', '<', '>', '"', '''']) do Inc(i);
   if i > Length(s) then Exit(s);
-  SB := TStringBuilder.Create(Length(s) + 16);
-  try
-    for i := 1 to Length(s) do
-      case s[i] of
-        '&': SB.Append('&amp;');
-        '<': SB.Append('&lt;');
-        '>': SB.Append('&gt;');
-        '"': SB.Append('&quot;');
-        '''': SB.Append('&#39;');
-      else
-        SB.Append(s[i]);
-      end;
-    Result := SB.ToString;
-  finally
-    SB.Free;
-  end;
+  SB := SBOwner.Own(TStringBuilder.Create(Length(s) + 16));
+  for i := 1 to Length(s) do
+    case s[i] of
+      '&': SB.Append('&amp;');
+      '<': SB.Append('&lt;');
+      '>': SB.Append('&gt;');
+      '"': SB.Append('&quot;');
+      '''': SB.Append('&#39;');
+    else
+      SB.Append(s[i]);
+    end;
+  Result := SB.ToString;
 end;
 
 { ---------------------------------------------------------------------------
@@ -484,32 +465,28 @@ end;
 function ParsePrinterOffsets(const ASetting: String): TPrinterOffsetArray;
 var
   Items, Parts: TStringList;
+  ItemsOwner, PartsOwner: specialize TOwned<TStringList>;
   k, n: Integer;
 begin
   Result := nil;
-  Items := TStringList.Create;
-  Parts := TStringList.Create;
-  try
-    Items.StrictDelimiter := True;
-    Items.Delimiter := ';';
-    Items.DelimitedText := ASetting;
-    Parts.StrictDelimiter := True;
-    Parts.Delimiter := '|';
-    for k := 0 to Items.Count - 1 do
-    begin
-      Parts.DelimitedText := Items[k];
-      if (Parts.Count < 1) or (Trim(Parts[0]) = '') then Continue;
-      n := Length(Result);
-      SetLength(Result, n + 1);
-      Result[n].Name := Trim(Parts[0]);
-      Result[n].DXmm := 0;
-      Result[n].DYmm := 0;
-      if Parts.Count > 1 then Result[n].DXmm := ParseNum(Parts[1]);
-      if Parts.Count > 2 then Result[n].DYmm := ParseNum(Parts[2]);
-    end;
-  finally
-    Items.Free;
-    Parts.Free;
+  Items := ItemsOwner.Own(TStringList.Create);
+  Parts := PartsOwner.Own(TStringList.Create);
+  Items.StrictDelimiter := True;
+  Items.Delimiter := ';';
+  Items.DelimitedText := ASetting;
+  Parts.StrictDelimiter := True;
+  Parts.Delimiter := '|';
+  for k := 0 to Items.Count - 1 do
+  begin
+    Parts.DelimitedText := Items[k];
+    if (Parts.Count < 1) or (Trim(Parts[0]) = '') then Continue;
+    n := Length(Result);
+    SetLength(Result, n + 1);
+    Result[n].Name := Trim(Parts[0]);
+    Result[n].DXmm := 0;
+    Result[n].DYmm := 0;
+    if Parts.Count > 1 then Result[n].DXmm := ParseNum(Parts[1]);
+    if Parts.Count > 2 then Result[n].DYmm := ParseNum(Parts[2]);
   end;
 end;
 
@@ -540,7 +517,9 @@ function RenderHTML(const ABrowser, AHtmlFile, AOutFile: String; AKind: TRenderK
   ATimeoutSec: Integer; AOnWait: TWaitCallback): Boolean;
 var
   P: TProcess;
+  POwner: specialize TOwned<TProcess>;
   OutKeep, ErrKeep: TMemoryStream;
+  OutKeepOwner, ErrKeepOwner: specialize TOwned<TMemoryStream>;
   Started: QWord;
   s: String;
 begin
@@ -552,95 +531,89 @@ begin
     Exit;
   end;
   if FileExists(AOutFile) then DeleteFile(AOutFile);
-  OutKeep := TMemoryStream.Create;
-  ErrKeep := TMemoryStream.Create;
-  P := TProcess.Create(nil);
+  OutKeep := OutKeepOwner.Own(TMemoryStream.Create);
+  ErrKeep := ErrKeepOwner.Own(TMemoryStream.Create);
+  P := POwner.Own(TProcess.Create(nil));
+  P.Executable := ABrowser;
+  P.Parameters.Add('--headless');
+  P.Parameters.Add('--disable-gpu');
+  P.Parameters.Add('--no-first-run');
+  P.Parameters.Add('--no-default-browser-check');
+  P.Parameters.Add('--disable-extensions');
+  P.Parameters.Add('--disable-sync');
+  P.Parameters.Add('--mute-audio');
+  P.Parameters.Add('--hide-scrollbars');
+  P.Parameters.Add('--allow-file-access-from-files');
+  P.Parameters.Add('--run-all-compositor-stages-before-draw');
+  P.Parameters.Add('--virtual-time-budget=20000');
+  P.Parameters.Add('--user-data-dir=' + ProfileDir);
+  {$IFDEF UNIX}
+  // The sandbox refuses to start as root (containers, some kiosks).
+  if fpgeteuid = 0 then P.Parameters.Add('--no-sandbox');
+  {$ENDIF}
+  case AKind of
+    rkPDF:
+      begin
+        // Tagged-PDF structure (one object per table cell) made the
+        // master record 32 MB instead of 3; links still work without it.
+        P.Parameters.Add('--disable-pdf-tagging');
+        P.Parameters.Add('--no-pdf-header-footer');
+        P.Parameters.Add('--print-to-pdf-no-header'); // older versions' name
+        P.Parameters.Add('--print-to-pdf=' + AOutFile);
+      end;
+    rkPNG:
+      begin
+        P.Parameters.Add('--screenshot=' + AOutFile);
+        P.Parameters.Add(sb(['--window-size=', AWidthPx, ',', AHeightPx]));
+        P.Parameters.Add('--force-device-scale-factor=' + CssNum(AScale));
+      end;
+    rkDOM:
+      P.Parameters.Add('--dump-dom');
+  end;
+  P.Parameters.Add(FileURL(AHtmlFile));
+  P.Options := [poUsePipes, poNoConsole];
   try
-    P.Executable := ABrowser;
-    P.Parameters.Add('--headless');
-    P.Parameters.Add('--disable-gpu');
-    P.Parameters.Add('--no-first-run');
-    P.Parameters.Add('--no-default-browser-check');
-    P.Parameters.Add('--disable-extensions');
-    P.Parameters.Add('--disable-sync');
-    P.Parameters.Add('--mute-audio');
-    P.Parameters.Add('--hide-scrollbars');
-    P.Parameters.Add('--allow-file-access-from-files');
-    P.Parameters.Add('--run-all-compositor-stages-before-draw');
-    P.Parameters.Add('--virtual-time-budget=20000');
-    P.Parameters.Add('--user-data-dir=' + ProfileDir);
-    {$IFDEF UNIX}
-    // The sandbox refuses to start as root (containers, some kiosks).
-    if fpgeteuid = 0 then P.Parameters.Add('--no-sandbox');
-    {$ENDIF}
-    case AKind of
-      rkPDF:
-        begin
-          // Tagged-PDF structure (one object per table cell) made the
-          // master record 32 MB instead of 3; links still work without it.
-          P.Parameters.Add('--disable-pdf-tagging');
-          P.Parameters.Add('--no-pdf-header-footer');
-          P.Parameters.Add('--print-to-pdf-no-header'); // older versions' name
-          P.Parameters.Add('--print-to-pdf=' + AOutFile);
-        end;
-      rkPNG:
-        begin
-          P.Parameters.Add('--screenshot=' + AOutFile);
-          P.Parameters.Add(sb(['--window-size=', AWidthPx, ',', AHeightPx]));
-          P.Parameters.Add('--force-device-scale-factor=' + CssNum(AScale));
-        end;
-      rkDOM:
-        P.Parameters.Add('--dump-dom');
-    end;
-    P.Parameters.Add(FileURL(AHtmlFile));
-    P.Options := [poUsePipes, poNoConsole];
-    try
-      P.Execute;
-    except
-      on E: Exception do
-      begin
-        AError := 'The browser could not be started (' + ABrowser + '): ' + E.Message;
-        Exit;
-      end;
-    end;
-    Started := GetTickCount64;
-    while P.Running do
+    P.Execute;
+  except
+    on E: Exception do
     begin
-      Drain(P.Output, OutKeep);
-      Drain(P.Stderr, ErrKeep);
-      if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
-      begin
-        P.Terminate(1);
-        AError := sb(['The browser did not finish within ', ATimeoutSec, ' seconds.']);
-        Exit;
-      end;
-      if Assigned(AOnWait) then AOnWait;
-      Sleep(20);
+      AError := 'The browser could not be started (' + ABrowser + '): ' + E.Message;
+      Exit;
     end;
+  end;
+  Started := GetTickCount64;
+  while P.Running do
+  begin
     Drain(P.Output, OutKeep);
     Drain(P.Stderr, ErrKeep);
-    if AKind = rkDOM then
+    if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
     begin
-      OutKeep.SaveToFile(AOutFile);
-      Result := OutKeep.Size > 0;
-    end
-    else
-      Result := FileExists(AOutFile) and (FileBytes(AOutFile) > 0);
-    if not Result then
-    begin
-      SetLength(s, Min(ErrKeep.Size, 600));
-      if s <> '' then
-      begin
-        ErrKeep.Position := Max(0, ErrKeep.Size - Length(s));
-        ErrKeep.ReadBuffer(s[1], Length(s));
-      end;
-      AError := sb(['The browser finished (exit code ', P.ExitStatus,
-        ') without writing ', ExtractFileName(AOutFile), '. ', Trim(s)]);
+      P.Terminate(1);
+      AError := sb(['The browser did not finish within ', ATimeoutSec, ' seconds.']);
+      Exit;
     end;
-  finally
-    P.Free;
-    OutKeep.Free;
-    ErrKeep.Free;
+    if Assigned(AOnWait) then AOnWait;
+    Sleep(20);
+  end;
+  Drain(P.Output, OutKeep);
+  Drain(P.Stderr, ErrKeep);
+  if AKind = rkDOM then
+  begin
+    OutKeep.SaveToFile(AOutFile);
+    Result := OutKeep.Size > 0;
+  end
+  else
+    Result := FileExists(AOutFile) and (FileBytes(AOutFile) > 0);
+  if not Result then
+  begin
+    SetLength(s, Min(ErrKeep.Size, 600));
+    if s <> '' then
+    begin
+      ErrKeep.Position := Max(0, ErrKeep.Size - Length(s));
+      ErrKeep.ReadBuffer(s[1], Length(s));
+    end;
+    AError := sb(['The browser finished (exit code ', P.ExitStatus,
+      ') without writing ', ExtractFileName(AOutFile), '. ', Trim(s)]);
   end;
 end;
 
@@ -742,7 +715,9 @@ function RunCapture(const AExe: String; const AArgs: array of String; out AStdOu
   AStdErr: String; out AErr: String; ATimeoutSec: Integer; AOnWait: TWaitCallback): Integer;
 var
   P: TProcess;
+  POwner: specialize TOwned<TProcess>;
   OutKeep, ErrKeep: TMemoryStream;
+  OutKeepOwner, ErrKeepOwner: specialize TOwned<TMemoryStream>;
   Started: QWord;
   a: String;
 begin
@@ -750,48 +725,42 @@ begin
   AStdOut := '';
   AStdErr := '';
   AErr := '';
-  OutKeep := TMemoryStream.Create;
-  ErrKeep := TMemoryStream.Create;
-  P := TProcess.Create(nil);
+  OutKeep := OutKeepOwner.Own(TMemoryStream.Create);
+  ErrKeep := ErrKeepOwner.Own(TMemoryStream.Create);
+  P := POwner.Own(TProcess.Create(nil));
+  P.Executable := AExe;
+  for a in AArgs do P.Parameters.Add(a);
+  P.Options := [poUsePipes, poNoConsole];
   try
-    P.Executable := AExe;
-    for a in AArgs do P.Parameters.Add(a);
-    P.Options := [poUsePipes, poNoConsole];
-    try
-      P.Execute;
-    except
-      on E: Exception do
-      begin
-        AErr := AExe + ' could not be started: ' + E.Message;
-        Exit;
-      end;
-    end;
-    Started := GetTickCount64;
-    while P.Running do
+    P.Execute;
+  except
+    on E: Exception do
     begin
-      Drain(P.Output, OutKeep);
-      Drain(P.Stderr, ErrKeep);
-      if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
-      begin
-        P.Terminate(1);
-        AErr := sb([ExtractFileName(AExe), ' did not finish within ', ATimeoutSec, ' seconds.']);
-        Exit;
-      end;
-      if Assigned(AOnWait) then AOnWait;
-      Sleep(20);
+      AErr := AExe + ' could not be started: ' + E.Message;
+      Exit;
     end;
+  end;
+  Started := GetTickCount64;
+  while P.Running do
+  begin
     Drain(P.Output, OutKeep);
     Drain(P.Stderr, ErrKeep);
-    SetLength(AStdOut, OutKeep.Size);
-    if OutKeep.Size > 0 then Move(OutKeep.Memory^, AStdOut[1], OutKeep.Size);
-    SetLength(AStdErr, ErrKeep.Size);
-    if ErrKeep.Size > 0 then Move(ErrKeep.Memory^, AStdErr[1], ErrKeep.Size);
-    Result := P.ExitStatus;
-  finally
-    P.Free;
-    OutKeep.Free;
-    ErrKeep.Free;
+    if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
+    begin
+      P.Terminate(1);
+      AErr := sb([ExtractFileName(AExe), ' did not finish within ', ATimeoutSec, ' seconds.']);
+      Exit;
+    end;
+    if Assigned(AOnWait) then AOnWait;
+    Sleep(20);
   end;
+  Drain(P.Output, OutKeep);
+  Drain(P.Stderr, ErrKeep);
+  SetLength(AStdOut, OutKeep.Size);
+  if OutKeep.Size > 0 then Move(OutKeep.Memory^, AStdOut[1], OutKeep.Size);
+  SetLength(AStdErr, ErrKeep.Size);
+  if ErrKeep.Size > 0 then Move(ErrKeep.Memory^, AStdErr[1], ErrKeep.Size);
+  Result := P.ExitStatus;
 end;
 
 function SafeFileName(const s: String): String;

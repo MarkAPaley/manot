@@ -178,22 +178,19 @@ end;
 procedure TCardsPage.BgChooseClick(Sender: TObject);
 var
   Dlg: TOpenDialog;
+  DlgOwner: specialize TOwned<TOpenDialog>;
 begin
-  Dlg := TOpenDialog.Create(nil);
-  try
-    Dlg.Title := 'Background image for the card (PNG or JPG, card-shaped)';
-    Dlg.Filter := 'Images (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All files|*';
-    if Dlg.Execute then
-    begin
-      edBgImage.Text := ImportBackground(FEnv.Data, Dlg.FileName);
-      if (cbBorder.Text <> 'none') and
-        (MessageDlg('Turn the drawn border off, so only your image shows?', mtConfirmation,
-          [mbYes, mbNo], 0) = mrYes) then
-        SetCombo(cbBorder, 'none');
-      Changed(nil);
-    end;
-  finally
-    Dlg.Free;
+  Dlg := DlgOwner.Own(TOpenDialog.Create(nil));
+  Dlg.Title := 'Background image for the card (PNG or JPG, card-shaped)';
+  Dlg.Filter := 'Images (*.png;*.jpg;*.jpeg;*.webp)|*.png;*.jpg;*.jpeg;*.webp|All files|*';
+  if Dlg.Execute then
+  begin
+    edBgImage.Text := ImportBackground(FEnv.Data, Dlg.FileName);
+    if (cbBorder.Text <> 'none') and
+      (MessageDlg('Turn the drawn border off, so only your image shows?', mtConfirmation,
+        [mbYes, mbNo], 0) = mrYes) then
+      SetCombo(cbBorder, 'none');
+    Changed(nil);
   end;
 end;
 
@@ -214,23 +211,20 @@ procedure TCardsPage.ColorButtonClick(Sender: TObject);
 var
   E: TEdit;
   Dlg: TColorDialog;
+  DlgOwner: specialize TOwned<TColorDialog>;
   c: TColor;
   s: String;
 begin
   E := TEdit(PtrInt((Sender as TButton).Tag));
-  Dlg := TColorDialog.Create(nil);
-  try
-    s := Trim(E.Text);
-    if (Length(s) = 7) and (s[1] = '#') then
-      Dlg.Color := RGBToColor(StrToIntDef('$' + Copy(s, 2, 2), 0),
-        StrToIntDef('$' + Copy(s, 4, 2), 0), StrToIntDef('$' + Copy(s, 6, 2), 0));
-    if Dlg.Execute then
-    begin
-      c := ColorToRGB(Dlg.Color);
-      E.Text := '#' + LowerCase(IntToHex(Red(c), 2) + IntToHex(Green(c), 2) + IntToHex(Blue(c), 2));
-    end;
-  finally
-    Dlg.Free;
+  Dlg := DlgOwner.Own(TColorDialog.Create(nil));
+  s := Trim(E.Text);
+  if (Length(s) = 7) and (s[1] = '#') then
+    Dlg.Color := RGBToColor(StrToIntDef('$' + Copy(s, 2, 2), 0),
+      StrToIntDef('$' + Copy(s, 4, 2), 0), StrToIntDef('$' + Copy(s, 6, 2), 0));
+  if Dlg.Execute then
+  begin
+    c := ColorToRGB(Dlg.Color);
+    E.Text := '#' + LowerCase(IntToHex(Red(c), 2) + IntToHex(Green(c), 2) + IntToHex(Blue(c), 2));
   end;
 end;
 
@@ -705,6 +699,7 @@ var
   Season: TSeason;
   Dir, HtmlFile, DomFile, Err, Br: String;
   L, Sum: TStringList;
+  LOwner, SumOwner: specialize TOwned<TStringList>;
   Fits: TFitResultArray;
 begin
   if FBusy then Exit;
@@ -728,25 +723,17 @@ begin
       Dir := FEnv.OutDir;
       HtmlFile := CombinePath(Dir, 'card-fitcheck.html');
       DomFile := CombinePath(Dir, 'card-fitcheck.dom.html');
-      L := TStringList.Create;
-      try
-        L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Season.PrintedCards, crmPrint, Dir);
-        L.SaveToFile(HtmlFile);
-      finally
-        L.Free;
-      end;
+      L := LOwner.Own(TStringList.Create);
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Season.PrintedCards, crmPrint, Dir);
+      L.SaveToFile(HtmlFile);
       if not RenderHTML(Br, HtmlFile, DomFile, rkDOM, Err, 816, 1056, 1, 300, @FEnv.Wait) then
       begin
         Status('The check could not run: ' + Err);
         Exit;
       end;
       Fits := ParseFitReport(DomFile);
-      Sum := FitSummary(Fits, FDesign, Season);
-      try
-        mmStatus.Lines.Assign(Sum);
-      finally
-        Sum.Free;
-      end;
+      Sum := SumOwner.Own(FitSummary(Fits, FDesign, Season));
+      mmStatus.Lines.Assign(Sum);
       DeleteFile(DomFile);
     finally
       Season.Free;
@@ -767,10 +754,13 @@ end;
 procedure TCardsPage.EmailCardsClick(Sender: TObject);
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   Cards, One: TSeasonCardArray;
   Dir, Html, Pdf, Err, Br: String;
   Files: TStringList;
+  FilesOwner: specialize TOwned<TStringList>;
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k, Done: Integer;
 begin
   if FBusy then Exit;
@@ -782,69 +772,60 @@ begin
       mtInformation, [mbOK], 0);
     Exit;
   end;
-  Season := TSeason.Create(FEnv.Data);
-  Files := TStringList.Create;
-  L := TStringList.Create;
-  try
-    Cards := Season.EmailCards;
-    if Length(Cards) = 0 then
-    begin
-      MessageDlg('No card goes by email this season (members away at Purim who chose ' +
-        '"card only").', mtInformation, [mbOK], 0);
-      Exit;
-    end;
-    Dir := CombinePath(FEnv.OutDir, 'email');
-    PrepareOutputDir(Dir);
-    SetBusy(True);
-    try
-      Done := 0;
-      SetLength(One, 1);
-      for k := 0 to High(Cards) do
-      begin
-        Status(sb(['Making emailed card ', k + 1, ' of ', Length(Cards), ': ', Cards[k].Recipient]));
-        One[0] := Cards[k];
-        Html := CombinePath(Dir, 'card.html');
-        L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, One, crmSingle, Dir);
-        L.SaveToFile(Html);
-        Pdf := sb([Cards[k].RcptHH, ' ', SafeFileName(Cards[k].LegalName), '.pdf']);
-        if RenderHTML(Br, Html, CombinePath(Dir, Pdf), rkPDF, Err, 816, 1056, 1, 60, @FEnv.Wait) then
-          Inc(Done)
-        else
-          Pdf := '(failed: ' + Err + ')';
-        Files.Add(Pdf);
-      end;
-      DeleteFile(CombinePath(Dir, 'card.html'));
-      uPrintouts.WriteEmailListCSV(Season, Cards, Files, CombinePath(Dir, 'email-list.csv'));
-      Status(sb([Done, ' of ', Length(Cards), ' cards made in ', Dir, LineEnding,
-        'email-list.csv there has each household''s email address and card file, for a mail merge.']));
-    finally
-      SetBusy(False);
-    end;
-    FEnv.OpenFile(Dir);
-  finally
-    Season.Free;
-    Files.Free;
-    L.Free;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  Files := FilesOwner.Own(TStringList.Create);
+  L := LOwner.Own(TStringList.Create);
+  Cards := Season.EmailCards;
+  if Length(Cards) = 0 then
+  begin
+    MessageDlg('No card goes by email this season (members away at Purim who chose ' +
+      '"card only").', mtInformation, [mbOK], 0);
+    Exit;
   end;
+  Dir := CombinePath(FEnv.OutDir, 'email');
+  PrepareOutputDir(Dir);
+  SetBusy(True);
+  try
+    Done := 0;
+    SetLength(One, 1);
+    for k := 0 to High(Cards) do
+    begin
+      Status(sb(['Making emailed card ', k + 1, ' of ', Length(Cards), ': ', Cards[k].Recipient]));
+      One[0] := Cards[k];
+      Html := CombinePath(Dir, 'card.html');
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, One, crmSingle, Dir);
+      L.SaveToFile(Html);
+      Pdf := sb([Cards[k].RcptHH, ' ', SafeFileName(Cards[k].LegalName), '.pdf']);
+      if RenderHTML(Br, Html, CombinePath(Dir, Pdf), rkPDF, Err, 816, 1056, 1, 60, @FEnv.Wait) then
+        Inc(Done)
+      else
+        Pdf := '(failed: ' + Err + ')';
+      Files.Add(Pdf);
+    end;
+    DeleteFile(CombinePath(Dir, 'card.html'));
+    uPrintouts.WriteEmailListCSV(Season, Cards, Files, CombinePath(Dir, 'email-list.csv'));
+    Status(sb([Done, ' of ', Length(Cards), ' cards made in ', Dir, LineEnding,
+      'email-list.csv there has each household''s email address and card file, for a mail merge.']));
+  finally
+    SetBusy(False);
+  end;
+  FEnv.OpenFile(Dir);
 end;
 
 procedure TCardsPage.LoadDesignList;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   Cur: String;
 begin
   EnsureDesigns(FEnv.Data);
   Cur := FEnv.Data.GetSetting('CARDDESIGN');
-  L := ListDesigns(FEnv.Data);
-  try
-    if L.IndexOf(Cur) < 0 then
-    begin
-      if L.Count > 0 then Cur := L[0] else Cur := 'Classic';
-    end;
-    cbDesign.Items.Assign(L);
-  finally
-    L.Free;
+  L := LOwner.Own(ListDesigns(FEnv.Data));
+  if L.IndexOf(Cur) < 0 then
+  begin
+    if L.Count > 0 then Cur := L[0] else Cur := 'Classic';
   end;
+  cbDesign.Items.Assign(L);
   if cbDesign.Items.IndexOf(Cur) < 0 then cbDesign.Items.Add(Cur);
   cbDesign.ItemIndex := cbDesign.Items.IndexOf(Cur);
   FDesign := LoadDesign(FEnv.Data, Cur);
@@ -1088,23 +1069,20 @@ end;
 procedure TCardsPage.PrintAllClick(Sender: TObject);
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
 begin
   if FBusy then Exit;
   SaveCurrent;
-  Season := TSeason.Create(FEnv.Data);
-  try
-    if Length(Season.PrintedCards) = 0 then
-    begin
-      MessageDlg('There are no cards to print yet.', mtInformation, [mbOK], 0);
-      Exit;
-    end;
-    if FEnv.Data.Stage < stComputed then
-      if MessageDlg('The season has not reached "Computed" yet, so orders may still change. ' +
-        'Print anyway?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
-    PrintCards(Season.PrintedCards, Season, 'cards-all', chkFinal.Checked);
-  finally
-    Season.Free;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  if Length(Season.PrintedCards) = 0 then
+  begin
+    MessageDlg('There are no cards to print yet.', mtInformation, [mbOK], 0);
+    Exit;
   end;
+  if FEnv.Data.Stage < stComputed then
+    if MessageDlg('The season has not reached "Computed" yet, so orders may still change. ' +
+      'Print anyway?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  PrintCards(Season.PrintedCards, Season, 'cards-all', chkFinal.Checked);
 end;
 
 procedure TCardsPage.PrintCards(const ACards: TSeasonCardArray; ASeason: TSeason;
@@ -1140,53 +1118,47 @@ end;
 procedure TCardsPage.PrintChangedClick(Sender: TObject);
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   ChangedList: TSeasonCardArray;
 begin
   if FBusy then Exit;
   SaveCurrent;
-  Season := TSeason.Create(FEnv.Data);
-  try
-    ChangedList := ChangedCards(FEnv.Data, Season.PrintedCards);
-    if Length(ChangedList) = 0 then
-    begin
-      MessageDlg('Every card matches the last cards printed as final. Nothing to reprint.',
-        mtInformation, [mbOK], 0);
-      Exit;
-    end;
-    if MessageDlg(sb([Length(ChangedList), ' cards are new or differ from the last final print ',
-      '(a name, sender or route changed). Print them now, as final?']), mtConfirmation,
-      [mbYes, mbNo], 0) <> mrYes then Exit;
-    PrintCards(ChangedList, Season, 'cards-changed', True);
-  finally
-    Season.Free;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  ChangedList := ChangedCards(FEnv.Data, Season.PrintedCards);
+  if Length(ChangedList) = 0 then
+  begin
+    MessageDlg('Every card matches the last cards printed as final. Nothing to reprint.',
+      mtInformation, [mbOK], 0);
+    Exit;
   end;
+  if MessageDlg(sb([Length(ChangedList), ' cards are new or differ from the last final print ',
+    '(a name, sender or route changed). Print them now, as final?']), mtConfirmation,
+    [mbYes, mbNo], 0) <> mrYes then Exit;
+  PrintCards(ChangedList, Season, 'cards-changed', True);
 end;
 
 procedure TCardsPage.PrintOneClick(Sender: TObject);
 var
   ID, i: Integer;
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   One: TSeasonCardArray;
 begin
   if FBusy then Exit;
   ID := PickHousehold(FEnv.Index, 'Print the card for which household?');
   if ID = 0 then Exit;
   SaveCurrent;
-  Season := TSeason.Create(FEnv.Data);
-  try
-    i := Season.CardIndex('h' + IntToStr(ID));
-    if i < 0 then
-    begin
-      MessageDlg('Nobody has sent this household a gift this season, so it has no card.',
-        mtInformation, [mbOK], 0);
-      Exit;
-    end;
-    SetLength(One, 1);
-    One[0] := Season.Cards[i];
-    PrintCards(One, Season, 'card-' + IntToStr(ID), chkFinal.Checked);
-  finally
-    Season.Free;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  i := Season.CardIndex('h' + IntToStr(ID));
+  if i < 0 then
+  begin
+    MessageDlg('Nobody has sent this household a gift this season, so it has no card.',
+      mtInformation, [mbOK], 0);
+    Exit;
   end;
+  SetLength(One, 1);
+  One[0] := Season.Cards[i];
+  PrintCards(One, Season, 'card-' + IntToStr(ID), chkFinal.Checked);
 end;
 
 procedure TCardsPage.RefreshClick(Sender: TObject);
@@ -1201,9 +1173,12 @@ var
   Cards: TSeasonCardArray;
   Dir, HtmlFile, PngFile, Err, Br: String;
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   W, H: Integer;
   Png: TPortableNetworkGraphic;
+  PngOwner: specialize TOwned<TPortableNetworkGraphic>;
   Bmp: TBitmap;
+  BmpOwner: specialize TOwned<TBitmap>;
 begin
   if FBusy or not FEnv.Data.IsOpen then Exit;
   ControlsToDesign;
@@ -1215,13 +1190,9 @@ begin
       Dir := FEnv.OutDir;
       HtmlFile := CombinePath(Dir, 'card-preview.html');
       PngFile := CombinePath(Dir, 'card-preview.png');
-      L := TStringList.Create;
-      try
-        L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Cards, crmPreview, Dir);
-        L.SaveToFile(HtmlFile);
-      finally
-        L.Free;
-      end;
+      L := LOwner.Own(TStringList.Create);
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Cards, crmPreview, Dir);
+      L.SaveToFile(HtmlFile);
       lblPreviewNote.Caption := sb([Cards[0].Recipient, ' · ', Length(Cards[0].Senders),
         ' names · ', CssNum(CardWidthIn(FDesign)), ' x ', CssNum(CardHeightIn(FDesign)), ' in']);
     finally
@@ -1243,17 +1214,12 @@ begin
     // ask for a taller window and keep only the card, top left.
     if RenderHTML(Br, HtmlFile, PngFile, rkPNG, Err, W, H + 160, 2, 60, @FEnv.Wait) then
     begin
-      Png := TPortableNetworkGraphic.Create;
-      Bmp := TBitmap.Create;
-      try
-        Png.LoadFromFile(PngFile);
-        Bmp.SetSize(Min(Png.Width, W * 2), Min(Png.Height, H * 2));
-        Bmp.Canvas.Draw(0, 0, Png);
-        FPreview.Assign(Bmp);
-      finally
-        Png.Free;
-        Bmp.Free;
-      end;
+      Png := PngOwner.Own(TPortableNetworkGraphic.Create);
+      Bmp := BmpOwner.Own(TBitmap.Create);
+      Png.LoadFromFile(PngFile);
+      Bmp.SetSize(Min(Png.Width, W * 2), Min(Png.Height, H * 2));
+      Bmp.Canvas.Draw(0, 0, Png);
+      FPreview.Assign(Bmp);
       Status('');
     end
     else

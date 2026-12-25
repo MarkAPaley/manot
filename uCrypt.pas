@@ -80,6 +80,9 @@ function RandomBytes(ACount: Integer): TBytesArray;
 
 implementation
 
+uses
+  uMUtils;
+
 {$IFDEF WINDOWS}
 function RtlGenRandom(RandomBuffer: Pointer; RandomBufferLength: LongWord): ByteBool;
   stdcall; external 'advapi32.dll' name 'SystemFunction036';
@@ -141,19 +144,16 @@ function SHA256File(const AFileName: String): TSHA256Digest;
 var
   ctx: TSHA256Context;
   FS: TFileStream;
+  FSOwner: specialize TOwned<TFileStream>;
   Buf: array[0..65535] of Byte;
   n: Integer;
 begin
   SHA256Init(ctx);
-  FS := TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone);
-  try
-    repeat
-      n := FS.Read(Buf, SizeOf(Buf));
-      if n > 0 then SHA256Update(ctx, Buf, n);
-    until n <= 0;
-  finally
-    FS.Free;
-  end;
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone));
+  repeat
+    n := FS.Read(Buf, SizeOf(Buf));
+    if n > 0 then SHA256Update(ctx, Buf, n);
+  until n <= 0;
   SHA256Final(ctx, Result);
 end;
 

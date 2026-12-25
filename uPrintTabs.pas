@@ -176,18 +176,15 @@ function TPrintEnv.MakePDF(const AHtml, ABase: String; out APdf: String;
 var
   Dir, HtmlFile, Err, Br: String;
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
   Result := False;
   APdf := '';
   Dir := OutDir;
   HtmlFile := CombinePath(Dir, ABase + '.html');
-  L := TStringList.Create;
-  try
-    L.Text := AHtml;
-    L.SaveToFile(HtmlFile);
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.Text := AHtml;
+  L.SaveToFile(HtmlFile);
   Br := Browser;
   if Br = '' then
   begin
@@ -521,20 +518,17 @@ end;
 procedure TPrintPage.ChooseBrowserClick(Sender: TObject);
 var
   Dlg: TOpenDialog;
+  DlgOwner: specialize TOwned<TOpenDialog>;
 begin
-  Dlg := TOpenDialog.Create(nil);
-  try
-    Dlg.Title := 'The browser program to print with (msedge.exe, chrome.exe, chromium)';
-    {$IFDEF WINDOWS}
-    Dlg.Filter := 'Programs (*.exe)|*.exe';
-    {$ENDIF}
-    if Dlg.Execute then
-    begin
-      FEnv.Data.SetSetting('BROWSER', Dlg.FileName);
-      Activated;
-    end;
-  finally
-    Dlg.Free;
+  Dlg := DlgOwner.Own(TOpenDialog.Create(nil));
+  Dlg.Title := 'The browser program to print with (msedge.exe, chrome.exe, chromium)';
+  {$IFDEF WINDOWS}
+  Dlg.Filter := 'Programs (*.exe)|*.exe';
+  {$ENDIF}
+  if Dlg.Execute then
+  begin
+    FEnv.Data.SetSetting('BROWSER', Dlg.FileName);
+    Activated;
   end;
 end;
 
@@ -660,6 +654,7 @@ var
   Err: String;
   Lat, Lon: Double;
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   k, Shown: Integer;
 begin
   if FBusy then Exit;
@@ -687,24 +682,20 @@ begin
       Log(sb(['Located ', Counts.Exact + Counts.Approx, ' of ', Counts.Asked, ' addresses (',
         Counts.Exact, ' exactly, ', Counts.Approx, ' approximately); ', Counts.Ties,
         ' unclear and ', Counts.NotFound, ' not found.']));
-    Season := TSeason.Create(FEnv.Data);
-    try
-      Shown := 0;
-      for k := 0 to High(Season.Cards) do
-        if (Season.Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND]) and
-          not Season.Cards[k].Located then
-        begin
-          if Shown = 0 then
-            Log('Not on the map (check the spelling, or type the latitude and longitude ' +
-              'from any map into the Addresses grid):');
-          Inc(Shown);
-          if Shown <= 40 then
-            Log('    ' + Season.Cards[k].Recipient + ': ' + AddressOneLine(Season.Cards[k]));
-        end;
-      if Shown > 40 then Log(sb(['    ...and ', Shown - 40, ' more']));
-    finally
-      Season.Free;
-    end;
+    Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+    Shown := 0;
+    for k := 0 to High(Season.Cards) do
+      if (Season.Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND]) and
+        not Season.Cards[k].Located then
+      begin
+        if Shown = 0 then
+          Log('Not on the map (check the spelling, or type the latitude and longitude ' +
+            'from any map into the Addresses grid):');
+        Inc(Shown);
+        if Shown <= 40 then
+          Log('    ' + Season.Cards[k].Recipient + ': ' + AddressOneLine(Season.Cards[k]));
+      end;
+    if Shown > 40 then Log(sb(['    ...and ', Shown - 40, ' more']));
   finally
     SetBusy(False);
   end;
@@ -750,19 +741,16 @@ end;
 procedure TPrintPage.RouteMapClick(Sender: TObject);
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   F: String;
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
-  Season := TSeason.Create(FEnv.Data);
-  L := TStringList.Create;
-  try
-    F := CombinePath(FEnv.OutDir, 'route-map.html');
-    L.Text := RouteMapHTML(Season);
-    L.SaveToFile(F);
-  finally
-    L.Free;
-    Season.Free;
-  end;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  L := LOwner.Own(TStringList.Create);
+  F := CombinePath(FEnv.OutDir, 'route-map.html');
+  L.Text := RouteMapHTML(Season);
+  L.SaveToFile(F);
   Log('Route map (opens in your web browser; the streets need the internet): ' + F);
   FEnv.OpenFile(F);
 end;
@@ -846,40 +834,34 @@ end;
 procedure TPrintPage.ShippingCSVClick(Sender: TObject);
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   F: String;
 begin
-  Season := TSeason.Create(FEnv.Data);
-  try
-    F := CombinePath(FEnv.OutDir, Stamped('shipping') + '.csv');
-    WriteShippingCSV(Season, F);
-    Log('Shipping addresses: ' + F);
-    FEnv.OpenFile(F);
-  finally
-    Season.Free;
-  end;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  F := CombinePath(FEnv.OutDir, Stamped('shipping') + '.csv');
+  WriteShippingCSV(Season, F);
+  Log('Shipping addresses: ' + F);
+  FEnv.OpenFile(F);
 end;
 
 procedure TPrintPage.ShowMapStatus;
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   k, n, Loc: Integer;
   Lat, Lon: Double;
   s: String;
 begin
   if not FEnv.Data.IsOpen then Exit;
-  Season := TSeason.Create(FEnv.Data);
-  try
-    n := 0;
-    Loc := 0;
-    for k := 0 to High(Season.Cards) do
-      if Season.Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
-      begin
-        Inc(n);
-        if Season.Cards[k].Located then Inc(Loc);
-      end;
-  finally
-    Season.Free;
-  end;
+  Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
+  n := 0;
+  Loc := 0;
+  for k := 0 to High(Season.Cards) do
+    if Season.Cards[k].Delivery in [DLV_DELIVER, DLV_HOMEBOUND] then
+    begin
+      Inc(n);
+      if Season.Cards[k].Located then Inc(Loc);
+    end;
   s := sb([Loc, ' of ', n, ' delivery addresses are on the map']);
   if Trim(FEnv.Data.GetSetting('DEPOTADDR')) = '' then
     s := s + '; the start address is not set'
@@ -1099,37 +1081,34 @@ end;
 procedure TArchivePage.VerifyClick(Sender: TObject);
 var
   Dlg: TOpenDialog;
+  DlgOwner: specialize TOwned<TOpenDialog>;
   Sha, Master, Snap: String;
   Y: Integer;
 begin
-  Dlg := TOpenDialog.Create(nil);
+  Dlg := DlgOwner.Own(TOpenDialog.Create(nil));
+  Dlg.Title := 'A master PDF or snapshot zip to check';
+  Dlg.Filter := 'Archive files (*.pdf;*.zip)|*.pdf;*.zip|All files|*';
+  if not Dlg.Execute then Exit;
+  Screen.Cursor := crHourGlass;
   try
-    Dlg.Title := 'A master PDF or snapshot zip to check';
-    Dlg.Filter := 'Archive files (*.pdf;*.zip)|*.pdf;*.zip|All files|*';
-    if not Dlg.Execute then Exit;
-    Screen.Cursor := crHourGlass;
-    try
-      Sha := SHA256FileHex(Dlg.FileName);
-    finally
-      Screen.Cursor := crDefault;
-    end;
-    Y := FEnv.Data.Year;
-    Master := FEnv.Data.GetSetting('ARCHMASTER', Y);
-    Snap := FEnv.Data.GetSetting('ARCHSNAP', Y);
-    Log('SHA-256 of ' + ExtractFileName(Dlg.FileName) + ': ' + Sha);
-    if SameText(Sha, Master) then
-      MessageDlg(sb(['This is exactly the master PDF archived for Purim ', Y, '.']),
-        mtInformation, [mbOK], 0)
-    else if SameText(Sha, Snap) then
-      MessageDlg(sb(['This is exactly the snapshot archived for Purim ', Y, '.']),
-        mtInformation, [mbOK], 0)
-    else
-      MessageDlg(sb(['This file does not match the archive recorded for Purim ', Y,
-        '. It may be from another season or a later archive, or it has been changed.']),
-        mtWarning, [mbOK], 0);
+    Sha := SHA256FileHex(Dlg.FileName);
   finally
-    Dlg.Free;
+    Screen.Cursor := crDefault;
   end;
+  Y := FEnv.Data.Year;
+  Master := FEnv.Data.GetSetting('ARCHMASTER', Y);
+  Snap := FEnv.Data.GetSetting('ARCHSNAP', Y);
+  Log('SHA-256 of ' + ExtractFileName(Dlg.FileName) + ': ' + Sha);
+  if SameText(Sha, Master) then
+    MessageDlg(sb(['This is exactly the master PDF archived for Purim ', Y, '.']),
+      mtInformation, [mbOK], 0)
+  else if SameText(Sha, Snap) then
+    MessageDlg(sb(['This is exactly the snapshot archived for Purim ', Y, '.']),
+      mtInformation, [mbOK], 0)
+  else
+    MessageDlg(sb(['This file does not match the archive recorded for Purim ', Y,
+      '. It may be from another season or a later archive, or it has been changed.']),
+      mtWarning, [mbOK], 0);
 end;
 
 end.

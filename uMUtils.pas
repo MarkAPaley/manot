@@ -43,6 +43,32 @@ type
 
   TIntArray = array of Integer;
 
+  { TOwned (from filey's uSmart). Frees an object when the routine it is
+    declared in ends, however it ends: Exit, exception or the last line.
+
+      var
+        L: TStringList;
+        LOwner: specialize TOwned<TStringList>;
+      begin
+        L := LOwner.Own(TStringList.Create);
+
+    Several in one routine are freed in no particular order, so an object
+    that another one needs while it is being freed still wants try..finally,
+    as does a file that must be closed before the routine ends. Never copy
+    one that holds an object: both copies would free it. }
+  generic TOwned<T: class> = record
+  private
+    FInstance: T;
+  public
+    class operator Finalize(var ARecord: TOwned);
+    class operator Initialize(var ARecord: TOwned);
+    // Frees the object before the end of the routine. Safe to call twice.
+    procedure FreeInstance;
+    // Takes AValue, which may be nil, and returns it. Frees the object held
+    // before.
+    function Own(AValue: T): T;
+  end;
+
 // Always use this, never APath + AFileName (see the coding conventions).
 function CombinePath(const APath, AFileName: String): String;
 
@@ -114,6 +140,30 @@ begin
     Result.Value := AFileName
   else
     Result.Value := IncludeTrailingPathDelimiter(APath) + AFileName;
+end;
+
+{ TOwned }
+
+class operator TOwned.Finalize(var ARecord: TOwned);
+begin
+  ARecord.FreeInstance;
+end;
+
+procedure TOwned.FreeInstance;
+begin
+  FreeAndNil(FInstance);
+end;
+
+class operator TOwned.Initialize(var ARecord: TOwned);
+begin
+  ARecord.FInstance := nil;
+end;
+
+function TOwned.Own(AValue: T): T;
+begin
+  if FInstance <> AValue then FreeInstance;
+  FInstance := AValue;
+  Result := AValue;
 end;
 
 function CombinePath(const APath, AFileName: String): String;

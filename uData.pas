@@ -428,6 +428,7 @@ end;
 function TManotData.BuildEngineInput: TEngineInput;
 var
   H, G, M, O: TDbf;
+  HOwner, GOwner, MOwner, OOwner: specialize TOwned<TDbf>;
   k, gi: Integer;
   Zip, Descr, Away: String;
   Purim: TDateTime;
@@ -449,122 +450,107 @@ begin
   Purim := PurimDay;
   Addrs := LoadAddresses;
 
+  Zip := '';
   // Private readers: the grids keep their position and do not redraw.
-  H := OpenReader(tbHousehold);
-  try
-    while not H.EOF do
+  H := HOwner.Own(OpenReader(tbHousehold));
+  while not H.EOF do
+  begin
+    k := Length(Result.Households);
+    SetLength(Result.Households, k + 1);
+    with Result.Households[k] do
     begin
-      k := Length(Result.Households);
-      SetLength(Result.Households, k + 1);
-      with Result.Households[k] do
+      ID := H.FieldByName('ID').AsInteger;
+      Name := H.FieldByName('LEGALNAME').AsString;
+      MemberType := (H.FieldByName('MEMBERTYPE').AsString + 'M')[1];
+      Status := (H.FieldByName('STATUS').AsString + 'A')[1];
+      // mourning that ends before Purim does not need a review
+      if (Status = 'L') and not H.FieldByName('MOURNTO').IsNull and
+        (H.FieldByName('MOURNTO').AsDateTime < Purim) then
+        Status := 'A';
+      Reciproc := H.FieldByName('RECIPROC').AsBoolean;
+      RecipCap := RoundCents(H.FieldByName('RECIPCAP').AsFloat);
+      AwayAction := AWAY_LOCAL;
+      if (PickEffectiveAddress(Addrs, ID, Purim, Zip, Descr) <> 0) and not IsLocalZip(Zip) then
       begin
-        ID := H.FieldByName('ID').AsInteger;
-        Name := H.FieldByName('LEGALNAME').AsString;
-        MemberType := (H.FieldByName('MEMBERTYPE').AsString + 'M')[1];
-        Status := (H.FieldByName('STATUS').AsString + 'A')[1];
-        // mourning that ends before Purim does not need a review
-        if (Status = 'L') and not H.FieldByName('MOURNTO').IsNull and
-          (H.FieldByName('MOURNTO').AsDateTime < Purim) then
-          Status := 'A';
-        Reciproc := H.FieldByName('RECIPROC').AsBoolean;
-        RecipCap := RoundCents(H.FieldByName('RECIPCAP').AsFloat);
-        AwayAction := AWAY_LOCAL;
-        if (PickEffectiveAddress(Addrs, ID, Purim, Zip, Descr) <> 0) and not IsLocalZip(Zip) then
-        begin
-          if H.FieldByName('AWAYPOLICY').AsString <> '' then
-            AwayAction := H.FieldByName('AWAYPOLICY').AsString[1]
-          else
-            AwayAction := Away[1];
-        end;
+        if H.FieldByName('AWAYPOLICY').AsString <> '' then
+          AwayAction := H.FieldByName('AWAYPOLICY').AsString[1]
+        else
+          AwayAction := Away[1];
       end;
-      H.Next;
     end;
-  finally
-    H.Free;
+    H.Next;
   end;
 
-  G := OpenReader(tbGroups);
-  M := OpenReader(tbGrpMemb);
-  try
-    while not G.EOF do
+  G := GOwner.Own(OpenReader(tbGroups));
+  M := MOwner.Own(OpenReader(tbGrpMemb));
+  while not G.EOF do
+  begin
+    k := Length(Result.Groups);
+    SetLength(Result.Groups, k + 1);
+    with Result.Groups[k] do
     begin
-      k := Length(Result.Groups);
-      SetLength(Result.Groups, k + 1);
-      with Result.Groups[k] do
-      begin
-        ID := G.FieldByName('ID').AsInteger;
-        Name := G.FieldByName('NAME').AsString;
-        Kind := (G.FieldByName('KIND').AsString + GROUP_LIST)[1];
-        Price := RoundCents(G.FieldByName('PRICE').AsFloat);
-        OneBasket := G.FieldByName('ONEBASKET').AsBoolean;
-        Members := nil;
-      end;
-      G.Next;
+      ID := G.FieldByName('ID').AsInteger;
+      Name := G.FieldByName('NAME').AsString;
+      Kind := (G.FieldByName('KIND').AsString + GROUP_LIST)[1];
+      Price := RoundCents(G.FieldByName('PRICE').AsFloat);
+      OneBasket := G.FieldByName('ONEBASKET').AsBoolean;
+      Members := nil;
     end;
-    while not M.EOF do
-    begin
-      for gi := 0 to High(Result.Groups) do
-        if Result.Groups[gi].ID = M.FieldByName('GROUPID').AsInteger then
-          IntArrayAdd(Result.Groups[gi].Members, M.FieldByName('HHID').AsInteger);
-      M.Next;
-    end;
-  finally
-    G.Free;
-    M.Free;
+    G.Next;
+  end;
+  while not M.EOF do
+  begin
+    for gi := 0 to High(Result.Groups) do
+      if Result.Groups[gi].ID = M.FieldByName('GROUPID').AsInteger then
+        IntArrayAdd(Result.Groups[gi].Members, M.FieldByName('HHID').AsInteger);
+    M.Next;
   end;
 
-  O := OpenReader(tbOrders);
-  try
-    while not O.EOF do
+  O := OOwner.Own(OpenReader(tbOrders));
+  while not O.EOF do
+  begin
+    if (O.FieldByName('YEAR').AsInteger = FYear) and
+      ((O.FieldByName('SOURCE').AsString = SRC_EXPLICIT) or
+      (O.FieldByName('SOURCE').AsString = '')) then
     begin
-      if (O.FieldByName('YEAR').AsInteger = FYear) and
-        ((O.FieldByName('SOURCE').AsString = SRC_EXPLICIT) or
-        (O.FieldByName('SOURCE').AsString = '')) then
+      k := Length(Result.Orders);
+      SetLength(Result.Orders, k + 1);
+      with Result.Orders[k] do
       begin
-        k := Length(Result.Orders);
-        SetLength(Result.Orders, k + 1);
-        with Result.Orders[k] do
-        begin
-          ID := O.FieldByName('ID').AsInteger;
-          SenderID := O.FieldByName('SENDERID').AsInteger;
-          SendGroupID := O.FieldByName('SENDGRPID').AsInteger;
-          RcptHHID := O.FieldByName('RCPTHHID').AsInteger;
-          RcptGroupID := O.FieldByName('RCPTGRPID').AsInteger;
-          Source := SRC_EXPLICIT;
-          Status := (O.FieldByName('STATUS').AsString + ST_OK)[1];
-          Price := RoundCents(O.FieldByName('PRICE').AsFloat);
-          ShipFee := RoundCents(O.FieldByName('SHIPFEE').AsFloat);
-          Entered := O.FieldByName('ENTERED').AsDateTime;
-        end;
+        ID := O.FieldByName('ID').AsInteger;
+        SenderID := O.FieldByName('SENDERID').AsInteger;
+        SendGroupID := O.FieldByName('SENDGRPID').AsInteger;
+        RcptHHID := O.FieldByName('RCPTHHID').AsInteger;
+        RcptGroupID := O.FieldByName('RCPTGRPID').AsInteger;
+        Source := SRC_EXPLICIT;
+        Status := (O.FieldByName('STATUS').AsString + ST_OK)[1];
+        Price := RoundCents(O.FieldByName('PRICE').AsFloat);
+        ShipFee := RoundCents(O.FieldByName('SHIPFEE').AsFloat);
+        Entered := O.FieldByName('ENTERED').AsDateTime;
       end;
-      O.Next;
     end;
-  finally
-    O.Free;
+    O.Next;
   end;
 end;
 
 function TManotData.CardNames: TStringArray;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   id: Integer;
 begin
   Result := nil;
-  D := OpenReader(tbHousehold);
-  try
-    SetLength(Result, MaxID(tbHousehold) + 1);
-    while not D.EOF do
+  D := DOwner.Own(OpenReader(tbHousehold));
+  SetLength(Result, MaxID(tbHousehold) + 1);
+  while not D.EOF do
+  begin
+    id := D.FieldByName('ID').AsInteger;
+    if (id >= 0) and (id <= High(Result)) then
     begin
-      id := D.FieldByName('ID').AsInteger;
-      if (id >= 0) and (id <= High(Result)) then
-      begin
-        Result[id] := Trim(D.FieldByName('DONATEDBY').AsString);
-        if Result[id] = '' then Result[id] := D.FieldByName('LEGALNAME').AsString;
-      end;
-      D.Next;
+      Result[id] := Trim(D.FieldByName('DONATEDBY').AsString);
+      if Result[id] = '' then Result[id] := D.FieldByName('LEGALNAME').AsString;
     end;
-  finally
-    D.Free;
+    D.Next;
   end;
 end;
 
@@ -981,17 +967,14 @@ end;
 function TManotData.HouseholdDonatedBy(AID: Integer): String;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
 begin
   Result := '';
-  D := OpenReader(tbHousehold);
-  try
-    if D.Locate('ID', AID, []) then
-    begin
-      Result := Trim(D.FieldByName('DONATEDBY').AsString);
-      if Result = '' then Result := D.FieldByName('LEGALNAME').AsString;
-    end;
-  finally
-    D.Free;
+  D := DOwner.Own(OpenReader(tbHousehold));
+  if D.Locate('ID', AID, []) then
+  begin
+    Result := Trim(D.FieldByName('DONATEDBY').AsString);
+    if Result = '' then Result := D.FieldByName('LEGALNAME').AsString;
   end;
   if Result = '' then Result := '(household ' + IntToStr(AID) + ')';
 end;
@@ -1006,21 +989,18 @@ end;
 function TManotData.HouseholdNames: TStringArray;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   id: Integer;
 begin
   Result := nil;
-  D := OpenReader(tbHousehold);
-  try
-    SetLength(Result, MaxID(tbHousehold) + 1);
-    while not D.EOF do
-    begin
-      id := D.FieldByName('ID').AsInteger;
-      if (id >= 0) and (id <= High(Result)) then
-        Result[id] := D.FieldByName('LEGALNAME').AsString;
-      D.Next;
-    end;
-  finally
-    D.Free;
+  D := DOwner.Own(OpenReader(tbHousehold));
+  SetLength(Result, MaxID(tbHousehold) + 1);
+  while not D.EOF do
+  begin
+    id := D.FieldByName('ID').AsInteger;
+    if (id >= 0) and (id <= High(Result)) then
+      Result[id] := D.FieldByName('LEGALNAME').AsString;
+    D.Next;
   end;
 end;
 
@@ -1032,38 +1012,32 @@ end;
 function TManotData.InMemoryCount: Integer;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
 begin
   Result := 0;
-  D := OpenReader(tbHousehold);
-  try
-    while not D.EOF do
-    begin
-      if Trim(D.FieldByName('INMEMORY').AsString) <> '' then Inc(Result);
-      D.Next;
-    end;
-  finally
-    D.Free;
+  D := DOwner.Own(OpenReader(tbHousehold));
+  while not D.EOF do
+  begin
+    if Trim(D.FieldByName('INMEMORY').AsString) <> '' then Inc(Result);
+    D.Next;
   end;
 end;
 
 function TManotData.IsLocalZip(const AZip: String): Boolean;
 var
   Zips: TStringList;
+  ZipsOwner: specialize TOwned<TStringList>;
   k: Integer;
   Z: String;
 begin
   Z := Trim(GetSetting('DELIVZIPS'));
   if Z = '' then Exit(True);
-  Zips := TStringList.Create;
-  try
-    Zips.CommaText := StringReplace(Z, ' ', ',', [rfReplaceAll]);
-    for k := 0 to Zips.Count - 1 do
-      if (Zips[k] <> '') and (Copy(Trim(AZip), 1, Length(Zips[k])) = Zips[k]) then
-        Exit(True);
-    Result := False;
-  finally
-    Zips.Free;
-  end;
+  Zips := ZipsOwner.Own(TStringList.Create);
+  Zips.CommaText := StringReplace(Z, ' ', ',', [rfReplaceAll]);
+  for k := 0 to Zips.Count - 1 do
+    if (Zips[k] <> '') and (Copy(Trim(AZip), 1, Length(Zips[k])) = Zips[k]) then
+      Exit(True);
+  Result := False;
 end;
 
 function TManotData.IsOpen: Boolean;
@@ -1074,27 +1048,24 @@ end;
 function TManotData.LoadAddresses: TAddrArray;
 var
   A: TDbf;
+  AOwner: specialize TOwned<TDbf>;
   n: Integer;
 begin
   Result := nil;
-  A := OpenReader(tbAddresses);
-  try
-    while not A.EOF do
-    begin
-      n := Length(Result);
-      SetLength(Result, n + 1);
-      Result[n].ID := A.FieldByName('ID').AsInteger;
-      Result[n].HHID := A.FieldByName('HHID').AsInteger;
-      Result[n].AddrType := A.FieldByName('ADDRTYPE').AsString;
-      Result[n].Zip := A.FieldByName('ZIP').AsString;
-      Result[n].City := A.FieldByName('CITY').AsString;
-      Result[n].State := A.FieldByName('STATE').AsString;
-      Result[n].FromMMDD := A.FieldByName('FROMMMDD').AsString;
-      Result[n].ToMMDD := A.FieldByName('TOMMDD').AsString;
-      A.Next;
-    end;
-  finally
-    A.Free;
+  A := AOwner.Own(OpenReader(tbAddresses));
+  while not A.EOF do
+  begin
+    n := Length(Result);
+    SetLength(Result, n + 1);
+    Result[n].ID := A.FieldByName('ID').AsInteger;
+    Result[n].HHID := A.FieldByName('HHID').AsInteger;
+    Result[n].AddrType := A.FieldByName('ADDRTYPE').AsString;
+    Result[n].Zip := A.FieldByName('ZIP').AsString;
+    Result[n].City := A.FieldByName('CITY').AsString;
+    Result[n].State := A.FieldByName('STATE').AsString;
+    Result[n].FromMMDD := A.FieldByName('FROMMMDD').AsString;
+    Result[n].ToMMDD := A.FieldByName('TOMMDD').AsString;
+    A.Next;
   end;
 end;
 
@@ -1134,46 +1105,41 @@ function TManotData.LookupField(ATable: TTable; const AKeyField: String;
   AKey: Integer; const AResultField: String): String;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
 begin
   Result := '';
-  D := OpenReader(ATable);
-  try
-    if D.Locate(AKeyField, AKey, []) then
-      Result := D.FieldByName(AResultField).AsString;
-  finally
-    D.Free;
-  end;
+  D := DOwner.Own(OpenReader(ATable));
+  if D.Locate(AKeyField, AKey, []) then
+    Result := D.FieldByName(AResultField).AsString;
 end;
 
 function TManotData.MaxID(ATable: TTable; const AField: String): Integer;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   F: TField;
 begin
   Result := 0;
-  D := TDbf.Create(nil);
-  try
-    D.FilePath := FDir;
-    D.TableName := TableSpec(ATable).FileName;
-    D.ReadOnly := True;
-    D.ShowDeleted := True; // a deleted row's ID is never reused
-    D.Open;
-    F := D.FieldByName(AField);
-    while not D.EOF do
-    begin
-      if F.AsInteger > Result then Result := F.AsInteger;
-      D.Next;
-    end;
-    D.Close;
-  finally
-    D.Free;
+  D := DOwner.Own(TDbf.Create(nil));
+  D.FilePath := FDir;
+  D.TableName := TableSpec(ATable).FileName;
+  D.ReadOnly := True;
+  D.ShowDeleted := True; // a deleted row's ID is never reused
+  D.Open;
+  F := D.FieldByName(AField);
+  while not D.EOF do
+  begin
+    if F.AsInteger > Result then Result := F.AsInteger;
+    D.Next;
   end;
+  D.Close;
 end;
 
 procedure TManotData.MigrateTable(ATable: TTable; const AFileName: String);
 var
   BackupDir, Stamp, BaseName, Src, OldName: String;
   OldFields: TStringList;
+  OldFieldsOwner: specialize TOwned<TStringList>;
   OldD, NewD: TDbf;
   SR: TSearchRec;
   k: Integer;
@@ -1184,67 +1150,63 @@ begin
   ForceDirectories(BackupDir);
   Stamp := FormatDateTime('yyyymmdd"-"hhnnss', Now);
   BaseName := ExtractFileNameOnly(Spec.FileName);
-  OldFields := DbfHeaderFieldNames(AFileName);
+  OldFields := OldFieldsOwner.Own(DbfHeaderFieldNames(AFileName));
   OldName := '';
+  // Move the table and its companions (.MDX, .DBT) aside.
+  if FindFirst(CombinePath(FDir, '*'), faAnyFile, SR) = 0 then
   try
-    // Move the table and its companions (.MDX, .DBT) aside.
-    if FindFirst(CombinePath(FDir, '*'), faAnyFile, SR) = 0 then
-    try
-      repeat
-        if SameText(ExtractFileNameOnly(SR.Name), BaseName) then
-        begin
-          Src := CombinePath(FDir, SR.Name);
-          if not RenameFile(Src, CombinePath(BackupDir, Stamp + '-' + SR.Name)) then
-            raise Exception.CreateFmt('Cannot move %s aside to upgrade it.', [SR.Name]);
-          if SameText(ExtractFileExt(SR.Name), '.dbf') then
-            OldName := Stamp + '-' + SR.Name;
-        end;
-      until FindNext(SR) <> 0;
-    finally
-      FindClose(SR);
-    end;
-    LogInfo(Format('%s had an older layout; moved to backup and upgraded.',
-      [Spec.FileName]));
-    if (OldName = '') or (OldFields.Count = 0) then Exit;
-
-    NewD := TDbf.Create(nil);
-    OldD := TDbf.Create(nil);
-    try
-      NewD.FilePath := FDir;
-      NewD.TableName := Spec.FileName;
-      NewD.TableLevel := 7;
-      ApplySchema(NewD, ATable);
-      NewD.CreateTable;
-      NewD.Open;
-      OldD.FilePath := BackupDir;
-      OldD.TableName := OldName;
-      OldD.ReadOnly := True;
-      OldD.OnTranslate := NewD.OnTranslate;
-      try
-        OldD.Open;
-        OldD.First;
-        while not OldD.EOF do
-        begin
-          NewD.Append;
-          for k := 0 to NewD.FieldCount - 1 do
-            if OldFields.IndexOf(UpperCase(NewD.Fields[k].FieldName)) >= 0 then
-              if not OldD.FieldByName(NewD.Fields[k].FieldName).IsNull then
-                NewD.Fields[k].Value := OldD.FieldByName(NewD.Fields[k].FieldName).Value;
-          NewD.Post;
-          OldD.Next;
-        end;
-      except
-        on E: Exception do
-          LogError('Copying rows from the old ' + Spec.FileName +
-            ' (the original is kept in the backup folder)', E);
+    repeat
+      if SameText(ExtractFileNameOnly(SR.Name), BaseName) then
+      begin
+        Src := CombinePath(FDir, SR.Name);
+        if not RenameFile(Src, CombinePath(BackupDir, Stamp + '-' + SR.Name)) then
+          raise Exception.CreateFmt('Cannot move %s aside to upgrade it.', [SR.Name]);
+        if SameText(ExtractFileExt(SR.Name), '.dbf') then
+          OldName := Stamp + '-' + SR.Name;
       end;
-    finally
-      OldD.Free;
-      NewD.Close;
-      NewD.Free;
+    until FindNext(SR) <> 0;
+  finally
+    FindClose(SR);
+  end;
+  LogInfo(Format('%s had an older layout; moved to backup and upgraded.',
+    [Spec.FileName]));
+  if (OldName = '') or (OldFields.Count = 0) then Exit;
+
+  NewD := TDbf.Create(nil);
+  OldD := TDbf.Create(nil);
+  try
+    NewD.FilePath := FDir;
+    NewD.TableName := Spec.FileName;
+    NewD.TableLevel := 7;
+    ApplySchema(NewD, ATable);
+    NewD.CreateTable;
+    NewD.Open;
+    OldD.FilePath := BackupDir;
+    OldD.TableName := OldName;
+    OldD.ReadOnly := True;
+    OldD.OnTranslate := NewD.OnTranslate;
+    try
+      OldD.Open;
+      OldD.First;
+      while not OldD.EOF do
+      begin
+        NewD.Append;
+        for k := 0 to NewD.FieldCount - 1 do
+          if OldFields.IndexOf(UpperCase(NewD.Fields[k].FieldName)) >= 0 then
+            if not OldD.FieldByName(NewD.Fields[k].FieldName).IsNull then
+              NewD.Fields[k].Value := OldD.FieldByName(NewD.Fields[k].FieldName).Value;
+        NewD.Post;
+        OldD.Next;
+      end;
+    except
+      on E: Exception do
+        LogError('Copying rows from the old ' + Spec.FileName +
+          ' (the original is kept in the backup folder)', E);
     end;
   finally
-    OldFields.Free;
+    OldD.Free;
+    NewD.Close;
+    NewD.Free;
   end;
 end;
 
@@ -1398,41 +1360,35 @@ end;
 function TManotData.PaidBy(AHHID: Integer): Currency;
 var
   P: TDbf;
+  POwner: specialize TOwned<TDbf>;
 begin
   Result := 0;
-  P := OpenReader(tbPayments);
-  try
-    while not P.EOF do
-    begin
-      if (P.FieldByName('HHID').AsInteger = AHHID) and
-        (P.FieldByName('YEAR').AsInteger = FYear) then
-        Result := Result + RoundCents(P.FieldByName('AMOUNT').AsFloat);
-      P.Next;
-    end;
-  finally
-    P.Free;
+  P := POwner.Own(OpenReader(tbPayments));
+  while not P.EOF do
+  begin
+    if (P.FieldByName('HHID').AsInteger = AHHID) and
+      (P.FieldByName('YEAR').AsInteger = FYear) then
+      Result := Result + RoundCents(P.FieldByName('AMOUNT').AsFloat);
+    P.Next;
   end;
 end;
 
 function TManotData.PaymentsByHousehold: TCurrencyArray;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   id, k: Integer;
 begin
   Result := nil;
   SetLength(Result, MaxID(tbHousehold) + 1);
   for k := 0 to High(Result) do Result[k] := 0;
-  D := OpenReader(tbPayments);
-  try
-    while not D.EOF do
-    begin
-      id := D.FieldByName('HHID').AsInteger;
-      if (D.FieldByName('YEAR').AsInteger = FYear) and (id >= 0) and (id <= High(Result)) then
-        Result[id] := Result[id] + RoundCents(D.FieldByName('AMOUNT').AsFloat);
-      D.Next;
-    end;
-  finally
-    D.Free;
+  D := DOwner.Own(OpenReader(tbPayments));
+  while not D.EOF do
+  begin
+    id := D.FieldByName('HHID').AsInteger;
+    if (D.FieldByName('YEAR').AsInteger = FYear) and (id >= 0) and (id <= High(Result)) then
+      Result[id] := Result[id] + RoundCents(D.FieldByName('AMOUNT').AsFloat);
+    D.Next;
   end;
 end;
 
@@ -1893,55 +1849,52 @@ end;
 procedure TManotData.ExportTableCSV(ATable: TTable; const AFileName: String);
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   F: TFileStream;
+  FileOwner: specialize TOwned<TFileStream>;
   Line: String;
   k: Integer;
   V: String;
 begin
-  D := TDbf.Create(nil);
-  F := TFileStream.Create(AFileName, fmCreate);
-  try
-    D.FilePath := FDir;
-    D.TableName := TableSpec(ATable).FileName;
-    D.ReadOnly := True;
-    D.OnTranslate := FTables[ATable].OnTranslate;
-    D.Open;
-    Line := #$EF#$BB#$BF; // UTF-8 BOM so spreadsheet programs read Hebrew correctly
+  D := DOwner.Own(TDbf.Create(nil));
+  F := FileOwner.Own(TFileStream.Create(AFileName, fmCreate));
+  D.FilePath := FDir;
+  D.TableName := TableSpec(ATable).FileName;
+  D.ReadOnly := True;
+  D.OnTranslate := FTables[ATable].OnTranslate;
+  D.Open;
+  Line := #$EF#$BB#$BF; // UTF-8 BOM so spreadsheet programs read Hebrew correctly
+  for k := 0 to D.FieldCount - 1 do
+  begin
+    if k > 0 then sb(Line, ',');
+    sb(Line, D.Fields[k].FieldName);
+  end;
+  sb(Line, LineEnding);
+  F.WriteBuffer(Line[1], Length(Line));
+  while not D.EOF do
+  begin
+    Line := '';
     for k := 0 to D.FieldCount - 1 do
     begin
       if k > 0 then sb(Line, ',');
-      sb(Line, D.Fields[k].FieldName);
+      case D.Fields[k].DataType of
+        ftDate: V := DateToISO(D.Fields[k].AsDateTime);
+        ftDateTime:
+          if D.Fields[k].IsNull then V := ''
+          else V := FormatDateTime('yyyy"-"mm"-"dd" "hh":"nn":"ss', D.Fields[k].AsDateTime);
+        ftFloat:
+          if D.Fields[k].IsNull then V := ''
+          else V := FormatFloat('0.00', D.Fields[k].AsFloat);
+        else
+          V := D.Fields[k].AsString;
+      end;
+      sb(Line, CSVQuote(V));
     end;
     sb(Line, LineEnding);
     F.WriteBuffer(Line[1], Length(Line));
-    while not D.EOF do
-    begin
-      Line := '';
-      for k := 0 to D.FieldCount - 1 do
-      begin
-        if k > 0 then sb(Line, ',');
-        case D.Fields[k].DataType of
-          ftDate: V := DateToISO(D.Fields[k].AsDateTime);
-          ftDateTime:
-            if D.Fields[k].IsNull then V := ''
-            else V := FormatDateTime('yyyy"-"mm"-"dd" "hh":"nn":"ss', D.Fields[k].AsDateTime);
-          ftFloat:
-            if D.Fields[k].IsNull then V := ''
-            else V := FormatFloat('0.00', D.Fields[k].AsFloat);
-          else
-            V := D.Fields[k].AsString;
-        end;
-        sb(Line, CSVQuote(V));
-      end;
-      sb(Line, LineEnding);
-      F.WriteBuffer(Line[1], Length(Line));
-      D.Next;
-    end;
-    D.Close;
-  finally
-    F.Free;
-    D.Free;
+    D.Next;
   end;
+  D.Close;
 end;
 
 end.

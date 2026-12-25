@@ -82,24 +82,21 @@ end;
 procedure MigrateOldConfig(AIni: TMemIniFile);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   OldName: String;
 begin
   OldName := CombinePath(GetAppConfigDir(False), 'manot.cfg');
   if not FileExists(OldName) then Exit;
-  L := TStringList.Create;
+  L := LOwner.Own(TStringList.Create);
   try
-    try
-      L.LoadFromFile(OldName);
-      if L.Values['DataDir'] <> '' then
-        AIni.WriteString(INI_MAIN, 'DataDir', L.Values['DataDir']);
-      if L.Values['WatchDir'] <> '' then
-        AIni.WriteString(INI_MAIN, 'WatchDir', L.Values['WatchDir']);
-      LogInfo('Settings: copied DataDir and WatchDir from ' + OldName);
-    except
-      on E: Exception do LogError('Reading the old settings file ' + OldName, E);
-    end;
-  finally
-    L.Free;
+    L.LoadFromFile(OldName);
+    if L.Values['DataDir'] <> '' then
+      AIni.WriteString(INI_MAIN, 'DataDir', L.Values['DataDir']);
+    if L.Values['WatchDir'] <> '' then
+      AIni.WriteString(INI_MAIN, 'WatchDir', L.Values['WatchDir']);
+    LogInfo('Settings: copied DataDir and WatchDir from ' + OldName);
+  except
+    on E: Exception do LogError('Reading the old settings file ' + OldName, E);
   end;
 end;
 

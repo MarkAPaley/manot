@@ -233,22 +233,19 @@ end;
 function LoadBasketTypeList(AData: TManotData): TBasketTypeArray;
 var
   B: TDbf;
+  BOwner: specialize TOwned<TDbf>;
   k: Integer;
 begin
   Result := nil;
-  B := AData.OpenReader(tbBaskets);
-  try
-    while not B.EOF do
-    begin
-      k := Length(Result);
-      SetLength(Result, k + 1);
-      Result[k].ID := B.FieldByName('ID').AsInteger;
-      Result[k].Name := B.FieldByName('NAME').AsString;
-      Result[k].Shippable := B.FieldByName('SHIPPABLE').AsBoolean;
-      B.Next;
-    end;
-  finally
-    B.Free;
+  B := BOwner.Own(AData.OpenReader(tbBaskets));
+  while not B.EOF do
+  begin
+    k := Length(Result);
+    SetLength(Result, k + 1);
+    Result[k].ID := B.FieldByName('ID').AsInteger;
+    Result[k].Name := B.FieldByName('NAME').AsString;
+    Result[k].Shippable := B.FieldByName('SHIPPABLE').AsBoolean;
+    B.Next;
   end;
 end;
 
@@ -348,33 +345,30 @@ end;
 procedure TSeason.LoadAddressRows;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   k: Integer;
 begin
   FAddrRows := nil;
-  D := FData.OpenReader(tbAddresses);
-  try
-    while not D.EOF do
+  D := DOwner.Own(FData.OpenReader(tbAddresses));
+  while not D.EOF do
+  begin
+    k := Length(FAddrRows);
+    SetLength(FAddrRows, k + 1);
+    FAddrRows[k].ID := D.FieldByName('ID').AsInteger;
+    FAddrRows[k].Addr1 := D.FieldByName('ADDR1').AsString;
+    FAddrRows[k].Addr2 := D.FieldByName('ADDR2').AsString;
+    FAddrRows[k].City := D.FieldByName('CITY').AsString;
+    FAddrRows[k].State := D.FieldByName('STATE').AsString;
+    FAddrRows[k].Zip := D.FieldByName('ZIP').AsString;
+    FAddrRows[k].Country := D.FieldByName('COUNTRY').AsString;
+    FAddrRows[k].Kind := D.FieldByName('ADDRTYPE').AsString;
+    FAddrRows[k].Located := RowLocated(D);
+    if FAddrRows[k].Located then
     begin
-      k := Length(FAddrRows);
-      SetLength(FAddrRows, k + 1);
-      FAddrRows[k].ID := D.FieldByName('ID').AsInteger;
-      FAddrRows[k].Addr1 := D.FieldByName('ADDR1').AsString;
-      FAddrRows[k].Addr2 := D.FieldByName('ADDR2').AsString;
-      FAddrRows[k].City := D.FieldByName('CITY').AsString;
-      FAddrRows[k].State := D.FieldByName('STATE').AsString;
-      FAddrRows[k].Zip := D.FieldByName('ZIP').AsString;
-      FAddrRows[k].Country := D.FieldByName('COUNTRY').AsString;
-      FAddrRows[k].Kind := D.FieldByName('ADDRTYPE').AsString;
-      FAddrRows[k].Located := RowLocated(D);
-      if FAddrRows[k].Located then
-      begin
-        FAddrRows[k].Lat := D.FieldByName('LAT').AsFloat;
-        FAddrRows[k].Lon := D.FieldByName('LON').AsFloat;
-      end;
-      D.Next;
+      FAddrRows[k].Lat := D.FieldByName('LAT').AsFloat;
+      FAddrRows[k].Lon := D.FieldByName('LON').AsFloat;
     end;
-  finally
-    D.Free;
+    D.Next;
   end;
 end;
 
@@ -387,43 +381,40 @@ end;
 procedure TSeason.LoadHouseholds;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   id: Integer;
   s: String;
 begin
   HH := nil;
   SetLength(HH, FData.MaxID(tbHousehold) + 1);
-  D := FData.OpenReader(tbHousehold);
-  try
-    while not D.EOF do
+  D := DOwner.Own(FData.OpenReader(tbHousehold));
+  while not D.EOF do
+  begin
+    id := D.FieldByName('ID').AsInteger;
+    if (id > 0) and (id <= High(HH)) then
     begin
-      id := D.FieldByName('ID').AsInteger;
-      if (id > 0) and (id <= High(HH)) then
-      begin
-        HH[id].Exists := True;
-        HH[id].LegalName := D.FieldByName('LEGALNAME').AsString;
-        HH[id].CardName := Trim(D.FieldByName('DONATEDBY').AsString);
-        if HH[id].CardName = '' then HH[id].CardName := HH[id].LegalName;
-        HH[id].SortKey := D.FieldByName('SORTKEY').AsString;
-        if HH[id].SortKey = '' then HH[id].SortKey := UTF8UpperCase(HH[id].LegalName);
-        HH[id].Email := D.FieldByName('EMAIL').AsString;
-        HH[id].Phone := D.FieldByName('PHONE').AsString;
-        HH[id].Notes := D.FieldByName('NOTES').AsString;
-        HH[id].InMemory := Trim(D.FieldByName('INMEMORY').AsString);
-        HH[id].Diet := DietFromStored(D.FieldByName('DIETFLAGS').AsString);
-        HH[id].Route := Trim(D.FieldByName('ROUTE').AsString);
-        HH[id].Stop := D.FieldByName('STOPNO').AsInteger;
-        s := D.FieldByName('DELIVMODE').AsString;
-        if s = '' then HH[id].DelivMode := DLV_DELIVER else HH[id].DelivMode := s[1];
-        s := D.FieldByName('MEMBERTYPE').AsString;
-        if s = '' then HH[id].MemberType := 'M' else HH[id].MemberType := s[1];
-        s := D.FieldByName('STATUS').AsString;
-        if s = '' then HH[id].Status := 'A' else HH[id].Status := s[1];
-        HH[id].ListOptOut := D.FieldByName('LISTOPTOUT').AsBoolean;
-      end;
-      D.Next;
+      HH[id].Exists := True;
+      HH[id].LegalName := D.FieldByName('LEGALNAME').AsString;
+      HH[id].CardName := Trim(D.FieldByName('DONATEDBY').AsString);
+      if HH[id].CardName = '' then HH[id].CardName := HH[id].LegalName;
+      HH[id].SortKey := D.FieldByName('SORTKEY').AsString;
+      if HH[id].SortKey = '' then HH[id].SortKey := UTF8UpperCase(HH[id].LegalName);
+      HH[id].Email := D.FieldByName('EMAIL').AsString;
+      HH[id].Phone := D.FieldByName('PHONE').AsString;
+      HH[id].Notes := D.FieldByName('NOTES').AsString;
+      HH[id].InMemory := Trim(D.FieldByName('INMEMORY').AsString);
+      HH[id].Diet := DietFromStored(D.FieldByName('DIETFLAGS').AsString);
+      HH[id].Route := Trim(D.FieldByName('ROUTE').AsString);
+      HH[id].Stop := D.FieldByName('STOPNO').AsInteger;
+      s := D.FieldByName('DELIVMODE').AsString;
+      if s = '' then HH[id].DelivMode := DLV_DELIVER else HH[id].DelivMode := s[1];
+      s := D.FieldByName('MEMBERTYPE').AsString;
+      if s = '' then HH[id].MemberType := 'M' else HH[id].MemberType := s[1];
+      s := D.FieldByName('STATUS').AsString;
+      if s = '' then HH[id].Status := 'A' else HH[id].Status := s[1];
+      HH[id].ListOptOut := D.FieldByName('LISTOPTOUT').AsBoolean;
     end;
-  finally
-    D.Free;
+    D.Next;
   end;
 end;
 
@@ -565,21 +556,18 @@ end;
 function Fingerprint(const C: TSeasonCard): String;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k: Integer;
 begin
-  L := TStringList.Create;
-  try
-    for k := 0 to High(C.Senders) do
-      if C.Senders[k].InMemory = '' then
-        L.Add(C.Senders[k].Name)
-      else
-        L.Add(C.Senders[k].Name + #2 + C.Senders[k].InMemory);
-    L.Sort;
-    Result := Copy(SHA256Hex(SHA256String(C.Recipient + #1 + C.RouteCode + #1 +
-      L.Text)), 1, 16);
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  for k := 0 to High(C.Senders) do
+    if C.Senders[k].InMemory = '' then
+      L.Add(C.Senders[k].Name)
+    else
+      L.Add(C.Senders[k].Name + #2 + C.Senders[k].InMemory);
+  L.Sort;
+  Result := Copy(SHA256Hex(SHA256String(C.Recipient + #1 + C.RouteCode + #1 +
+    L.Text)), 1, 16);
 end;
 
 procedure SortCardArray(var A: TSeasonCardArray);
@@ -610,6 +598,7 @@ end;
 procedure TSeason.BuildCards;
 var
   Keys: TStringList;
+  KeysOwner: specialize TOwned<TStringList>;
   e, ci, k, Pos1, StopCount, NextStop: Integer;
   Key: String;
   C: TSeasonCard;
@@ -627,101 +616,97 @@ begin
   HideUnpaid := not FData.GetBool('UNPAIDCARD');
   Paid := FData.PaymentsByHousehold;
   Addrs := FData.LoadAddresses;
-  Keys := TStringList.Create;
-  try
-    Keys.Sorted := True;
-    Keys.Duplicates := dupIgnore;
-    for e := 0 to High(R.Edges) do
+  Keys := KeysOwner.Own(TStringList.Create);
+  Keys.Sorted := True;
+  Keys.Duplicates := dupIgnore;
+  for e := 0 to High(R.Edges) do
+  begin
+    if R.Edges[e].RcptHH > 0 then Key := 'h' + IntToStr(R.Edges[e].RcptHH)
+    else Key := 'g' + IntToStr(R.Edges[e].RcptGroup);
+    ci := Keys.IndexOf(Key);
+    if ci < 0 then
     begin
-      if R.Edges[e].RcptHH > 0 then Key := 'h' + IntToStr(R.Edges[e].RcptHH)
-      else Key := 'g' + IntToStr(R.Edges[e].RcptGroup);
-      ci := Keys.IndexOf(Key);
-      if ci < 0 then
+      C := Default(TSeasonCard);
+      C.Key := Key;
+      C.RcptHH := R.Edges[e].RcptHH;
+      C.RcptGroup := R.Edges[e].RcptGroup;
+      if C.RcptHH > 0 then
       begin
-        C := Default(TSeasonCard);
-        C.Key := Key;
-        C.RcptHH := R.Edges[e].RcptHH;
-        C.RcptGroup := R.Edges[e].RcptGroup;
-        if C.RcptHH > 0 then
-        begin
-          I := Info(C.RcptHH);
-          C.Recipient := I.CardName;
-          C.LegalName := I.LegalName;
-          C.SortKey := I.SortKey;
-          C.Route := I.Route;
-          C.Stop := I.Stop;
-          C.Email := I.Email;
-          C.Phone := I.Phone;
-          C.Notes := I.Notes;
-          C.Diet := I.Diet;
-          Shipped := IntArrayContains(R.ShippedHouseholds, C.RcptHH);
-          Away := AwayActionOf(C.RcptHH);
-          if IntArrayContains(R.CardOnlyHouseholds, C.RcptHH) then C.Delivery := DLV_EMAIL
-          else if Shipped or (I.DelivMode = DLV_SHIP) then C.Delivery := DLV_SHIP
-          else if Away = AWAY_HOLD then C.Delivery := DLV_HOLD
-          else if Away = AWAY_DONATE then C.Delivery := DLV_DONATE
-          else if I.DelivMode = DLV_PICKUP then C.Delivery := DLV_PICKUP
-          else if I.DelivMode = DLV_HOMEBOUND then C.Delivery := DLV_HOMEBOUND
-          else C.Delivery := DLV_DELIVER;
-          C.AddrID := PickEffectiveAddress(Addrs, C.RcptHH, Purim, Zip, Descr);
-          for a := 0 to High(FAddrRows) do
-            if FAddrRows[a].ID = C.AddrID then
-            begin
-              C.Addr1 := FAddrRows[a].Addr1;
-              C.Addr2 := FAddrRows[a].Addr2;
-              C.City := FAddrRows[a].City;
-              C.State := FAddrRows[a].State;
-              C.Zip := FAddrRows[a].Zip;
-              C.Country := FAddrRows[a].Country;
-              C.AddrKind := Descr;
-              C.Located := FAddrRows[a].Located;
-              C.Lat := FAddrRows[a].Lat;
-              C.Lon := FAddrRows[a].Lon;
-              Break;
-            end;
-          if (C.AddrID = 0) and (C.Delivery in [DLV_DELIVER, DLV_HOMEBOUND, DLV_SHIP]) then
-            Warnings.Add(sb([C.Recipient, ' (#', C.RcptHH, ') has no address to ',
-              LowerCase(DeliveryCaption(C.Delivery)), ' to.']));
-          k := BasketTypeIndexFor(BasketTypes, StdType, NutType, ShipType, C.Diet,
-            C.Delivery = DLV_SHIP);
-        end
-        else
-        begin
-          C.Recipient := FData.GroupName(C.RcptGroup);
-          C.LegalName := C.Recipient;
-          C.SortKey := UTF8UpperCase(C.Recipient);
-          C.Delivery := DLV_GROUP;
-          k := StdType;
-        end;
-        if (k >= 0) and (C.Delivery <> DLV_EMAIL) then
-        begin
-          C.BasketType := BasketTypes[k].Name;
-          C.BasketTypeID := BasketTypes[k].ID;
-        end;
-        ci := Length(Cards);
-        SetLength(Cards, ci + 1);
-        Cards[ci] := C;
-        Keys.AddObject(Key, TObject(PtrInt(ci)));
+        I := Info(C.RcptHH);
+        C.Recipient := I.CardName;
+        C.LegalName := I.LegalName;
+        C.SortKey := I.SortKey;
+        C.Route := I.Route;
+        C.Stop := I.Stop;
+        C.Email := I.Email;
+        C.Phone := I.Phone;
+        C.Notes := I.Notes;
+        C.Diet := I.Diet;
+        Shipped := IntArrayContains(R.ShippedHouseholds, C.RcptHH);
+        Away := AwayActionOf(C.RcptHH);
+        if IntArrayContains(R.CardOnlyHouseholds, C.RcptHH) then C.Delivery := DLV_EMAIL
+        else if Shipped or (I.DelivMode = DLV_SHIP) then C.Delivery := DLV_SHIP
+        else if Away = AWAY_HOLD then C.Delivery := DLV_HOLD
+        else if Away = AWAY_DONATE then C.Delivery := DLV_DONATE
+        else if I.DelivMode = DLV_PICKUP then C.Delivery := DLV_PICKUP
+        else if I.DelivMode = DLV_HOMEBOUND then C.Delivery := DLV_HOMEBOUND
+        else C.Delivery := DLV_DELIVER;
+        C.AddrID := PickEffectiveAddress(Addrs, C.RcptHH, Purim, Zip, Descr);
+        for a := 0 to High(FAddrRows) do
+          if FAddrRows[a].ID = C.AddrID then
+          begin
+            C.Addr1 := FAddrRows[a].Addr1;
+            C.Addr2 := FAddrRows[a].Addr2;
+            C.City := FAddrRows[a].City;
+            C.State := FAddrRows[a].State;
+            C.Zip := FAddrRows[a].Zip;
+            C.Country := FAddrRows[a].Country;
+            C.AddrKind := Descr;
+            C.Located := FAddrRows[a].Located;
+            C.Lat := FAddrRows[a].Lat;
+            C.Lon := FAddrRows[a].Lon;
+            Break;
+          end;
+        if (C.AddrID = 0) and (C.Delivery in [DLV_DELIVER, DLV_HOMEBOUND, DLV_SHIP]) then
+          Warnings.Add(sb([C.Recipient, ' (#', C.RcptHH, ') has no address to ',
+            LowerCase(DeliveryCaption(C.Delivery)), ' to.']));
+        k := BasketTypeIndexFor(BasketTypes, StdType, NutType, ShipType, C.Diet,
+          C.Delivery = DLV_SHIP);
       end
       else
-        ci := PtrInt(Keys.Objects[ci]);
-      // the name on the card
-      if HideUnpaid and (R.Edges[e].SenderHH > 0) then
       begin
-        k := ChargeIndex(R, R.Edges[e].SenderHH);
-        Charged := 0;
-        if k >= 0 then
-          Charged := R.Charges[k].Explicit + R.Charges[k].Reciprocal + R.Charges[k].Shipping;
-        if (R.Edges[e].SenderHH <= High(Paid)) and (Paid[R.Edges[e].SenderHH] < Charged) then
-          Continue;
+        C.Recipient := FData.GroupName(C.RcptGroup);
+        C.LegalName := C.Recipient;
+        C.SortKey := UTF8UpperCase(C.Recipient);
+        C.Delivery := DLV_GROUP;
+        k := StdType;
       end;
-      S := SenderFromEdge(R.Edges[e]);
-      k := Length(Cards[ci].Senders);
-      SetLength(Cards[ci].Senders, k + 1);
-      Cards[ci].Senders[k] := S;
+      if (k >= 0) and (C.Delivery <> DLV_EMAIL) then
+      begin
+        C.BasketType := BasketTypes[k].Name;
+        C.BasketTypeID := BasketTypes[k].ID;
+      end;
+      ci := Length(Cards);
+      SetLength(Cards, ci + 1);
+      Cards[ci] := C;
+      Keys.AddObject(Key, TObject(PtrInt(ci)));
+    end
+    else
+      ci := PtrInt(Keys.Objects[ci]);
+    // the name on the card
+    if HideUnpaid and (R.Edges[e].SenderHH > 0) then
+    begin
+      k := ChargeIndex(R, R.Edges[e].SenderHH);
+      Charged := 0;
+      if k >= 0 then
+        Charged := R.Charges[k].Explicit + R.Charges[k].Reciprocal + R.Charges[k].Shipping;
+      if (R.Edges[e].SenderHH <= High(Paid)) and (Paid[R.Edges[e].SenderHH] < Charged) then
+        Continue;
     end;
-  finally
-    Keys.Free;
+    S := SenderFromEdge(R.Edges[e]);
+    k := Length(Cards[ci].Senders);
+    SetLength(Cards[ci].Senders, k + 1);
+    Cards[ci].Senders[k] := S;
   end;
 
   // Route codes. Households without a route still get a code within their
@@ -786,11 +771,13 @@ type
   end;
 var
   Season: TSeason;
+  SeasonOwner: specialize TOwned<TSeason>;
   Stops: array of TStopRec;
   T: TStopRec;
   k, i, j, n, RouteNo, StopNo, MaxRoute, PickNo, ShipNo, Deliv: Integer;
   H: TDbf;
   RouteMax: TStringList;
+  RouteMaxOwner: specialize TOwned<TStringList>;
   RS: TRouteStopArray;
   Plan: TRoutePlan;
   DLat, DLon: Double;
@@ -807,176 +794,171 @@ begin
   Result := 0;
   AInfo := '';
   if AStopsPerRoute < 1 then AStopsPerRoute := 15;
-  Season := TSeason.Create(AData);
-  RouteMax := TStringList.Create;
-  try
-    Stops := nil;
+  Season := SeasonOwner.Own(TSeason.Create(AData));
+  RouteMax := RouteMaxOwner.Own(TStringList.Create);
+  Stops := nil;
+  MaxRoute := 0;
+  // existing routes (kept when AOnlyBlank)
+  for k := 1 to High(Season.HH) do
+    if Season.HH[k].Exists and (Season.HH[k].Route <> '') then
+    begin
+      n := StrToIntDef(OnlyDigits(Season.HH[k].Route), 0);
+      if (Season.HH[k].Route[1] in ['R', 'r']) and (n > MaxRoute) then MaxRoute := n;
+      i := RouteMax.IndexOfName(Season.HH[k].Route);
+      if i < 0 then RouteMax.Values[Season.HH[k].Route] := IntToStr(Season.HH[k].Stop)
+      else if Season.HH[k].Stop > StrToIntDef(RouteMax.ValueFromIndex[i], 0) then
+        RouteMax.ValueFromIndex[i] := IntToStr(Season.HH[k].Stop);
+    end;
+  if not AOnlyBlank then
+  begin
     MaxRoute := 0;
-    // existing routes (kept when AOnlyBlank)
-    for k := 1 to High(Season.HH) do
-      if Season.HH[k].Exists and (Season.HH[k].Route <> '') then
-      begin
-        n := StrToIntDef(OnlyDigits(Season.HH[k].Route), 0);
-        if (Season.HH[k].Route[1] in ['R', 'r']) and (n > MaxRoute) then MaxRoute := n;
-        i := RouteMax.IndexOfName(Season.HH[k].Route);
-        if i < 0 then RouteMax.Values[Season.HH[k].Route] := IntToStr(Season.HH[k].Stop)
-        else if Season.HH[k].Stop > StrToIntDef(RouteMax.ValueFromIndex[i], 0) then
-          RouteMax.ValueFromIndex[i] := IntToStr(Season.HH[k].Stop);
-      end;
-    if not AOnlyBlank then
-    begin
-      MaxRoute := 0;
-      RouteMax.Clear;
+    RouteMax.Clear;
+  end;
+  for k := 0 to High(Season.Cards) do
+  begin
+    if Season.Cards[k].RcptHH = 0 then Continue;
+    if AOnlyBlank and (Season.HH[Season.Cards[k].RcptHH].Route <> '') then Continue;
+    T := Default(TStopRec);
+    T.HHID := Season.Cards[k].RcptHH;
+    T.Zip := Trim(Season.Cards[k].Zip);
+    SplitStreet(Season.Cards[k].Addr1, T.Number, T.Street);
+    T.Name := Season.Cards[k].SortKey;
+    T.Lat := Season.Cards[k].Lat;
+    T.Lon := Season.Cards[k].Lon;
+    T.Located := Season.Cards[k].Located;
+    case Season.Cards[k].Delivery of
+      DLV_DELIVER, DLV_HOMEBOUND: T.Kind := 'D';
+      DLV_PICKUP: T.Kind := 'P';
+      DLV_SHIP, DLV_HOLD, DLV_DONATE: T.Kind := 'S';
+    else
+      Continue; // email cards and group baskets have no route
     end;
-    for k := 0 to High(Season.Cards) do
+    n := Length(Stops);
+    SetLength(Stops, n + 1);
+    Stops[n] := T;
+  end;
+  for i := 1 to High(Stops) do
+  begin
+    T := Stops[i];
+    j := i - 1;
+    while (j >= 0) and StopBefore(T, Stops[j]) do
     begin
-      if Season.Cards[k].RcptHH = 0 then Continue;
-      if AOnlyBlank and (Season.HH[Season.Cards[k].RcptHH].Route <> '') then Continue;
-      T := Default(TStopRec);
-      T.HHID := Season.Cards[k].RcptHH;
-      T.Zip := Trim(Season.Cards[k].Zip);
-      SplitStreet(Season.Cards[k].Addr1, T.Number, T.Street);
-      T.Name := Season.Cards[k].SortKey;
-      T.Lat := Season.Cards[k].Lat;
-      T.Lon := Season.Cards[k].Lon;
-      T.Located := Season.Cards[k].Located;
-      case Season.Cards[k].Delivery of
-        DLV_DELIVER, DLV_HOMEBOUND: T.Kind := 'D';
-        DLV_PICKUP: T.Kind := 'P';
-        DLV_SHIP, DLV_HOLD, DLV_DONATE: T.Kind := 'S';
-      else
-        Continue; // email cards and group baskets have no route
-      end;
-      n := Length(Stops);
-      SetLength(Stops, n + 1);
-      Stops[n] := T;
+      Stops[j + 1] := Stops[j];
+      Dec(j);
     end;
-    for i := 1 to High(Stops) do
-    begin
-      T := Stops[i];
-      j := i - 1;
-      while (j >= 0) and StopBefore(T, Stops[j]) do
-      begin
-        Stops[j + 1] := Stops[j];
-        Dec(j);
-      end;
-      Stops[j + 1] := T;
-    end;
+    Stops[j + 1] := T;
+  end;
 
-    PickNo := StrToIntDef(RouteMax.Values['P'], 0);
-    ShipNo := StrToIntDef(RouteMax.Values['S'], 0);
-    Deliv := 0;
-    for k := 0 to High(Stops) do
-      if Stops[k].Kind = 'D' then Inc(Deliv);
+  PickNo := StrToIntDef(RouteMax.Values['P'], 0);
+  ShipNo := StrToIntDef(RouteMax.Values['S'], 0);
+  Deliv := 0;
+  for k := 0 to High(Stops) do
+    if Stops[k].Kind = 'D' then Inc(Deliv);
 
+  n := 0;
+  for k := 0 to High(Stops) do
+    if (Stops[k].Kind = 'D') and Stops[k].Located then Inc(n);
+  if AByMap and (Deliv > 0) and (n = 0) then
+  begin
+    AByMap := False;
+    if AOnlyBlank then
+      AInfo := 'None of the stops without a route is on the map yet ("Locate addresses" ' +
+        'finds them), so '
+    else
+      AInfo := 'No delivery address is on the map yet ("Locate addresses" finds them), so ';
+  end;
+  if AByMap and (Deliv > 0) then
+  begin
+    HaveDepot := DepotLocation(AData, DLat, DLon);
+    RS := nil;
+    SetLength(RS, Deliv);
     n := 0;
     for k := 0 to High(Stops) do
-      if (Stops[k].Kind = 'D') and Stops[k].Located then Inc(n);
-    if AByMap and (Deliv > 0) and (n = 0) then
-    begin
-      AByMap := False;
-      if AOnlyBlank then
-        AInfo := 'None of the stops without a route is on the map yet ("Locate addresses" ' +
-          'finds them), so '
-      else
-        AInfo := 'No delivery address is on the map yet ("Locate addresses" finds them), so ';
-    end;
-    if AByMap and (Deliv > 0) then
-    begin
-      HaveDepot := DepotLocation(AData, DLat, DLon);
-      RS := nil;
-      SetLength(RS, Deliv);
-      n := 0;
-      for k := 0 to High(Stops) do
-        if Stops[k].Kind = 'D' then
-        begin
-          RS[n].Ref := k;
-          RS[n].Lat := Stops[k].Lat;
-          RS[n].Lon := Stops[k].Lon;
-          RS[n].Located := Stops[k].Located;
-          RS[n].Zip := Stops[k].Zip;
-          RS[n].Street := Stops[k].Street;
-          RS[n].Number := Stops[k].Number;
-          Inc(n);
-        end;
-      Plan := PlanRoutes(RS, DLat, DLon, HaveDepot, AStopsPerRoute);
-      for i := 0 to High(RS) do
+      if Stops[k].Kind = 'D' then
       begin
-        Stops[RS[i].Ref].NewRoute := 'R' + IntToStr(MaxRoute + RS[i].Route + 1);
-        Stops[RS[i].Ref].NewStop := RS[i].Order;
+        RS[n].Ref := k;
+        RS[n].Lat := Stops[k].Lat;
+        RS[n].Lon := Stops[k].Lon;
+        RS[n].Located := Stops[k].Located;
+        RS[n].Zip := Stops[k].Zip;
+        RS[n].Street := Stops[k].Street;
+        RS[n].Number := Stops[k].Number;
+        Inc(n);
       end;
-      AInfo := Plural(Plan.Routes, 'delivery route', 'delivery routes') + ' planned by map, ' +
-        DrivingDistanceText(AData, Plan.TotalKm) + ' of driving in all';
-      if not HaveDepot then
-        AInfo := AInfo + ' (starting from the middle of town: the synagogue''s address is not located)';
-      AInfo := AInfo + '.';
-      if Plan.Unlocated > 0 then
-        if Plan.Unlocated = 1 then
-          AInfo := AInfo + ' 1 stop has no map location and was placed by street and ZIP code.'
-        else
-          AInfo := AInfo + sb([' ', Plan.Unlocated, ' stops have no map location and were ',
-            'placed by street and ZIP code.']);
-    end
-    else
+    Plan := PlanRoutes(RS, DLat, DLon, HaveDepot, AStopsPerRoute);
+    for i := 0 to High(RS) do
     begin
-      RouteNo := MaxRoute;
-      StopNo := AStopsPerRoute; // forces a new route for the first stop
-      for k := 0 to High(Stops) do
-        if Stops[k].Kind = 'D' then
-        begin
-          if StopNo >= AStopsPerRoute then
-          begin
-            Inc(RouteNo);
-            StopNo := 0;
-          end;
-          Inc(StopNo);
-          Stops[k].NewRoute := 'R' + IntToStr(RouteNo);
-          Stops[k].NewStop := StopNo;
-        end;
-      if Deliv > 0 then
-        AInfo := AInfo + Plural(RouteNo - MaxRoute, 'delivery route was', 'delivery routes were') +
-          ' numbered by ZIP code and street.';
+      Stops[RS[i].Ref].NewRoute := 'R' + IntToStr(MaxRoute + RS[i].Route + 1);
+      Stops[RS[i].Ref].NewStop := RS[i].Order;
     end;
+    AInfo := Plural(Plan.Routes, 'delivery route', 'delivery routes') + ' planned by map, ' +
+      DrivingDistanceText(AData, Plan.TotalKm) + ' of driving in all';
+    if not HaveDepot then
+      AInfo := AInfo + ' (starting from the middle of town: the synagogue''s address is not located)';
+    AInfo := AInfo + '.';
+    if Plan.Unlocated > 0 then
+      if Plan.Unlocated = 1 then
+        AInfo := AInfo + ' 1 stop has no map location and was placed by street and ZIP code.'
+      else
+        AInfo := AInfo + sb([' ', Plan.Unlocated, ' stops have no map location and were ',
+          'placed by street and ZIP code.']);
+  end
+  else
+  begin
+    RouteNo := MaxRoute;
+    StopNo := AStopsPerRoute; // forces a new route for the first stop
     for k := 0 to High(Stops) do
-      case Stops[k].Kind of
-        'P':
-          begin
-            Inc(PickNo);
-            Stops[k].NewRoute := 'P';
-            Stops[k].NewStop := PickNo;
-          end;
-        'S':
-          begin
-            Inc(ShipNo);
-            Stops[k].NewRoute := 'S';
-            Stops[k].NewStop := ShipNo;
-          end;
+      if Stops[k].Kind = 'D' then
+      begin
+        if StopNo >= AStopsPerRoute then
+        begin
+          Inc(RouteNo);
+          StopNo := 0;
+        end;
+        Inc(StopNo);
+        Stops[k].NewRoute := 'R' + IntToStr(RouteNo);
+        Stops[k].NewStop := StopNo;
       end;
-
-    H := AData.Table(tbHousehold);
-    AData.BeginBulk;
-    try
-      for k := 0 to High(Stops) do
-        if AData.LocateID(tbHousehold, Stops[k].HHID) then
-          if (H.FieldByName('ROUTE').AsString <> Stops[k].NewRoute) or
-            (H.FieldByName('STOPNO').AsInteger <> Stops[k].NewStop) then
-          begin
-            H.Edit;
-            H.FieldByName('ROUTE').AsString := Stops[k].NewRoute;
-            H.FieldByName('STOPNO').AsInteger := Stops[k].NewStop;
-            H.Post;
-            Inc(Result);
-          end;
-    finally
-      AData.EndBulk;
-    end;
-    if Result > 0 then
-      AData.LogChange(tbHousehold, 0, sb(['Routes numbered: ', Result,
-        ' households, ', AStopsPerRoute, ' stops per route. ', AInfo]));
-  finally
-    RouteMax.Free;
-    Season.Free;
+    if Deliv > 0 then
+      AInfo := AInfo + Plural(RouteNo - MaxRoute, 'delivery route was', 'delivery routes were') +
+        ' numbered by ZIP code and street.';
   end;
+  for k := 0 to High(Stops) do
+    case Stops[k].Kind of
+      'P':
+        begin
+          Inc(PickNo);
+          Stops[k].NewRoute := 'P';
+          Stops[k].NewStop := PickNo;
+        end;
+      'S':
+        begin
+          Inc(ShipNo);
+          Stops[k].NewRoute := 'S';
+          Stops[k].NewStop := ShipNo;
+        end;
+    end;
+
+  H := AData.Table(tbHousehold);
+  AData.BeginBulk;
+  try
+    for k := 0 to High(Stops) do
+      if AData.LocateID(tbHousehold, Stops[k].HHID) then
+        if (H.FieldByName('ROUTE').AsString <> Stops[k].NewRoute) or
+          (H.FieldByName('STOPNO').AsInteger <> Stops[k].NewStop) then
+        begin
+          H.Edit;
+          H.FieldByName('ROUTE').AsString := Stops[k].NewRoute;
+          H.FieldByName('STOPNO').AsInteger := Stops[k].NewStop;
+          H.Post;
+          Inc(Result);
+        end;
+  finally
+    AData.EndBulk;
+  end;
+  if Result > 0 then
+    AData.LogChange(tbHousehold, 0, sb(['Routes numbered: ', Result,
+      ' households, ', AStopsPerRoute, ' stops per route. ', AInfo]));
 end;
 
 { ---------------------------------------------------------------------------

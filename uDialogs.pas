@@ -215,6 +215,7 @@ constructor TOrderDlg.CreateDlg(AOwner: TComponent; AData: TManotData;
 var
   pnlSender, pnlBottom, pnlLeft, pnlRight, pnlRecButtons: TPanel;
   G: TDbf;
+  GOwner: specialize TOwned<TDbf>;
   btn: TButton;
 begin
   inherited CreateNew(AOwner);
@@ -276,24 +277,20 @@ begin
   FSendGroupIDs := nil;
   cbSendGroup.Items.Add('(none)');
   IntArrayAdd(FSendGroupIDs, 0);
-  G := FData.OpenReader(tbGroups);
-  try
-    while not G.EOF do
+  G := GOwner.Own(FData.OpenReader(tbGroups));
+  while not G.EOF do
+  begin
+    IntArrayAdd(FGroupIDs, G.FieldByName('ID').AsInteger);
+    SetLength(FGroupPrices, Length(FGroupIDs));
+    FGroupPrices[High(FGroupPrices)] := RoundCents(G.FieldByName('PRICE').AsFloat);
+    clbGroups.Items.Add(G.FieldByName('NAME').AsString + ' (' +
+      MoneyStr(FGroupPrices[High(FGroupPrices)], FData.CurrencySymbol) + ')');
+    if G.FieldByName('CANSEND').AsBoolean then
     begin
-      IntArrayAdd(FGroupIDs, G.FieldByName('ID').AsInteger);
-      SetLength(FGroupPrices, Length(FGroupIDs));
-      FGroupPrices[High(FGroupPrices)] := RoundCents(G.FieldByName('PRICE').AsFloat);
-      clbGroups.Items.Add(G.FieldByName('NAME').AsString + ' (' +
-        MoneyStr(FGroupPrices[High(FGroupPrices)], FData.CurrencySymbol) + ')');
-      if G.FieldByName('CANSEND').AsBoolean then
-      begin
-        cbSendGroup.Items.Add(G.FieldByName('NAME').AsString);
-        IntArrayAdd(FSendGroupIDs, G.FieldByName('ID').AsInteger);
-      end;
-      G.Next;
+      cbSendGroup.Items.Add(G.FieldByName('NAME').AsString);
+      IntArrayAdd(FSendGroupIDs, G.FieldByName('ID').AsInteger);
     end;
-  finally
-    G.Free;
+    G.Next;
   end;
   cbSendGroup.ItemIndex := 0;
   Recalc(nil);
@@ -588,46 +585,43 @@ end;
 procedure TImportDlg.ColumnsClick(Sender: TObject);
 var
   Dlg: TForm;
+  DlgOwner: specialize TOwned<TForm>;
   Combos: array[TImportField] of TComboBox;
   f: TImportField;
   pnl: TPanel;
   btn: TButton;
 begin
-  Dlg := TForm.CreateNew(Self);
-  try
-    Dlg.Caption := 'Which column holds what?';
-    Dlg.Position := poOwnerFormCenter;
-    Dlg.Width := 640;
-    Dlg.Height := 470;
+  Dlg := DlgOwner.Own(TForm.CreateNew(Self));
+  Dlg.Caption := 'Which column holds what?';
+  Dlg.Position := poOwnerFormCenter;
+  Dlg.Width := 640;
+  Dlg.Height := 470;
+  for f := Low(TImportField) to High(TImportField) do
+  begin
+    pnl := MakePanel(Dlg, alTop, 36);
+    MakeLabel(pnl, IMPORT_FIELD_CAPTIONS[f], alLeft).Width := 240;
+    Combos[f] := TComboBox.Create(Dlg);
+    Combos[f].Parent := pnl;
+    Combos[f].Align := alClient;
+    Combos[f].Style := csDropDownList;
+    Combos[f].BorderSpacing.Around := 4;
+    PlaceLast(Combos[f]);
+    Combos[f].Items.Add('(not on the form)');
+    Combos[f].Items.AddStrings(FImp.Headers);
+    Combos[f].ItemIndex := FImp.Map[f] + 1;
+  end;
+  pnl := MakePanel(Dlg, alBottom, 44);
+  btn := MakeButton(pnl, 'Cancel', alRight, 90, nil);
+  btn.ModalResult := mrCancel;
+  btn := MakeButton(pnl, 'OK', alRight, 90, nil);
+  btn.ModalResult := mrOk;
+  if Dlg.ShowModal = mrOk then
+  begin
     for f := Low(TImportField) to High(TImportField) do
-    begin
-      pnl := MakePanel(Dlg, alTop, 36);
-      MakeLabel(pnl, IMPORT_FIELD_CAPTIONS[f], alLeft).Width := 240;
-      Combos[f] := TComboBox.Create(Dlg);
-      Combos[f].Parent := pnl;
-      Combos[f].Align := alClient;
-      Combos[f].Style := csDropDownList;
-      Combos[f].BorderSpacing.Around := 4;
-      PlaceLast(Combos[f]);
-      Combos[f].Items.Add('(not on the form)');
-      Combos[f].Items.AddStrings(FImp.Headers);
-      Combos[f].ItemIndex := FImp.Map[f] + 1;
-    end;
-    pnl := MakePanel(Dlg, alBottom, 44);
-    btn := MakeButton(pnl, 'Cancel', alRight, 90, nil);
-    btn.ModalResult := mrCancel;
-    btn := MakeButton(pnl, 'OK', alRight, 90, nil);
-    btn.ModalResult := mrOk;
-    if Dlg.ShowModal = mrOk then
-    begin
-      for f := Low(TImportField) to High(TImportField) do
-        FImp.Map[f] := Combos[f].ItemIndex - 1;
-      FImp.SaveMap;
-      FImp.Analyze;
-      FillGrid;
-    end;
-  finally
-    Dlg.Free;
+      FImp.Map[f] := Combos[f].ItemIndex - 1;
+    FImp.SaveMap;
+    FImp.Analyze;
+    FillGrid;
   end;
 end;
 

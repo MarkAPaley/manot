@@ -438,7 +438,7 @@ everything printed take Hebrew as well as English.
 | `uImport.pas` | Order-form CSV import |
 | `uHebCal.pas` | Hebrew calendar and Purim dates |
 | `uDemo.pas` | Demo congregation |
-| `uMUtils.pas` | Small shared helpers |
+| `uMUtils.pas` | Small shared helpers, and `TOwned`, which frees an object when its routine ends |
 | `assets/manot-cards.js` | Auto-fit, card layout, QR codes, fit report (runs in the page) |
 | `assets/qrcode*.js` | QR code library (MIT) |
 | `assets/leaflet/` | Map library for the route map (BSD) |

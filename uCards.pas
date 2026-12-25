@@ -314,18 +314,11 @@ end;
 procedure CopyAFile(const ASrc, ADest: String);
 var
   S, D: TFileStream;
+  SOwner, DOwner: specialize TOwned<TFileStream>;
 begin
-  S := TFileStream.Create(ASrc, fmOpenRead or fmShareDenyNone);
-  try
-    D := TFileStream.Create(ADest, fmCreate);
-    try
-      D.CopyFrom(S, S.Size);
-    finally
-      D.Free;
-    end;
-  finally
-    S.Free;
-  end;
+  S := SOwner.Own(TFileStream.Create(ASrc, fmOpenRead or fmShareDenyNone));
+  D := DOwner.Own(TFileStream.Create(ADest, fmCreate));
+  D.CopyFrom(S, S.Size);
 end;
 
 function CustomCSSFileName(AData: TManotData; const AName: String): String;
@@ -425,50 +418,47 @@ const
   HUNDREDS: array[1..4] of String = ('ק', 'ר', 'ש', 'ת');
 var
   Letters: TStringList;
+  LettersOwner: specialize TOwned<TStringList>;
   k: Integer;
 begin
   Result := '';
   N := N mod 1000;
   if N <= 0 then Exit;
-  Letters := TStringList.Create;
-  try
-    while N >= 400 do
-    begin
-      Letters.Add('ת');
-      Dec(N, 400);
-    end;
-    if N >= 100 then
-    begin
-      Letters.Add(HUNDREDS[N div 100]);
-      N := N mod 100;
-    end;
-    if N = 15 then
-    begin
-      Letters.Add('ט');
-      Letters.Add('ו');
-      N := 0;
-    end
-    else if N = 16 then
-    begin
-      Letters.Add('ט');
-      Letters.Add('ז');
-      N := 0;
-    end;
-    if N >= 10 then
-    begin
-      Letters.Add(TENS[N div 10]);
-      N := N mod 10;
-    end;
-    if N > 0 then Letters.Add(ONES[N]);
-    if Letters.Count = 1 then
-      Result := Letters[0] + '׳'
-    else
-    begin
-      for k := 0 to Letters.Count - 2 do Result := Result + Letters[k];
-      Result := Result + '״' + Letters[Letters.Count - 1];
-    end;
-  finally
-    Letters.Free;
+  Letters := LettersOwner.Own(TStringList.Create);
+  while N >= 400 do
+  begin
+    Letters.Add('ת');
+    Dec(N, 400);
+  end;
+  if N >= 100 then
+  begin
+    Letters.Add(HUNDREDS[N div 100]);
+    N := N mod 100;
+  end;
+  if N = 15 then
+  begin
+    Letters.Add('ט');
+    Letters.Add('ו');
+    N := 0;
+  end
+  else if N = 16 then
+  begin
+    Letters.Add('ט');
+    Letters.Add('ז');
+    N := 0;
+  end;
+  if N >= 10 then
+  begin
+    Letters.Add(TENS[N div 10]);
+    N := N mod 10;
+  end;
+  if N > 0 then Letters.Add(ONES[N]);
+  if Letters.Count = 1 then
+    Result := Letters[0] + '׳'
+  else
+  begin
+    for k := 0 to Letters.Count - 2 do Result := Result + Letters[k];
+    Result := Result + '״' + Letters[Letters.Count - 1];
   end;
 end;
 
@@ -509,16 +499,13 @@ end;
 function LoadCustomCSS(AData: TManotData; const AName: String): String;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
   Result := '';
   if not FileExists(CustomCSSFileName(AData, AName)) then Exit;
-  L := TStringList.Create;
-  try
-    L.LoadFromFile(CustomCSSFileName(AData, AName));
-    Result := StripUTF8BOM(L.Text);
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.LoadFromFile(CustomCSSFileName(AData, AName));
+  Result := StripUTF8BOM(L.Text);
 end;
 
 function NumOf(const s: String; ADefault: Double): Double;
@@ -533,6 +520,7 @@ end;
 function LoadDesign(AData: TManotData; const AName: String): TCardDesign;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   F, s: String;
 begin
   Result := BuiltInDesign(AName);
@@ -542,61 +530,57 @@ begin
     if not IsBuiltInName(AName) then Result := BaseDesign;
     Exit;
   end;
-  L := TStringList.Create;
-  try
-    L.LoadFromFile(F);
-    if L.Count > 0 then L[0] := StripUTF8BOM(L[0]);
-    with Result do
-    begin
-      Name := AName;
-      if L.Values['Name'] <> '' then Name := L.Values['Name'];
-      if UpperCase(L.Values['Paper']) = 'A4' then Paper := ppA4 else Paper := ppLetter;
-      Layout := StrToIntDef(L.Values['Layout'], Layout);
-      if not (Layout in [1, 2, 4]) then Layout := 4;
-      BgImage := L.Values['BgImage'];
-      if L.Values['BgFit'] <> '' then BgFit := L.Values['BgFit'];
-      if L.Values['BgColor'] <> '' then BgColor := L.Values['BgColor'];
-      if L.Values['InkColor'] <> '' then InkColor := L.Values['InkColor'];
-      if L.Values['AccentColor'] <> '' then AccentColor := L.Values['AccentColor'];
-      if L.Values['Border'] <> '' then Border := L.Values['Border'];
-      WinTop := NumOf(L.Values['WinTop'], WinTop);
-      WinRight := NumOf(L.Values['WinRight'], WinRight);
-      WinBottom := NumOf(L.Values['WinBottom'], WinBottom);
-      WinLeft := NumOf(L.Values['WinLeft'], WinLeft);
-      if L.IndexOfName('Headline') >= 0 then Headline := DecodeLines(L.Values['Headline']);
-      if L.Values['HeadFont'] <> '' then HeadFont := L.Values['HeadFont'];
-      HeadSize := NumOf(L.Values['HeadSize'], HeadSize);
-      if L.Values['HeadColor'] <> '' then HeadColor := L.Values['HeadColor'];
-      if L.Values['ShowTo'] <> '' then ShowTo := L.Values['ShowTo'] = 'Y';
-      if L.IndexOfName('ToLabel') >= 0 then ToLabel := DecodeLines(L.Values['ToLabel']);
-      if L.Values['RcptFont'] <> '' then RcptFont := L.Values['RcptFont'];
-      RcptSize := NumOf(L.Values['RcptSize'], RcptSize);
-      if L.Values['RcptColor'] <> '' then RcptColor := L.Values['RcptColor'];
-      if L.IndexOfName('Intro') >= 0 then Intro := DecodeLines(L.Values['Intro']);
-      if L.Values['BodyFont'] <> '' then BodyFont := L.Values['BodyFont'];
-      BodySize := NumOf(L.Values['BodySize'], BodySize);
-      if L.Values['NamesFont'] <> '' then NamesFont := L.Values['NamesFont'];
-      NamesMax := NumOf(L.Values['NamesMax'], NamesMax);
-      NamesMin := NumOf(L.Values['NamesMin'], NamesMin);
-      if L.Values['NamesColor'] <> '' then NamesColor := L.Values['NamesColor'];
-      if L.Values['NamesFlow'] <> '' then NamesFlow := L.Values['NamesFlow'] = 'Y';
-      MaxCols := StrToIntDef(L.Values['MaxCols'], MaxCols);
-      s := L.Values['NameOrder'];
-      if (s <> '') and (s[1] in [ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS]) then NameOrder := s[1];
-      s := L.Values['Overflow'];
-      if (s <> '') and (s[1] in ['C', 'M']) then Overflow := s[1];
-      if L.IndexOfName('MoreText') >= 0 then MoreText := DecodeLines(L.Values['MoreText']);
-      if L.IndexOfName('ContText') >= 0 then ContText := DecodeLines(L.Values['ContText']);
-      if L.IndexOfName('ContFrom') >= 0 then ContFrom := DecodeLines(L.Values['ContFrom']);
-      if L.IndexOfName('Footer') >= 0 then Footer := DecodeLines(L.Values['Footer']);
-      if L.Values['Align'] <> '' then Align := L.Values['Align'];
-      if L.Values['ShowRoute'] <> '' then ShowRoute := L.Values['ShowRoute'] = 'Y';
-      if L.Values['ShowQR'] <> '' then ShowQR := L.Values['ShowQR'] = 'Y';
-      if L.Values['CutLines'] <> '' then CutLines := L.Values['CutLines'] = 'Y';
-      if L.IndexOfName('QRText') >= 0 then QRText := DecodeLines(L.Values['QRText']);
-    end;
-  finally
-    L.Free;
+  L := LOwner.Own(TStringList.Create);
+  L.LoadFromFile(F);
+  if L.Count > 0 then L[0] := StripUTF8BOM(L[0]);
+  with Result do
+  begin
+    Name := AName;
+    if L.Values['Name'] <> '' then Name := L.Values['Name'];
+    if UpperCase(L.Values['Paper']) = 'A4' then Paper := ppA4 else Paper := ppLetter;
+    Layout := StrToIntDef(L.Values['Layout'], Layout);
+    if not (Layout in [1, 2, 4]) then Layout := 4;
+    BgImage := L.Values['BgImage'];
+    if L.Values['BgFit'] <> '' then BgFit := L.Values['BgFit'];
+    if L.Values['BgColor'] <> '' then BgColor := L.Values['BgColor'];
+    if L.Values['InkColor'] <> '' then InkColor := L.Values['InkColor'];
+    if L.Values['AccentColor'] <> '' then AccentColor := L.Values['AccentColor'];
+    if L.Values['Border'] <> '' then Border := L.Values['Border'];
+    WinTop := NumOf(L.Values['WinTop'], WinTop);
+    WinRight := NumOf(L.Values['WinRight'], WinRight);
+    WinBottom := NumOf(L.Values['WinBottom'], WinBottom);
+    WinLeft := NumOf(L.Values['WinLeft'], WinLeft);
+    if L.IndexOfName('Headline') >= 0 then Headline := DecodeLines(L.Values['Headline']);
+    if L.Values['HeadFont'] <> '' then HeadFont := L.Values['HeadFont'];
+    HeadSize := NumOf(L.Values['HeadSize'], HeadSize);
+    if L.Values['HeadColor'] <> '' then HeadColor := L.Values['HeadColor'];
+    if L.Values['ShowTo'] <> '' then ShowTo := L.Values['ShowTo'] = 'Y';
+    if L.IndexOfName('ToLabel') >= 0 then ToLabel := DecodeLines(L.Values['ToLabel']);
+    if L.Values['RcptFont'] <> '' then RcptFont := L.Values['RcptFont'];
+    RcptSize := NumOf(L.Values['RcptSize'], RcptSize);
+    if L.Values['RcptColor'] <> '' then RcptColor := L.Values['RcptColor'];
+    if L.IndexOfName('Intro') >= 0 then Intro := DecodeLines(L.Values['Intro']);
+    if L.Values['BodyFont'] <> '' then BodyFont := L.Values['BodyFont'];
+    BodySize := NumOf(L.Values['BodySize'], BodySize);
+    if L.Values['NamesFont'] <> '' then NamesFont := L.Values['NamesFont'];
+    NamesMax := NumOf(L.Values['NamesMax'], NamesMax);
+    NamesMin := NumOf(L.Values['NamesMin'], NamesMin);
+    if L.Values['NamesColor'] <> '' then NamesColor := L.Values['NamesColor'];
+    if L.Values['NamesFlow'] <> '' then NamesFlow := L.Values['NamesFlow'] = 'Y';
+    MaxCols := StrToIntDef(L.Values['MaxCols'], MaxCols);
+    s := L.Values['NameOrder'];
+    if (s <> '') and (s[1] in [ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS]) then NameOrder := s[1];
+    s := L.Values['Overflow'];
+    if (s <> '') and (s[1] in ['C', 'M']) then Overflow := s[1];
+    if L.IndexOfName('MoreText') >= 0 then MoreText := DecodeLines(L.Values['MoreText']);
+    if L.IndexOfName('ContText') >= 0 then ContText := DecodeLines(L.Values['ContText']);
+    if L.IndexOfName('ContFrom') >= 0 then ContFrom := DecodeLines(L.Values['ContFrom']);
+    if L.IndexOfName('Footer') >= 0 then Footer := DecodeLines(L.Values['Footer']);
+    if L.Values['Align'] <> '' then Align := L.Values['Align'];
+    if L.Values['ShowRoute'] <> '' then ShowRoute := L.Values['ShowRoute'] = 'Y';
+    if L.Values['ShowQR'] <> '' then ShowQR := L.Values['ShowQR'] = 'Y';
+    if L.Values['CutLines'] <> '' then CutLines := L.Values['CutLines'] = 'Y';
+    if L.IndexOfName('QRText') >= 0 then QRText := DecodeLines(L.Values['QRText']);
   end;
   if Result.MaxCols < 1 then Result.MaxCols := 1;
   if Result.MaxCols > 4 then Result.MaxCols := 4;
@@ -607,27 +591,20 @@ end;
 function SameFileContents(const A, B: String): Boolean;
 var
   FA, FB: TFileStream;
+  FAOwner, FBOwner: specialize TOwned<TFileStream>;
   BufA, BufB: array[0..8191] of Byte;
   n, m: Integer;
 begin
   Result := False;
   if FileBytes(A) <> FileBytes(B) then Exit;
-  FA := TFileStream.Create(A, fmOpenRead or fmShareDenyNone);
-  try
-    FB := TFileStream.Create(B, fmOpenRead or fmShareDenyNone);
-    try
-      repeat
-        n := FA.Read(BufA, SizeOf(BufA));
-        m := FB.Read(BufB, SizeOf(BufB));
-        if (n <> m) or not CompareMem(@BufA, @BufB, n) then Exit;
-      until n = 0;
-      Result := True;
-    finally
-      FB.Free;
-    end;
-  finally
-    FA.Free;
-  end;
+  FA := FAOwner.Own(TFileStream.Create(A, fmOpenRead or fmShareDenyNone));
+  FB := FBOwner.Own(TFileStream.Create(B, fmOpenRead or fmShareDenyNone));
+  repeat
+    n := FA.Read(BufA, SizeOf(BufA));
+    m := FB.Read(BufB, SizeOf(BufB));
+    if (n <> m) or not CompareMem(@BufA, @BufB, n) then Exit;
+  until n = 0;
+  Result := True;
 end;
 
 function ImportBackground(AData: TManotData; const AFile: String): String;
@@ -653,6 +630,7 @@ end;
 procedure SaveCustomCSS(AData: TManotData; const AName, ACSS: String);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
   if Trim(ACSS) = '' then
   begin
@@ -661,69 +639,62 @@ begin
     Exit;
   end;
   ForceDirectories(DesignsDir(AData));
-  L := TStringList.Create;
-  try
-    L.Text := ACSS;
-    L.SaveToFile(CustomCSSFileName(AData, AName));
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.Text := ACSS;
+  L.SaveToFile(CustomCSSFileName(AData, AName));
 end;
 
 procedure SaveDesign(AData: TManotData; const D: TCardDesign);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
 begin
   ForceDirectories(DesignsDir(AData));
-  L := TStringList.Create;
-  try
-    L.Add('# manot card design (UTF-8). Edit in the Cards tab, or here with care.');
-    L.Add('Name=' + D.Name);
-    if D.Paper = ppA4 then L.Add('Paper=A4') else L.Add('Paper=Letter');
-    L.Add('Layout=' + IntToStr(D.Layout));
-    L.Add('BgImage=' + D.BgImage);
-    L.Add('BgFit=' + D.BgFit);
-    L.Add('BgColor=' + D.BgColor);
-    L.Add('InkColor=' + D.InkColor);
-    L.Add('AccentColor=' + D.AccentColor);
-    L.Add('Border=' + D.Border);
-    L.Add('WinTop=' + CssNum(D.WinTop));
-    L.Add('WinRight=' + CssNum(D.WinRight));
-    L.Add('WinBottom=' + CssNum(D.WinBottom));
-    L.Add('WinLeft=' + CssNum(D.WinLeft));
-    L.Add('Headline=' + EncodeLines(D.Headline));
-    L.Add('HeadFont=' + D.HeadFont);
-    L.Add('HeadSize=' + CssNum(D.HeadSize));
-    L.Add('HeadColor=' + D.HeadColor);
-    L.Add('ShowTo=' + BoolStr(D.ShowTo));
-    L.Add('ToLabel=' + EncodeLines(D.ToLabel));
-    L.Add('RcptFont=' + D.RcptFont);
-    L.Add('RcptSize=' + CssNum(D.RcptSize));
-    L.Add('RcptColor=' + D.RcptColor);
-    L.Add('Intro=' + EncodeLines(D.Intro));
-    L.Add('BodyFont=' + D.BodyFont);
-    L.Add('BodySize=' + CssNum(D.BodySize));
-    L.Add('NamesFont=' + D.NamesFont);
-    L.Add('NamesMax=' + CssNum(D.NamesMax));
-    L.Add('NamesMin=' + CssNum(D.NamesMin));
-    L.Add('NamesColor=' + D.NamesColor);
-    L.Add('NamesFlow=' + BoolStr(D.NamesFlow));
-    L.Add('MaxCols=' + IntToStr(D.MaxCols));
-    L.Add('NameOrder=' + D.NameOrder);
-    L.Add('Overflow=' + D.Overflow);
-    L.Add('MoreText=' + EncodeLines(D.MoreText));
-    L.Add('ContText=' + EncodeLines(D.ContText));
-    L.Add('ContFrom=' + EncodeLines(D.ContFrom));
-    L.Add('Footer=' + EncodeLines(D.Footer));
-    L.Add('Align=' + D.Align);
-    L.Add('ShowRoute=' + BoolStr(D.ShowRoute));
-    L.Add('ShowQR=' + BoolStr(D.ShowQR));
-    L.Add('CutLines=' + BoolStr(D.CutLines));
-    L.Add('QRText=' + EncodeLines(D.QRText));
-    L.SaveToFile(DesignFileName(AData, D.Name));
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.Add('# manot card design (UTF-8). Edit in the Cards tab, or here with care.');
+  L.Add('Name=' + D.Name);
+  if D.Paper = ppA4 then L.Add('Paper=A4') else L.Add('Paper=Letter');
+  L.Add('Layout=' + IntToStr(D.Layout));
+  L.Add('BgImage=' + D.BgImage);
+  L.Add('BgFit=' + D.BgFit);
+  L.Add('BgColor=' + D.BgColor);
+  L.Add('InkColor=' + D.InkColor);
+  L.Add('AccentColor=' + D.AccentColor);
+  L.Add('Border=' + D.Border);
+  L.Add('WinTop=' + CssNum(D.WinTop));
+  L.Add('WinRight=' + CssNum(D.WinRight));
+  L.Add('WinBottom=' + CssNum(D.WinBottom));
+  L.Add('WinLeft=' + CssNum(D.WinLeft));
+  L.Add('Headline=' + EncodeLines(D.Headline));
+  L.Add('HeadFont=' + D.HeadFont);
+  L.Add('HeadSize=' + CssNum(D.HeadSize));
+  L.Add('HeadColor=' + D.HeadColor);
+  L.Add('ShowTo=' + BoolStr(D.ShowTo));
+  L.Add('ToLabel=' + EncodeLines(D.ToLabel));
+  L.Add('RcptFont=' + D.RcptFont);
+  L.Add('RcptSize=' + CssNum(D.RcptSize));
+  L.Add('RcptColor=' + D.RcptColor);
+  L.Add('Intro=' + EncodeLines(D.Intro));
+  L.Add('BodyFont=' + D.BodyFont);
+  L.Add('BodySize=' + CssNum(D.BodySize));
+  L.Add('NamesFont=' + D.NamesFont);
+  L.Add('NamesMax=' + CssNum(D.NamesMax));
+  L.Add('NamesMin=' + CssNum(D.NamesMin));
+  L.Add('NamesColor=' + D.NamesColor);
+  L.Add('NamesFlow=' + BoolStr(D.NamesFlow));
+  L.Add('MaxCols=' + IntToStr(D.MaxCols));
+  L.Add('NameOrder=' + D.NameOrder);
+  L.Add('Overflow=' + D.Overflow);
+  L.Add('MoreText=' + EncodeLines(D.MoreText));
+  L.Add('ContText=' + EncodeLines(D.ContText));
+  L.Add('ContFrom=' + EncodeLines(D.ContFrom));
+  L.Add('Footer=' + EncodeLines(D.Footer));
+  L.Add('Align=' + D.Align);
+  L.Add('ShowRoute=' + BoolStr(D.ShowRoute));
+  L.Add('ShowQR=' + BoolStr(D.ShowQR));
+  L.Add('CutLines=' + BoolStr(D.CutLines));
+  L.Add('QRText=' + EncodeLines(D.QRText));
+  L.SaveToFile(DesignFileName(AData, D.Name));
 end;
 
 function SheetHeightIn(const D: TCardDesign): Double;
@@ -761,19 +732,16 @@ end;
 procedure AddLines(H: THtmlOut; const AText: String);
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k: Integer;
 begin
-  L := TStringList.Create;
-  try
-    L.Text := AText;
-    for k := 0 to L.Count - 1 do
-    begin
-      H.Add('<div dir="auto">');
-      if Trim(L[k]) = '' then H.Add('&nbsp;') else H.Esc(L[k]);
-      H.Add('</div>');
-    end;
-  finally
-    L.Free;
+  L := LOwner.Own(TStringList.Create);
+  L.Text := AText;
+  for k := 0 to L.Count - 1 do
+  begin
+    H.Add('<div dir="auto">');
+    if Trim(L[k]) = '' then H.Add('&nbsp;') else H.Esc(L[k]);
+    H.Add('</div>');
   end;
 end;
 
@@ -878,76 +846,73 @@ const
     'm-archive', 'm-calibration');
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   W, Hh: Double;
   x, y: Integer;
 begin
-  H := THtmlOut.Create;
-  try
-    H.Line('<!DOCTYPE html>');
-    H.Line('<html lang="en"><head><meta charset="utf-8">');
-    H.Add('<title>');
-    H.Esc(sb(['manot cards · ', ASeason.Synagogue, ' · Purim ', ASeason.Year, ' · ', D.Name]));
-    H.Line('</title>');
-    H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
-    H.Line('<style>');
-    H.Add(CardsCSS(AData, D, AMode, DXmm, DYmm));
-    H.Line('</style>');
-    H.Line('<script>' + CardsScriptConfig(D, AMode) + '</script>');
-    H.Line('<script src="assets/qrcode.js"></script>');
-    H.Line('<script src="assets/qrcode_UTF8.js"></script>');
-    H.Line('<script src="assets/manot-cards.js"></script>');
-    H.Line('</head>');
-    H.Line('<body class="' + BODYCLASS[AMode] + '">');
-    if AMode in [crmPrint, crmCalibration] then
-      H.Line('<div class="toolbar">Print this page at <b>Actual size (100%)</b>, ' +
-        'single-sided, no "fit to page". <button onclick="window.print()">Print…</button></div>');
-    if AMode = crmCalibration then
-    begin
-      W := SheetWidthIn(D);
-      Hh := SheetHeightIn(D);
-      H.Line('<div class="sheet"><div class="calib">');
-      // lines exactly 1 inch in from each edge
-      H.Line('<div class="v" style="left:1in"></div><div class="lbl" style="left:1.05in;top:1.6in">' +
-        'This line should be exactly 1 in (25.4 mm) from the LEFT edge of the paper</div>');
-      H.Line('<div class="v" style="left:' + CssNum(W - 1) + 'in"></div>');
-      H.Line('<div class="h" style="top:1in"></div><div class="lbl" style="top:1.05in;left:2.2in">' +
-        'This line should be exactly 1 in (25.4 mm) from the TOP edge of the paper</div>');
-      H.Line('<div class="h" style="top:' + CssNum(Hh - 1) + 'in"></div>');
-      // card outlines
-      for y := 0 to CardsDown(D) - 1 do
-        for x := 0 to CardsAcross(D) - 1 do
-          H.Line('<div class="box" style="left:' + CssNum(x * CardWidthIn(D)) + 'in;top:' +
-            CssNum(y * CardHeightIn(D)) + 'in;width:' + CssNum(CardWidthIn(D)) + 'in;height:' +
-            CssNum(CardHeightIn(D)) + 'in"></div>');
-      H.Line('<div class="cross" style="left:' + CssNum(W / 2 - 0.25) + 'in;top:' +
-        CssNum(Hh / 2 - 0.25) + 'in"></div>');
-      H.Add('<div class="note"><h2>Printer calibration</h2>');
-      H.Add('<div>Print this page at <b>Actual size / 100%</b> on plain paper. ' +
-        'Measure from the <b>left</b> edge of the paper to the vertical line, and from the ' +
-        '<b>top</b> edge to the horizontal line. Each should be 25.4 mm (1 inch).</div>');
-      H.Add('<div style="margin-top:6pt">If the left line measures 26.5 mm, enter <b>-1.1</b> mm ' +
-        'across; if the top line measures 24.0 mm, enter <b>+1.4</b> mm down. Enter the ' +
-        'numbers in manot (Print tab, Calibration), print this page again, and check.</div>');
-      H.Add('<div style="margin-top:6pt">The thin boxes are where the cards are cut. ' +
-        'Most printers cannot print in the outer 4-5 mm of the paper, so keep text and ' +
-        'important artwork away from the outer edges. Page 2 is the biggest and smallest ' +
-        'card of the season, printed as they will be.</div>');
-      H.Add('<div style="margin-top:6pt;font-size:8pt;color:#555">');
-      H.Esc(sb(['Current offsets: ', CssNum(DXmm), ' mm across, ', CssNum(DYmm),
-        ' mm down · design "', D.Name, '" · ', IntToStr(D.Layout), ' per sheet']));
-      H.Line('</div></div>');
-      H.Line('</div></div>');
-    end;
-    H.Line('<div id="pool">');
-    AddCardsMarkup(H, AData, ASeason, D, ACards, AOutDir);
-    H.Line('</div>');
-    H.Line('<div id="sheets"></div>');
-    H.Line('<pre id="fitreport"></pre>');
-    H.Line('</body></html>');
-    Result := H.Text;
-  finally
-    H.Free;
+  H := HOwner.Own(THtmlOut.Create);
+  H.Line('<!DOCTYPE html>');
+  H.Line('<html lang="en"><head><meta charset="utf-8">');
+  H.Add('<title>');
+  H.Esc(sb(['manot cards · ', ASeason.Synagogue, ' · Purim ', ASeason.Year, ' · ', D.Name]));
+  H.Line('</title>');
+  H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
+  H.Line('<style>');
+  H.Add(CardsCSS(AData, D, AMode, DXmm, DYmm));
+  H.Line('</style>');
+  H.Line('<script>' + CardsScriptConfig(D, AMode) + '</script>');
+  H.Line('<script src="assets/qrcode.js"></script>');
+  H.Line('<script src="assets/qrcode_UTF8.js"></script>');
+  H.Line('<script src="assets/manot-cards.js"></script>');
+  H.Line('</head>');
+  H.Line('<body class="' + BODYCLASS[AMode] + '">');
+  if AMode in [crmPrint, crmCalibration] then
+    H.Line('<div class="toolbar">Print this page at <b>Actual size (100%)</b>, ' +
+      'single-sided, no "fit to page". <button onclick="window.print()">Print…</button></div>');
+  if AMode = crmCalibration then
+  begin
+    W := SheetWidthIn(D);
+    Hh := SheetHeightIn(D);
+    H.Line('<div class="sheet"><div class="calib">');
+    // lines exactly 1 inch in from each edge
+    H.Line('<div class="v" style="left:1in"></div><div class="lbl" style="left:1.05in;top:1.6in">' +
+      'This line should be exactly 1 in (25.4 mm) from the LEFT edge of the paper</div>');
+    H.Line('<div class="v" style="left:' + CssNum(W - 1) + 'in"></div>');
+    H.Line('<div class="h" style="top:1in"></div><div class="lbl" style="top:1.05in;left:2.2in">' +
+      'This line should be exactly 1 in (25.4 mm) from the TOP edge of the paper</div>');
+    H.Line('<div class="h" style="top:' + CssNum(Hh - 1) + 'in"></div>');
+    // card outlines
+    for y := 0 to CardsDown(D) - 1 do
+      for x := 0 to CardsAcross(D) - 1 do
+        H.Line('<div class="box" style="left:' + CssNum(x * CardWidthIn(D)) + 'in;top:' +
+          CssNum(y * CardHeightIn(D)) + 'in;width:' + CssNum(CardWidthIn(D)) + 'in;height:' +
+          CssNum(CardHeightIn(D)) + 'in"></div>');
+    H.Line('<div class="cross" style="left:' + CssNum(W / 2 - 0.25) + 'in;top:' +
+      CssNum(Hh / 2 - 0.25) + 'in"></div>');
+    H.Add('<div class="note"><h2>Printer calibration</h2>');
+    H.Add('<div>Print this page at <b>Actual size / 100%</b> on plain paper. ' +
+      'Measure from the <b>left</b> edge of the paper to the vertical line, and from the ' +
+      '<b>top</b> edge to the horizontal line. Each should be 25.4 mm (1 inch).</div>');
+    H.Add('<div style="margin-top:6pt">If the left line measures 26.5 mm, enter <b>-1.1</b> mm ' +
+      'across; if the top line measures 24.0 mm, enter <b>+1.4</b> mm down. Enter the ' +
+      'numbers in manot (Print tab, Calibration), print this page again, and check.</div>');
+    H.Add('<div style="margin-top:6pt">The thin boxes are where the cards are cut. ' +
+      'Most printers cannot print in the outer 4-5 mm of the paper, so keep text and ' +
+      'important artwork away from the outer edges. Page 2 is the biggest and smallest ' +
+      'card of the season, printed as they will be.</div>');
+    H.Add('<div style="margin-top:6pt;font-size:8pt;color:#555">');
+    H.Esc(sb(['Current offsets: ', CssNum(DXmm), ' mm across, ', CssNum(DYmm),
+      ' mm down · design "', D.Name, '" · ', IntToStr(D.Layout), ' per sheet']));
+    H.Line('</div></div>');
+    H.Line('</div></div>');
   end;
+  H.Line('<div id="pool">');
+  AddCardsMarkup(H, AData, ASeason, D, ACards, AOutDir);
+  H.Line('</div>');
+  H.Line('<div id="sheets"></div>');
+  H.Line('<pre id="fitreport"></pre>');
+  H.Line('</body></html>');
+  Result := H.Text;
 end;
 
 function FitSummary(const AFits: TFitResultArray; const D: TCardDesign;
@@ -1054,20 +1019,18 @@ end;
 function ParseFitReport(const ADomFile: String): TFitResultArray;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   s, js: String;
   p1, p2, k: Integer;
   J: TJSONData;
+  JOwner: specialize TOwned<TJSONData>;
   A: TJSONArray;
   O: TJSONObject;
 begin
   Result := nil;
-  L := TStringList.Create;
-  try
-    L.LoadFromFile(ADomFile);
-    s := L.Text;
-  finally
-    L.Free;
-  end;
+  L := LOwner.Own(TStringList.Create);
+  L.LoadFromFile(ADomFile);
+  s := L.Text;
   p1 := Pos('<pre id="fitreport">', s);
   if p1 = 0 then Exit;
   Inc(p1, Length('<pre id="fitreport">'));
@@ -1079,23 +1042,19 @@ begin
   js := StringReplace(js, '&gt;', '>', [rfReplaceAll]);
   js := StringReplace(js, '&amp;', '&', [rfReplaceAll]);
   if Trim(js) = '' then Exit;
-  J := GetJSON(js);
-  try
-    if not (J is TJSONArray) then Exit;
-    A := TJSONArray(J);
-    SetLength(Result, A.Count);
-    for k := 0 to A.Count - 1 do
-    begin
-      O := A.Objects[k];
-      Result[k].Key := O.Get('k', '');
-      Result[k].Names := O.Get('n', 0);
-      Result[k].Size := O.Get('size', 0.0);
-      Result[k].Cols := O.Get('cols', 1);
-      Result[k].Parts := O.Get('parts', 1);
-      Result[k].Hidden := O.Get('hidden', 0);
-    end;
-  finally
-    J.Free;
+  J := JOwner.Own(GetJSON(js));
+  if not (J is TJSONArray) then Exit;
+  A := TJSONArray(J);
+  SetLength(Result, A.Count);
+  for k := 0 to A.Count - 1 do
+  begin
+    O := A.Objects[k];
+    Result[k].Key := O.Get('k', '');
+    Result[k].Names := O.Get('n', 0);
+    Result[k].Size := O.Get('size', 0.0);
+    Result[k].Cols := O.Get('cols', 1);
+    Result[k].Parts := O.Get('parts', 1);
+    Result[k].Hidden := O.Get('hidden', 0);
   end;
 end;
 
@@ -1114,126 +1073,123 @@ function CardsCSS(AData: TManotData; const D: TCardDesign; AMode: TCardRenderMod
   DXmm, DYmm: Double): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Accent: String;
 begin
   Accent := SafeColor(D.AccentColor, '#b08d3c');
-  H := THtmlOut.Create;
-  try
-    H.Line(':root {');
-    H.Line('  --cw: ' + CssNum(CardWidthIn(D)) + 'in; --ch: ' + CssNum(CardHeightIn(D)) + 'in;');
-    H.Line('  --sw: ' + CssNum(SheetWidthIn(D)) + 'in; --sh: ' + CssNum(SheetHeightIn(D)) + 'in;');
-    H.Line('  --dx: ' + CssNum(DXmm) + 'mm; --dy: ' + CssNum(DYmm) + 'mm;');
-    H.Line('  --accent: ' + Accent + ';');
-    H.Line('}');
-    H.Line('* { box-sizing: border-box; }');
-    H.Line('html, body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }');
-    case AMode of
-      crmPrint, crmCalibration:
-        H.Line('@page { size: ' + PaperCSSName(D.Paper) + '; margin: 0; }');
-      crmSingle, crmPreview:
-        H.Line('@page { size: ' + CssNum(CardWidthIn(D)) + 'in ' + CssNum(CardHeightIn(D)) +
-          'in; margin: 0; }');
-      crmArchive: ; // the archive's own @page rules apply
-    end;
-    // Sheets (print and calibration)
-    H.Line('.sheet { width: var(--sw); height: var(--sh); position: relative; overflow: hidden;');
-    H.Line('  break-after: page; page-break-after: always; background: white; }');
-    H.Line('.sheet:last-child { break-after: auto; page-break-after: auto; }');
-    H.Line('.sheet .grid { position: absolute; left: 0; top: 0; display: grid;');
-    H.Line('  grid-template-columns: repeat(' + IntToStr(CardsAcross(D)) + ', var(--cw));');
-    H.Line('  grid-template-rows: repeat(' + IntToStr(CardsDown(D)) + ', var(--ch));');
-    H.Line('  transform: translate(var(--dx), var(--dy)); }');
-    if D.CutLines then
-      H.Line('.sheet .slot { outline: 0.3pt dashed #b8b8b8; outline-offset: -0.15pt; }');
-    // The card
-    H.Line('.card { position: relative; width: var(--cw); height: var(--ch); overflow: hidden;');
-    H.Line('  contain: strict; background: ' + SafeColor(D.BgColor, 'white') + '; color: ' +
-      SafeColor(D.InkColor, '#222') + '; }');
-    H.Line('.card .bgimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: ' +
-      StringReplace(D.BgFit, 'stretch', 'fill', []) + '; }');
-    if D.Border = 'line' then
-      H.Line('.card .frame { position: absolute; inset: 0.3in; border: 1.5pt solid var(--accent); border-radius: 8pt; }')
-    else if D.Border = 'double' then
-      H.Line('.card .frame { position: absolute; inset: 0.28in; border: 4.5pt double var(--accent); }')
-    else if D.Border = 'frame' then
-    begin
-      H.Line('.card .frame { position: absolute; inset: 0.26in; border: 2pt solid var(--accent); }');
-      H.Line('.card .frame::after { content: ""; position: absolute; inset: 3.5pt; border: 0.6pt solid var(--accent); }');
-    end
-    else if D.Border = 'stripes' then
-      H.Line('.card .frame { position: absolute; inset: 0.26in; border: 0.12in solid transparent;' +
-        ' border-image: repeating-linear-gradient(45deg, var(--accent) 0 6pt, #f2b705 6pt 12pt,' +
-        ' #2a9d8f 12pt 18pt, #e76f51 18pt 24pt) 12; }')
-    else
-      H.Line('.card .frame { display: none; }');
-    H.Line('.card .win { position: absolute; top: ' + CssNum(D.WinTop) + 'in; right: ' +
-      CssNum(D.WinRight) + 'in; bottom: ' + CssNum(D.WinBottom) + 'in; left: ' +
-      CssNum(D.WinLeft) + 'in;');
-    H.Line('  display: flex; flex-direction: column; text-align: ' + D.Align + '; }');
-    H.Line('.card .headline { font-family: ' + FontStack(D.HeadFont) + '; font-size: ' +
-      CssNum(D.HeadSize) + 'pt; color: ' + SafeColor(D.HeadColor, 'inherit') +
-      '; line-height: 1.12; font-weight: 700; margin-bottom: 0.06in; }');
-    H.Line('.card .to { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-      CssNum(D.BodySize) + 'pt; margin-top: 0.04in; }');
-    H.Line('.card .rcpt { font-family: ' + FontStack(D.RcptFont) + '; font-size: ' +
-      CssNum(D.RcptSize) + 'pt; color: ' + SafeColor(D.RcptColor, 'inherit') + '; font-weight: 700; }');
-    H.Line('.card .intro { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-      CssNum(D.BodySize) + 'pt; margin: 0.08in 0 0.05in; opacity: 0.9; }');
-    H.Line('.card .names { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }');
-    H.Line('.card .names ul { list-style: none; margin: 0; padding: 0; column-gap: 0.16in;');
-    H.Line('  font-family: ' + FontStack(D.NamesFont) + '; font-size: ' + CssNum(D.NamesMax) +
-      'pt; color: ' + SafeColor(D.NamesColor, 'inherit') + '; line-height: 1.2; }');
-    H.Line('.card .names li { break-inside: avoid; padding: 0.3pt 0; }');
-    H.Line('.card .names ul.nowrap li { white-space: nowrap; overflow: hidden; }');
-    H.Line('.card .names li.grp { font-weight: 700; }');
-    H.Line('.card .names li.more { font-style: italic; opacity: 0.85; }');
-    H.Line('.card .names.flow li { display: inline; }');
-    H.Line('.card .names.flow li + li::before { content: " · "; }');
-    // a household's "In memory of" line: under its name, or in brackets after it
-    H.Line('.card .names li .mem { display: block; font-size: 0.85em; font-style: italic; }');
-    H.Line('.card .names.flow li .mem { display: inline; }');
-    H.Line('.card .names.flow li .mem::before { content: " ("; }');
-    H.Line('.card .names.flow li .mem::after { content: ")"; }');
-    H.Line('.card .footer { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-      CssNum(Max(6, D.BodySize - 2)) + 'pt; margin-top: 0.06in; opacity: 0.8; }');
-    H.Line('.card .dietnote { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-      CssNum(Max(5.5, D.BodySize - 3)) + 'pt; font-style: italic; line-height: 1.2; ' +
-      'margin-top: 0.05in; opacity: 0.85; }');
-    H.Line('.card .route { position: absolute; right: 0.3in; bottom: 0.12in; font-family: "Heebo", sans-serif;');
-    H.Line('  font-size: 7pt; color: #666; letter-spacing: 0.02em; }');
-    H.Line('.card .qr { position: absolute; left: 0.3in; bottom: 0.1in; width: 0.55in; height: 0.55in; }');
-    H.Line('.card .qr svg { width: 100%; height: 100%; display: block; }');
-    H.Line('#fitreport { display: none; }');
-    // On screen (the HTML opened in a browser without manot's help)
-    H.Line('@media screen {');
-    H.Line('  body.m-print, body.m-calibration { background: #8a8a8a; }');
-    H.Line('  body.m-print .sheet, body.m-calibration .sheet { margin: 14px auto; box-shadow: 0 2px 10px rgba(0,0,0,.35); }');
-    H.Line('  .toolbar { font: 14px "Heebo", sans-serif; background: #1f3a68; color: white; padding: 10px 16px; position: sticky; top: 0; z-index: 9; }');
-    H.Line('  .toolbar button { font: inherit; margin-left: 12px; }');
-    H.Line('}');
-    H.Line('@media print { .toolbar { display: none; } }');
-    // Calibration marks
-    H.Line('.calib { position: absolute; inset: 0; transform: translate(var(--dx), var(--dy)); font: 9pt "Heebo", sans-serif; color: #222; }');
-    H.Line('.calib .v { position: absolute; top: 0.6in; bottom: 0.6in; border-left: 0.5pt solid #000; }');
-    H.Line('.calib .h { position: absolute; left: 0.6in; right: 0.6in; border-top: 0.5pt solid #000; }');
-    H.Line('.calib .lbl { position: absolute; font-size: 8pt; background: white; padding: 1pt 3pt; }');
-    H.Line('.calib .box { position: absolute; border: 0.5pt solid #555; }');
-    H.Line('.calib .note { position: absolute; left: 1.4in; right: 1.4in; top: 3.4in; border: 1pt solid #1f3a68; padding: 0.18in 0.22in; background: #f7f9fc; line-height: 1.4; }');
-    H.Line('.calib .note h2 { margin: 0 0 6pt; font-size: 13pt; color: #1f3a68; }');
-    H.Line('.calib .cross { position: absolute; width: 0.5in; height: 0.5in; }');
-    H.Line('.calib .cross::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 0.5pt solid #000; }');
-    H.Line('.calib .cross::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 0.5pt solid #000; }');
-    // Archive pages
-    H.Line('.cards-page { break-after: page; page-break-after: always; display: grid;');
-    H.Line('  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.12in 0.2in; height: 9.55in; }');
-    H.Line('.aslot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow: hidden; }');
-    H.Line('.ascale { transform-origin: top left; }');
-    H.Line('.ascale .card { outline: 0.4pt solid #999; }');
-    H.Line('.acap { font: 7.5pt "Heebo", sans-serif; color: #444; margin-top: 3pt; text-align: center; }');
-    Result := H.Text;
-  finally
-    H.Free;
+  H := HOwner.Own(THtmlOut.Create);
+  H.Line(':root {');
+  H.Line('  --cw: ' + CssNum(CardWidthIn(D)) + 'in; --ch: ' + CssNum(CardHeightIn(D)) + 'in;');
+  H.Line('  --sw: ' + CssNum(SheetWidthIn(D)) + 'in; --sh: ' + CssNum(SheetHeightIn(D)) + 'in;');
+  H.Line('  --dx: ' + CssNum(DXmm) + 'mm; --dy: ' + CssNum(DYmm) + 'mm;');
+  H.Line('  --accent: ' + Accent + ';');
+  H.Line('}');
+  H.Line('* { box-sizing: border-box; }');
+  H.Line('html, body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }');
+  case AMode of
+    crmPrint, crmCalibration:
+      H.Line('@page { size: ' + PaperCSSName(D.Paper) + '; margin: 0; }');
+    crmSingle, crmPreview:
+      H.Line('@page { size: ' + CssNum(CardWidthIn(D)) + 'in ' + CssNum(CardHeightIn(D)) +
+        'in; margin: 0; }');
+    crmArchive: ; // the archive's own @page rules apply
   end;
+  // Sheets (print and calibration)
+  H.Line('.sheet { width: var(--sw); height: var(--sh); position: relative; overflow: hidden;');
+  H.Line('  break-after: page; page-break-after: always; background: white; }');
+  H.Line('.sheet:last-child { break-after: auto; page-break-after: auto; }');
+  H.Line('.sheet .grid { position: absolute; left: 0; top: 0; display: grid;');
+  H.Line('  grid-template-columns: repeat(' + IntToStr(CardsAcross(D)) + ', var(--cw));');
+  H.Line('  grid-template-rows: repeat(' + IntToStr(CardsDown(D)) + ', var(--ch));');
+  H.Line('  transform: translate(var(--dx), var(--dy)); }');
+  if D.CutLines then
+    H.Line('.sheet .slot { outline: 0.3pt dashed #b8b8b8; outline-offset: -0.15pt; }');
+  // The card
+  H.Line('.card { position: relative; width: var(--cw); height: var(--ch); overflow: hidden;');
+  H.Line('  contain: strict; background: ' + SafeColor(D.BgColor, 'white') + '; color: ' +
+    SafeColor(D.InkColor, '#222') + '; }');
+  H.Line('.card .bgimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: ' +
+    StringReplace(D.BgFit, 'stretch', 'fill', []) + '; }');
+  if D.Border = 'line' then
+    H.Line('.card .frame { position: absolute; inset: 0.3in; border: 1.5pt solid var(--accent); border-radius: 8pt; }')
+  else if D.Border = 'double' then
+    H.Line('.card .frame { position: absolute; inset: 0.28in; border: 4.5pt double var(--accent); }')
+  else if D.Border = 'frame' then
+  begin
+    H.Line('.card .frame { position: absolute; inset: 0.26in; border: 2pt solid var(--accent); }');
+    H.Line('.card .frame::after { content: ""; position: absolute; inset: 3.5pt; border: 0.6pt solid var(--accent); }');
+  end
+  else if D.Border = 'stripes' then
+    H.Line('.card .frame { position: absolute; inset: 0.26in; border: 0.12in solid transparent;' +
+      ' border-image: repeating-linear-gradient(45deg, var(--accent) 0 6pt, #f2b705 6pt 12pt,' +
+      ' #2a9d8f 12pt 18pt, #e76f51 18pt 24pt) 12; }')
+  else
+    H.Line('.card .frame { display: none; }');
+  H.Line('.card .win { position: absolute; top: ' + CssNum(D.WinTop) + 'in; right: ' +
+    CssNum(D.WinRight) + 'in; bottom: ' + CssNum(D.WinBottom) + 'in; left: ' +
+    CssNum(D.WinLeft) + 'in;');
+  H.Line('  display: flex; flex-direction: column; text-align: ' + D.Align + '; }');
+  H.Line('.card .headline { font-family: ' + FontStack(D.HeadFont) + '; font-size: ' +
+    CssNum(D.HeadSize) + 'pt; color: ' + SafeColor(D.HeadColor, 'inherit') +
+    '; line-height: 1.12; font-weight: 700; margin-bottom: 0.06in; }');
+  H.Line('.card .to { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
+    CssNum(D.BodySize) + 'pt; margin-top: 0.04in; }');
+  H.Line('.card .rcpt { font-family: ' + FontStack(D.RcptFont) + '; font-size: ' +
+    CssNum(D.RcptSize) + 'pt; color: ' + SafeColor(D.RcptColor, 'inherit') + '; font-weight: 700; }');
+  H.Line('.card .intro { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
+    CssNum(D.BodySize) + 'pt; margin: 0.08in 0 0.05in; opacity: 0.9; }');
+  H.Line('.card .names { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }');
+  H.Line('.card .names ul { list-style: none; margin: 0; padding: 0; column-gap: 0.16in;');
+  H.Line('  font-family: ' + FontStack(D.NamesFont) + '; font-size: ' + CssNum(D.NamesMax) +
+    'pt; color: ' + SafeColor(D.NamesColor, 'inherit') + '; line-height: 1.2; }');
+  H.Line('.card .names li { break-inside: avoid; padding: 0.3pt 0; }');
+  H.Line('.card .names ul.nowrap li { white-space: nowrap; overflow: hidden; }');
+  H.Line('.card .names li.grp { font-weight: 700; }');
+  H.Line('.card .names li.more { font-style: italic; opacity: 0.85; }');
+  H.Line('.card .names.flow li { display: inline; }');
+  H.Line('.card .names.flow li + li::before { content: " · "; }');
+  // a household's "In memory of" line: under its name, or in brackets after it
+  H.Line('.card .names li .mem { display: block; font-size: 0.85em; font-style: italic; }');
+  H.Line('.card .names.flow li .mem { display: inline; }');
+  H.Line('.card .names.flow li .mem::before { content: " ("; }');
+  H.Line('.card .names.flow li .mem::after { content: ")"; }');
+  H.Line('.card .footer { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
+    CssNum(Max(6, D.BodySize - 2)) + 'pt; margin-top: 0.06in; opacity: 0.8; }');
+  H.Line('.card .dietnote { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
+    CssNum(Max(5.5, D.BodySize - 3)) + 'pt; font-style: italic; line-height: 1.2; ' +
+    'margin-top: 0.05in; opacity: 0.85; }');
+  H.Line('.card .route { position: absolute; right: 0.3in; bottom: 0.12in; font-family: "Heebo", sans-serif;');
+  H.Line('  font-size: 7pt; color: #666; letter-spacing: 0.02em; }');
+  H.Line('.card .qr { position: absolute; left: 0.3in; bottom: 0.1in; width: 0.55in; height: 0.55in; }');
+  H.Line('.card .qr svg { width: 100%; height: 100%; display: block; }');
+  H.Line('#fitreport { display: none; }');
+  // On screen (the HTML opened in a browser without manot's help)
+  H.Line('@media screen {');
+  H.Line('  body.m-print, body.m-calibration { background: #8a8a8a; }');
+  H.Line('  body.m-print .sheet, body.m-calibration .sheet { margin: 14px auto; box-shadow: 0 2px 10px rgba(0,0,0,.35); }');
+  H.Line('  .toolbar { font: 14px "Heebo", sans-serif; background: #1f3a68; color: white; padding: 10px 16px; position: sticky; top: 0; z-index: 9; }');
+  H.Line('  .toolbar button { font: inherit; margin-left: 12px; }');
+  H.Line('}');
+  H.Line('@media print { .toolbar { display: none; } }');
+  // Calibration marks
+  H.Line('.calib { position: absolute; inset: 0; transform: translate(var(--dx), var(--dy)); font: 9pt "Heebo", sans-serif; color: #222; }');
+  H.Line('.calib .v { position: absolute; top: 0.6in; bottom: 0.6in; border-left: 0.5pt solid #000; }');
+  H.Line('.calib .h { position: absolute; left: 0.6in; right: 0.6in; border-top: 0.5pt solid #000; }');
+  H.Line('.calib .lbl { position: absolute; font-size: 8pt; background: white; padding: 1pt 3pt; }');
+  H.Line('.calib .box { position: absolute; border: 0.5pt solid #555; }');
+  H.Line('.calib .note { position: absolute; left: 1.4in; right: 1.4in; top: 3.4in; border: 1pt solid #1f3a68; padding: 0.18in 0.22in; background: #f7f9fc; line-height: 1.4; }');
+  H.Line('.calib .note h2 { margin: 0 0 6pt; font-size: 13pt; color: #1f3a68; }');
+  H.Line('.calib .cross { position: absolute; width: 0.5in; height: 0.5in; }');
+  H.Line('.calib .cross::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 0.5pt solid #000; }');
+  H.Line('.calib .cross::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; border-top: 0.5pt solid #000; }');
+  // Archive pages
+  H.Line('.cards-page { break-after: page; page-break-after: always; display: grid;');
+  H.Line('  grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 0.12in 0.2in; height: 9.55in; }');
+  H.Line('.aslot { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow: hidden; }');
+  H.Line('.ascale { transform-origin: top left; }');
+  H.Line('.ascale .card { outline: 0.4pt solid #999; }');
+  H.Line('.acap { font: 7.5pt "Heebo", sans-serif; color: #444; margin-top: 3pt; text-align: center; }');
+  Result := H.Text;
   Result := Result + LoadCustomCSS(AData, D.Name);
 end;
 
@@ -1244,78 +1200,69 @@ end;
 function ChangedCards(AData: TManotData; const ACards: TSeasonCardArray): TSeasonCardArray;
 var
   Keys: TStringList;           // sorted card keys; Objects = index into the arrays
+  KeysOwner: specialize TOwned<TStringList>;
   LastBatch: array of Integer; // the latest final print of each card...
   LastPrint: array of String;  // ...and its fingerprint
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
   k, n, i, b: Integer;
   Key: String;
 begin
   Result := nil;
   LastBatch := nil;
   LastPrint := nil;
-  Keys := TStringList.Create;
-  try
-    Keys.Sorted := True;
-    D := AData.OpenReader(tbCardLog);
-    try
-      while not D.EOF do
-      begin
-        if D.FieldByName('YEAR').AsInteger = AData.Year then
-        begin
-          Key := D.FieldByName('CARDKEY').AsString;
-          b := D.FieldByName('BATCH').AsInteger;
-          if Keys.Find(Key, i) then
-            i := PtrInt(Keys.Objects[i])
-          else
-          begin
-            i := Length(LastBatch);
-            SetLength(LastBatch, i + 1);
-            SetLength(LastPrint, i + 1);
-            LastBatch[i] := -1;
-            Keys.AddObject(Key, TObject(PtrInt(i)));
-          end;
-          if b >= LastBatch[i] then
-          begin
-            LastBatch[i] := b;
-            LastPrint[i] := D.FieldByName('FPRINT').AsString;
-          end;
-        end;
-        D.Next;
-      end;
-    finally
-      D.Free;
-    end;
-    SetLength(Result, Length(ACards));
-    n := 0;
-    for k := 0 to High(ACards) do
+  Keys := KeysOwner.Own(TStringList.Create);
+  Keys.Sorted := True;
+  D := DOwner.Own(AData.OpenReader(tbCardLog));
+  while not D.EOF do
+  begin
+    if D.FieldByName('YEAR').AsInteger = AData.Year then
     begin
-      if Keys.Find(ACards[k].Key, i) and
-        (LastPrint[PtrInt(Keys.Objects[i])] = ACards[k].Fingerprint) then Continue;
-      Result[n] := ACards[k];
-      Inc(n);
+      Key := D.FieldByName('CARDKEY').AsString;
+      b := D.FieldByName('BATCH').AsInteger;
+      if Keys.Find(Key, i) then
+        i := PtrInt(Keys.Objects[i])
+      else
+      begin
+        i := Length(LastBatch);
+        SetLength(LastBatch, i + 1);
+        SetLength(LastPrint, i + 1);
+        LastBatch[i] := -1;
+        Keys.AddObject(Key, TObject(PtrInt(i)));
+      end;
+      if b >= LastBatch[i] then
+      begin
+        LastBatch[i] := b;
+        LastPrint[i] := D.FieldByName('FPRINT').AsString;
+      end;
     end;
-    SetLength(Result, n);
-  finally
-    Keys.Free;
+    D.Next;
   end;
+  SetLength(Result, Length(ACards));
+  n := 0;
+  for k := 0 to High(ACards) do
+  begin
+    if Keys.Find(ACards[k].Key, i) and
+      (LastPrint[PtrInt(Keys.Objects[i])] = ACards[k].Fingerprint) then Continue;
+    Result[n] := ACards[k];
+    Inc(n);
+  end;
+  SetLength(Result, n);
 end;
 
 function NextPrintBatch(AData: TManotData): Integer;
 var
   D: TDbf;
+  DOwner: specialize TOwned<TDbf>;
 begin
   Result := 1;
-  D := AData.OpenReader(tbCardLog);
-  try
-    while not D.EOF do
-    begin
-      if (D.FieldByName('YEAR').AsInteger = AData.Year) and
-        (D.FieldByName('BATCH').AsInteger >= Result) then
-        Result := D.FieldByName('BATCH').AsInteger + 1;
-      D.Next;
-    end;
-  finally
-    D.Free;
+  D := DOwner.Own(AData.OpenReader(tbCardLog));
+  while not D.EOF do
+  begin
+    if (D.FieldByName('YEAR').AsInteger = AData.Year) and
+      (D.FieldByName('BATCH').AsInteger >= Result) then
+      Result := D.FieldByName('BATCH').AsInteger + 1;
+    D.Next;
   end;
 end;
 

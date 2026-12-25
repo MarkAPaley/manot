@@ -763,15 +763,12 @@ end;
 procedure TfrmMain.btnComputeClick(Sender: TObject);
 var
   Report: TStringList;
+  ReportOwner: specialize TOwned<TStringList>;
 begin
   if not RunCompute(True) then Exit;
-  Report := TStringList.Create;
-  try
-    BuildComputeReport(FData, FLast, Report);
-    memoReport.Lines.Assign(Report);
-  finally
-    Report.Free;
-  end;
+  Report := ReportOwner.Own(TStringList.Create);
+  BuildComputeReport(FData, FLast, Report);
+  memoReport.Lines.Assign(Report);
   memoReport.SelStart := 0;
   RefreshOrders;
   if FData.Stage < stComputed then
@@ -841,29 +838,26 @@ end;
 procedure TfrmMain.btnNewOrderClick(Sender: TObject);
 var
   Dlg: TOrderDlg;
+  DlgOwner: specialize TOwned<TOrderDlg>;
   k: Integer;
   Late: Boolean;
   Price: Currency;
 begin
   if not ConfirmOrdersOpen(Late) then Exit;
-  Dlg := TOrderDlg.CreateDlg(Self, FData, FIndex);
-  try
-    Dlg.chkLate.Checked := Late;
-    if Dlg.ShowModal <> mrOk then Exit;
-    Late := Dlg.chkLate.Checked;
-    if Dlg.SendGroupID <> 0 then Price := 0 else Price := FData.GetMoney('PRICEEACH');
-    for k := 0 to High(Dlg.Recipients) do
-      FData.AddOrder(Dlg.SenderID, Dlg.SendGroupID, Dlg.Recipients[k], 0, Price,
+  Dlg := DlgOwner.Own(TOrderDlg.CreateDlg(Self, FData, FIndex));
+  Dlg.chkLate.Checked := Late;
+  if Dlg.ShowModal <> mrOk then Exit;
+  Late := Dlg.chkLate.Checked;
+  if Dlg.SendGroupID <> 0 then Price := 0 else Price := FData.GetMoney('PRICEEACH');
+  for k := 0 to High(Dlg.Recipients) do
+    FData.AddOrder(Dlg.SenderID, Dlg.SendGroupID, Dlg.Recipients[k], 0, Price,
+      '', Late, Now);
+  for k := 0 to High(Dlg.Groups) do
+    if Dlg.SendGroupID <> 0 then
+      FData.AddOrder(0, Dlg.SendGroupID, 0, Dlg.Groups[k], 0, '', Late, Now)
+    else
+      FData.AddOrder(Dlg.SenderID, 0, 0, Dlg.Groups[k], Dlg.GroupPrice(Dlg.Groups[k]),
         '', Late, Now);
-    for k := 0 to High(Dlg.Groups) do
-      if Dlg.SendGroupID <> 0 then
-        FData.AddOrder(0, Dlg.SendGroupID, 0, Dlg.Groups[k], 0, '', Late, Now)
-      else
-        FData.AddOrder(Dlg.SenderID, 0, 0, Dlg.Groups[k], Dlg.GroupPrice(Dlg.Groups[k]),
-          '', Late, Now);
-  finally
-    Dlg.Free;
-  end;
   RefreshOrders;
   RefreshHouseholdOrders;
 end;
@@ -896,6 +890,7 @@ end;
 procedure TfrmMain.btnRecordPaymentClick(Sender: TObject);
 var
   Dlg: TPaymentDlg;
+  DlgOwner: specialize TOwned<TPaymentDlg>;
   r, id: Integer;
   Amount: Currency;
 begin
@@ -907,14 +902,10 @@ begin
     id := FBalanceIDs[r];
     Amount := ParseMoney(sgBalances.Cells[7, r + 1], 0);
   end;
-  Dlg := TPaymentDlg.CreateDlg(Self, FIndex, id, Amount);
-  try
-    if Dlg.ShowModal <> mrOk then Exit;
-    FData.AddPayment(Dlg.HHID, ParseMoney(Dlg.edtAmount.Text, 0), Dlg.cbMethod.Text,
-      Dlg.edtRef.Text, Dlg.dteDate.Date);
-  finally
-    Dlg.Free;
-  end;
+  Dlg := DlgOwner.Own(TPaymentDlg.CreateDlg(Self, FIndex, id, Amount));
+  if Dlg.ShowModal <> mrOk then Exit;
+  FData.AddPayment(Dlg.HHID, ParseMoney(Dlg.edtAmount.Text, 0), Dlg.cbMethod.Text,
+    Dlg.edtRef.Text, Dlg.dteDate.Date);
   RefreshBalances;
 end;
 
@@ -1009,8 +1000,10 @@ var
     N: Integer;
   end;
   Items: TStringList;
+  ItemsOwner: specialize TOwned<TStringList>;
   k, Std, NutFree, ShipType, Total, Spares, Spare: Integer;
   H: TDbf;
+  HOwner: specialize TOwned<TDbf>;
   Diet: String;
   Cost, Grand: Currency;
   Sym, Line: String;
@@ -1036,65 +1029,57 @@ begin
   // "can ship" type; NF in the diet codes -> a type whose name contains
   // "nut"; everything else -> the first other type.
   ChooseBasketTypes(Types, Std, NutFree, ShipType);
-  H := FData.OpenReader(tbHousehold);
-  try
-    for k := 0 to High(FLast.BasketHouseholds) do
-    begin
-      Diet := '';
-      if H.Locate('ID', FLast.BasketHouseholds[k], []) then
-        Diet := DietFromStored(H.FieldByName('DIETFLAGS').AsString);
-      Inc(Counts[BasketTypeIndexFor(Types, Std, NutFree, ShipType, Diet,
-        IntArrayContains(FLast.ShippedHouseholds, FLast.BasketHouseholds[k]))].N);
-    end;
-  finally
-    H.Free;
+  H := HOwner.Own(FData.OpenReader(tbHousehold));
+  for k := 0 to High(FLast.BasketHouseholds) do
+  begin
+    Diet := '';
+    if H.Locate('ID', FLast.BasketHouseholds[k], []) then
+      Diet := DietFromStored(H.FieldByName('DIETFLAGS').AsString);
+    Inc(Counts[BasketTypeIndexFor(Types, Std, NutFree, ShipType, Diet,
+      IntArrayContains(FLast.ShippedHouseholds, FLast.BasketHouseholds[k]))].N);
   end;
   Inc(Counts[Std].N, Length(FLast.BasketGroups));
 
   Spares := StrToIntDef(FData.GetSetting('SPAREPCT'), 0);
-  Items := TStringList.Create;
-  try
-    Total := 0;
-    Grand := 0;
-    Items.Add(Format('SHOPPING LIST for %d (spares: %d%%)', [FData.Year, Spares]));
-    Items.Add('');
-    for k := 0 to High(Counts) do
-    begin
-      Spare := Ceil(Counts[k].N * Spares / 100);
-      Inc(Total, Counts[k].N + Spare);
-      Items.Add(Format('%s: %d baskets + %d spare = %d', [Counts[k].Name, Counts[k].N,
-        Spare, Counts[k].N + Spare]));
-      Cost := 0;
-      I := FData.OpenReader(tbBomItems);
-      try
-        while not I.EOF do
+  Items := ItemsOwner.Own(TStringList.Create);
+  Total := 0;
+  Grand := 0;
+  Items.Add(Format('SHOPPING LIST for %d (spares: %d%%)', [FData.Year, Spares]));
+  Items.Add('');
+  for k := 0 to High(Counts) do
+  begin
+    Spare := Ceil(Counts[k].N * Spares / 100);
+    Inc(Total, Counts[k].N + Spare);
+    Items.Add(Format('%s: %d baskets + %d spare = %d', [Counts[k].Name, Counts[k].N,
+      Spare, Counts[k].N + Spare]));
+    Cost := 0;
+    I := FData.OpenReader(tbBomItems);
+    try
+      while not I.EOF do
+      begin
+        if I.FieldByName('BASKETID').AsInteger = Counts[k].ID then
         begin
-          if I.FieldByName('BASKETID').AsInteger = Counts[k].ID then
-          begin
-            Qty := I.FieldByName('QTY').AsFloat * (Counts[k].N + Spare);
-            Line := Format('    %-40s %8.0f  x %s = %s', [I.FieldByName('ITEM').AsString,
-              Qty, MoneyStr(RoundCents(I.FieldByName('UNITCOST').AsFloat), Sym),
-              MoneyStr(RoundCents(Qty * I.FieldByName('UNITCOST').AsFloat), Sym)]);
-            Items.Add(Line);
-            Cost := Cost + RoundCents(Qty * I.FieldByName('UNITCOST').AsFloat);
-          end;
-          I.Next;
+          Qty := I.FieldByName('QTY').AsFloat * (Counts[k].N + Spare);
+          Line := Format('    %-40s %8.0f  x %s = %s', [I.FieldByName('ITEM').AsString,
+            Qty, MoneyStr(RoundCents(I.FieldByName('UNITCOST').AsFloat), Sym),
+            MoneyStr(RoundCents(Qty * I.FieldByName('UNITCOST').AsFloat), Sym)]);
+          Items.Add(Line);
+          Cost := Cost + RoundCents(Qty * I.FieldByName('UNITCOST').AsFloat);
         end;
-      finally
-        I.Free;
+        I.Next;
       end;
-      Items.Add(Format('    Cost: %s', [MoneyStr(Cost, Sym)]));
-      Items.Add('');
-      Grand := Grand + Cost;
+    finally
+      I.Free;
     end;
-    Items.Add(Format('TOTAL: %d baskets, %s', [Total, MoneyStr(Grand, Sym)]));
-    if Total > 0 then
-      Items.Add(Format('Average cost per basket: %s (the BASKETCOST setting is %s)',
-        [MoneyStr(RoundCents(Grand / Total), Sym), MoneyStr(FData.GetMoney('BASKETCOST'), Sym)]));
-    memoShopping.Lines.Assign(Items);
-  finally
-    Items.Free;
+    Items.Add(Format('    Cost: %s', [MoneyStr(Cost, Sym)]));
+    Items.Add('');
+    Grand := Grand + Cost;
   end;
+  Items.Add(Format('TOTAL: %d baskets, %s', [Total, MoneyStr(Grand, Sym)]));
+  if Total > 0 then
+    Items.Add(Format('Average cost per basket: %s (the BASKETCOST setting is %s)',
+      [MoneyStr(RoundCents(Grand / Total), Sym), MoneyStr(FData.GetMoney('BASKETCOST'), Sym)]));
+  memoShopping.Lines.Assign(Items);
 end;
 
 procedure TfrmMain.BuildHHRecord;
@@ -1123,6 +1108,7 @@ const
 var
   k, j, CharW: Integer;
   Parts, Choices: TStringList;
+  PartsOwner, ChoicesOwner: specialize TOwned<TStringList>;
   Src: TDataSource;
   Lbl: TLabel;
   Ctl, Prev: TControl;
@@ -1147,153 +1133,148 @@ begin
     Exit;
   end;
   CharW := Max(6, Canvas.TextWidth('0'));
-  Parts := TStringList.Create;
-  Choices := TStringList.Create;
+  Parts := PartsOwner.Own(TStringList.Create);
+  Choices := ChoicesOwner.Own(TStringList.Create);
+  Parts.Delimiter := '|';
+  Parts.StrictDelimiter := True;
+  Choices.Delimiter := ';';
+  Choices.StrictDelimiter := True;
+  sbHHRecord.DisableAlign;
   try
-    Parts.Delimiter := '|';
-    Parts.StrictDelimiter := True;
-    Choices.Delimiter := ';';
-    Choices.StrictDelimiter := True;
-    sbHHRecord.DisableAlign;
-    try
-      // The divider: the fields hang off its right edge, the captions stop at
-      // its left edge. It fits the captions on screen (FitHHCaptions) until
-      // dragged; a double-click makes it fit them again. 0 in manot.ini:
-      // fitting.
-      FHHBarDragX := -1;
-      FHHBar := TPanel.Create(Self);
-      FHHBar.BevelOuter := bvNone;
-      FHHBar.Width := 7;
-      k := Settings.ReadInteger(INI_WINDOW, 'HHCaptionWidth', 0);
-      FHHBarAuto := k <= 0;
-      if FHHBarAuto then FHHBar.Left := 150 else FHHBar.Left := EnsureRange(k, 40, 600);
-      FHHBar.Cursor := crHSplit;
-      FHHBar.Hint := 'Fits the captions on screen. Drag it to place it yourself; ' +
-        'double-click to have it fit the captions again.';
-      FHHBar.OnPaint := @HHBarPaint;
-      FHHBar.OnMouseDown := @HHBarMouseDown;
-      FHHBar.OnMouseMove := @HHBarMouseMove;
-      FHHBar.OnMouseUp := @HHBarMouseUp;
-      FHHBar.OnDblClick := @HHBarDblClick;
-      FHHBar.AnchorSide[akTop].Control := sbHHRecord;
-      FHHBar.AnchorSide[akTop].Side := asrTop;
-      FHHBar.Anchors := [akLeft, akTop, akBottom];
-      FHHBar.Parent := sbHHRecord;
-      Prev := nil;
-      for k := Low(SPEC) to High(SPEC) do
-      begin
-        Parts.DelimitedText := SPEC[k];
-        Hint_ := FColHints.Values['gridHH.' + Parts[0]];
-        Lbl := TLabel.Create(Self);
-        Lbl.Caption := Parts[3];
-        Lbl.Hint := Hint_;
-        Lbl.Layout := tlCenter;
-        Lbl.AutoSize := False;
-        Lbl.Parent := sbHHRecord;
-        case Parts[1][1] of
-          'c':
+    // The divider: the fields hang off its right edge, the captions stop at
+    // its left edge. It fits the captions on screen (FitHHCaptions) until
+    // dragged; a double-click makes it fit them again. 0 in manot.ini:
+    // fitting.
+    FHHBarDragX := -1;
+    FHHBar := TPanel.Create(Self);
+    FHHBar.BevelOuter := bvNone;
+    FHHBar.Width := 7;
+    k := Settings.ReadInteger(INI_WINDOW, 'HHCaptionWidth', 0);
+    FHHBarAuto := k <= 0;
+    if FHHBarAuto then FHHBar.Left := 150 else FHHBar.Left := EnsureRange(k, 40, 600);
+    FHHBar.Cursor := crHSplit;
+    FHHBar.Hint := 'Fits the captions on screen. Drag it to place it yourself; ' +
+      'double-click to have it fit the captions again.';
+    FHHBar.OnPaint := @HHBarPaint;
+    FHHBar.OnMouseDown := @HHBarMouseDown;
+    FHHBar.OnMouseMove := @HHBarMouseMove;
+    FHHBar.OnMouseUp := @HHBarMouseUp;
+    FHHBar.OnDblClick := @HHBarDblClick;
+    FHHBar.AnchorSide[akTop].Control := sbHHRecord;
+    FHHBar.AnchorSide[akTop].Side := asrTop;
+    FHHBar.Anchors := [akLeft, akTop, akBottom];
+    FHHBar.Parent := sbHHRecord;
+    Prev := nil;
+    for k := Low(SPEC) to High(SPEC) do
+    begin
+      Parts.DelimitedText := SPEC[k];
+      Hint_ := FColHints.Values['gridHH.' + Parts[0]];
+      Lbl := TLabel.Create(Self);
+      Lbl.Caption := Parts[3];
+      Lbl.Hint := Hint_;
+      Lbl.Layout := tlCenter;
+      Lbl.AutoSize := False;
+      Lbl.Parent := sbHHRecord;
+      case Parts[1][1] of
+        'c':
+          begin
+            Ctl := TPlainCheckBox.Create(Self);
+            TDBCheckBox(Ctl).Caption := '';
+            TDBCheckBox(Ctl).DataField := Parts[0];
+            TDBCheckBox(Ctl).DataSource := Src;
+          end;
+        'g':
+          begin
+            Ctl := TDBRadioGroup.Create(Self);
+            Choices.DelimitedText := Parts[4];
+            for j := 0 to Choices.Count - 1 do
             begin
-              Ctl := TPlainCheckBox.Create(Self);
-              TDBCheckBox(Ctl).Caption := '';
-              TDBCheckBox(Ctl).DataField := Parts[0];
-              TDBCheckBox(Ctl).DataSource := Src;
+              TDBRadioGroup(Ctl).Items.Add(Choices.ValueFromIndex[j]);
+              TDBRadioGroup(Ctl).Values.Add(Choices.Names[j]);
             end;
-          'g':
-            begin
-              Ctl := TDBRadioGroup.Create(Self);
-              Choices.DelimitedText := Parts[4];
-              for j := 0 to Choices.Count - 1 do
-              begin
-                TDBRadioGroup(Ctl).Items.Add(Choices.ValueFromIndex[j]);
-                TDBRadioGroup(Ctl).Values.Add(Choices.Names[j]);
-              end;
-              TDBRadioGroup(Ctl).Columns := Choices.Count;
-              // room between the choices (Windows packs them edge to edge)
-              TDBRadioGroup(Ctl).ChildSizing.HorizontalSpacing := 2 * CharW;
-              TDBRadioGroup(Ctl).AutoSize := True;
-              TDBRadioGroup(Ctl).DataField := Parts[0];
-              TDBRadioGroup(Ctl).DataSource := Src;
-            end;
-          'm':
-            begin
-              Ctl := TDBMemo.Create(Self);
-              TDBMemo(Ctl).ScrollBars := ssAutoVertical;
-              TDBMemo(Ctl).WordWrap := True;
-              TDBMemo(Ctl).Width := StrToInt(Parts[2]) * CharW;
-              TDBMemo(Ctl).Height := 4 * Canvas.TextHeight('Ag');
-              TDBMemo(Ctl).DataField := Parts[0];
-              TDBMemo(Ctl).DataSource := Src;
-            end;
-          'd':
-            begin
-              // blank allowed (Delete clears it): mourning until further notice
-              Ctl := TDBDateTimePicker.Create(Self);
-              TDBDateTimePicker(Ctl).Kind := dtkDate;
-              TDBDateTimePicker(Ctl).DateMode := dmComboBox;
-              TDBDateTimePicker(Ctl).NullInputAllowed := True;
-              TDBDateTimePicker(Ctl).TextForNullDate := 'until further notice';
-              TDBDateTimePicker(Ctl).OnKeyDown := @DateClearKey;
-              TDBDateTimePicker(Ctl).AutoSize := False;
-              TDBDateTimePicker(Ctl).Width := Canvas.TextWidth('until further notice') + 5 * CharW;
-              TDBDateTimePicker(Ctl).DataField := Parts[0];
-              TDBDateTimePicker(Ctl).DataSource := Src;
-            end;
-          'r':
-            begin
-              // shown, not edited: a read-only TDBEdit put the household into
-              // edit mode as soon as the tab was shown (Qt)
-              Ctl := TDBText.Create(Self);
-              TDBText(Ctl).DataField := Parts[0];
-              TDBText(Ctl).DataSource := Src;
-            end;
-        else
-          Ctl := TDBEdit.Create(Self);
-          TDBEdit(Ctl).Width := StrToInt(Parts[2]) * CharW;
-          TDBEdit(Ctl).DataField := Parts[0];
-          TDBEdit(Ctl).DataSource := Src;
-          if Parts[0] = 'LEGALNAME' then FHHFirstEdit := TDBEdit(Ctl);
-        end;
-        Ctl.Hint := Hint_;
-        // each field under the one before, its left edge on the divider
-        Ctl.AnchorSide[akLeft].Control := FHHBar;
-        Ctl.AnchorSide[akLeft].Side := asrRight;
-        if Prev = nil then
-        begin
-          Ctl.AnchorSide[akTop].Control := sbHHRecord;
-          Ctl.AnchorSide[akTop].Side := asrTop;
-          Ctl.BorderSpacing.Top := 8;
-        end
-        else
-        begin
-          Ctl.AnchorSide[akTop].Control := Prev;
-          Ctl.AnchorSide[akTop].Side := asrBottom;
-          Ctl.BorderSpacing.Top := 6;
-        end;
-        Ctl.Anchors := [akLeft, akTop];
-        Ctl.Parent := sbHHRecord;
-        // its caption level with it, from the left margin to the divider
-        Lbl.AnchorSide[akLeft].Control := sbHHRecord;
-        Lbl.AnchorSide[akLeft].Side := asrLeft;
-        Lbl.BorderSpacing.Left := 10;
-        Lbl.AnchorSide[akRight].Control := FHHBar;
-        Lbl.AnchorSide[akRight].Side := asrLeft;
-        Lbl.AnchorSide[akTop].Control := Ctl;
-        Lbl.AnchorSide[akTop].Side := asrTop;
-        Lbl.AnchorSide[akBottom].Control := Ctl;
-        Lbl.AnchorSide[akBottom].Side := asrBottom;
-        Lbl.Anchors := [akLeft, akRight, akTop, akBottom];
-        if Ctl is TWinControl then Lbl.FocusControl := TWinControl(Ctl);
-        Prev := Ctl;
+            TDBRadioGroup(Ctl).Columns := Choices.Count;
+            // room between the choices (Windows packs them edge to edge)
+            TDBRadioGroup(Ctl).ChildSizing.HorizontalSpacing := 2 * CharW;
+            TDBRadioGroup(Ctl).AutoSize := True;
+            TDBRadioGroup(Ctl).DataField := Parts[0];
+            TDBRadioGroup(Ctl).DataSource := Src;
+          end;
+        'm':
+          begin
+            Ctl := TDBMemo.Create(Self);
+            TDBMemo(Ctl).ScrollBars := ssAutoVertical;
+            TDBMemo(Ctl).WordWrap := True;
+            TDBMemo(Ctl).Width := StrToInt(Parts[2]) * CharW;
+            TDBMemo(Ctl).Height := 4 * Canvas.TextHeight('Ag');
+            TDBMemo(Ctl).DataField := Parts[0];
+            TDBMemo(Ctl).DataSource := Src;
+          end;
+        'd':
+          begin
+            // blank allowed (Delete clears it): mourning until further notice
+            Ctl := TDBDateTimePicker.Create(Self);
+            TDBDateTimePicker(Ctl).Kind := dtkDate;
+            TDBDateTimePicker(Ctl).DateMode := dmComboBox;
+            TDBDateTimePicker(Ctl).NullInputAllowed := True;
+            TDBDateTimePicker(Ctl).TextForNullDate := 'until further notice';
+            TDBDateTimePicker(Ctl).OnKeyDown := @DateClearKey;
+            TDBDateTimePicker(Ctl).AutoSize := False;
+            TDBDateTimePicker(Ctl).Width := Canvas.TextWidth('until further notice') + 5 * CharW;
+            TDBDateTimePicker(Ctl).DataField := Parts[0];
+            TDBDateTimePicker(Ctl).DataSource := Src;
+          end;
+        'r':
+          begin
+            // shown, not edited: a read-only TDBEdit put the household into
+            // edit mode as soon as the tab was shown (Qt)
+            Ctl := TDBText.Create(Self);
+            TDBText(Ctl).DataField := Parts[0];
+            TDBText(Ctl).DataSource := Src;
+          end;
+      else
+        Ctl := TDBEdit.Create(Self);
+        TDBEdit(Ctl).Width := StrToInt(Parts[2]) * CharW;
+        TDBEdit(Ctl).DataField := Parts[0];
+        TDBEdit(Ctl).DataSource := Src;
+        if Parts[0] = 'LEGALNAME' then FHHFirstEdit := TDBEdit(Ctl);
       end;
-      FHHBar.AnchorSide[akBottom].Control := Prev;
-      FHHBar.AnchorSide[akBottom].Side := asrBottom;
-      sbHHRecord.OnScrolled := @HHRecordScrolled;
-    finally
-      sbHHRecord.EnableAlign;
+      Ctl.Hint := Hint_;
+      // each field under the one before, its left edge on the divider
+      Ctl.AnchorSide[akLeft].Control := FHHBar;
+      Ctl.AnchorSide[akLeft].Side := asrRight;
+      if Prev = nil then
+      begin
+        Ctl.AnchorSide[akTop].Control := sbHHRecord;
+        Ctl.AnchorSide[akTop].Side := asrTop;
+        Ctl.BorderSpacing.Top := 8;
+      end
+      else
+      begin
+        Ctl.AnchorSide[akTop].Control := Prev;
+        Ctl.AnchorSide[akTop].Side := asrBottom;
+        Ctl.BorderSpacing.Top := 6;
+      end;
+      Ctl.Anchors := [akLeft, akTop];
+      Ctl.Parent := sbHHRecord;
+      // its caption level with it, from the left margin to the divider
+      Lbl.AnchorSide[akLeft].Control := sbHHRecord;
+      Lbl.AnchorSide[akLeft].Side := asrLeft;
+      Lbl.BorderSpacing.Left := 10;
+      Lbl.AnchorSide[akRight].Control := FHHBar;
+      Lbl.AnchorSide[akRight].Side := asrLeft;
+      Lbl.AnchorSide[akTop].Control := Ctl;
+      Lbl.AnchorSide[akTop].Side := asrTop;
+      Lbl.AnchorSide[akBottom].Control := Ctl;
+      Lbl.AnchorSide[akBottom].Side := asrBottom;
+      Lbl.Anchors := [akLeft, akRight, akTop, akBottom];
+      if Ctl is TWinControl then Lbl.FocusControl := TWinControl(Ctl);
+      Prev := Ctl;
     end;
+    FHHBar.AnchorSide[akBottom].Control := Prev;
+    FHHBar.AnchorSide[akBottom].Side := asrBottom;
+    sbHHRecord.OnScrolled := @HHRecordScrolled;
   finally
-    Choices.Free;
-    Parts.Free;
+    sbHHRecord.EnableAlign;
   end;
 end;
 
@@ -2159,19 +2140,16 @@ end;
 procedure TfrmMain.mnuOpenClick(Sender: TObject);
 var
   SD: TSelectDirectoryDialog;
+  SDOwner: specialize TOwned<TSelectDirectoryDialog>;
 begin
-  SD := TSelectDirectoryDialog.Create(Self);
+  SD := SDOwner.Own(TSelectDirectoryDialog.Create(Self));
+  SD.Title := 'Choose the manot data folder (an empty folder starts a new one)';
+  SD.InitialDir := FData.Dir;
+  if SD.Execute then
   try
-    SD.Title := 'Choose the manot data folder (an empty folder starts a new one)';
-    SD.InitialDir := FData.Dir;
-    if SD.Execute then
-    try
-      OpenData(SD.FileName);
-    except
-      on E: Exception do MessageDlg(E.Message, mtError, [mbOK], 0);
-    end;
-  finally
-    SD.Free;
+    OpenData(SD.FileName);
+  except
+    on E: Exception do MessageDlg(E.Message, mtError, [mbOK], 0);
   end;
 end;
 
@@ -2476,6 +2454,7 @@ end;
 procedure TfrmMain.RefreshHouseholdOrders;
 var
   O: TDbf;
+  OOwner: specialize TOwned<TDbf>;
   id, Sent, Recv: Integer;
   Txt, Who: String;
   Charged, Paid: Currency;
@@ -2490,39 +2469,35 @@ begin
     Sent := 0;
     Recv := 0;
     Charged := 0;
-    O := FData.OpenReader(tbOrders);
-    try
-      while not O.EOF do
+    O := OOwner.Own(FData.OpenReader(tbOrders));
+    while not O.EOF do
+    begin
+      if O.FieldByName('YEAR').AsInteger = FData.Year then
       begin
-        if O.FieldByName('YEAR').AsInteger = FData.Year then
+        if O.FieldByName('SENDERID').AsInteger = id then
         begin
-          if O.FieldByName('SENDERID').AsInteger = id then
-          begin
-            Inc(Sent);
-            if O.FieldByName('STATUS').AsString <> 'C' then
-              Charged := Charged + RoundCents(O.FieldByName('PRICE').AsFloat);
-            if O.FieldByName('RCPTHHID').AsInteger <> 0 then
-              Who := NameOf(O.FieldByName('RCPTHHID').AsInteger)
-            else
-              Who := 'group: ' + GroupNameOf(O.FieldByName('RCPTGRPID').AsInteger);
-            sb(Txt, ['  to   ', Who, '  (', O.FieldByName('SOURCE').AsString, ')',
-              LE]);
-          end
-          else if O.FieldByName('RCPTHHID').AsInteger = id then
-          begin
-            Inc(Recv);
-            if O.FieldByName('SENDERID').AsInteger <> 0 then
-              Who := NameOf(O.FieldByName('SENDERID').AsInteger)
-            else
-              Who := 'group: ' + GroupNameOf(O.FieldByName('SENDGRPID').AsInteger);
-            sb(Txt, ['  from ', Who, '  (', O.FieldByName('SOURCE').AsString, ')',
-              LE]);
-          end;
+          Inc(Sent);
+          if O.FieldByName('STATUS').AsString <> 'C' then
+            Charged := Charged + RoundCents(O.FieldByName('PRICE').AsFloat);
+          if O.FieldByName('RCPTHHID').AsInteger <> 0 then
+            Who := NameOf(O.FieldByName('RCPTHHID').AsInteger)
+          else
+            Who := 'group: ' + GroupNameOf(O.FieldByName('RCPTGRPID').AsInteger);
+          sb(Txt, ['  to   ', Who, '  (', O.FieldByName('SOURCE').AsString, ')',
+            LE]);
+        end
+        else if O.FieldByName('RCPTHHID').AsInteger = id then
+        begin
+          Inc(Recv);
+          if O.FieldByName('SENDERID').AsInteger <> 0 then
+            Who := NameOf(O.FieldByName('SENDERID').AsInteger)
+          else
+            Who := 'group: ' + GroupNameOf(O.FieldByName('SENDGRPID').AsInteger);
+          sb(Txt, ['  from ', Who, '  (', O.FieldByName('SOURCE').AsString, ')',
+            LE]);
         end;
-        O.Next;
       end;
-    finally
-      O.Free;
+      O.Next;
     end;
     Paid := FData.PaidBy(id);
     // the household first, so that it is clear whose gifts these are
@@ -2542,6 +2517,7 @@ end;
 procedure TfrmMain.RefreshMembers;
 var
   M: TDbf;
+  MOwner: specialize TOwned<TDbf>;
   gid: Integer;
   G: TDataSet;
 begin
@@ -2561,17 +2537,13 @@ begin
     end;
     btnAddMembers.Enabled := True;
     btnRemoveMember.Enabled := True;
-    M := FData.OpenReader(tbGrpMemb);
-    try
-      while not M.EOF do
-      begin
-        if M.FieldByName('GROUPID').AsInteger = gid then
-          lbMembers.Items.AddObject(NameOf(M.FieldByName('HHID').AsInteger),
-            TObject(PtrInt(M.FieldByName('HHID').AsInteger)));
-        M.Next;
-      end;
-    finally
-      M.Free;
+    M := MOwner.Own(FData.OpenReader(tbGrpMemb));
+    while not M.EOF do
+    begin
+      if M.FieldByName('GROUPID').AsInteger = gid then
+        lbMembers.Items.AddObject(NameOf(M.FieldByName('HHID').AsInteger),
+          TObject(PtrInt(M.FieldByName('HHID').AsInteger)));
+      M.Next;
     end;
     lblMembers.Caption := Format('Members of %s: %d', [G.FieldByName('NAME').AsString,
       lbMembers.Count]);
@@ -2583,28 +2555,27 @@ end;
 procedure TfrmMain.RefreshNames;
 var
   G: TDbf;
+  GOwner: specialize TOwned<TDbf>;
 begin
   FNames := FData.HouseholdNames;
   FGroupNames.Clear;
-  G := FData.OpenReader(tbGroups);
-  try
-    while not G.EOF do
-    begin
-      FGroupNames.Values[G.FieldByName('ID').AsString] := G.FieldByName('NAME').AsString;
-      G.Next;
-    end;
-  finally
-    G.Free;
+  G := GOwner.Own(FData.OpenReader(tbGroups));
+  while not G.EOF do
+  begin
+    FGroupNames.Values[G.FieldByName('ID').AsString] := G.FieldByName('NAME').AsString;
+    G.Next;
   end;
 end;
 
 procedure TfrmMain.RefreshOrders;
 var
   O: TDbf;
+  OOwner: specialize TOwned<TDbf>;
   Rows: TStringList;
   Src, St, From, ToWho: String;
   Want, n, c: Integer;
   Cells: TStringList;
+  CellsOwner: specialize TOwned<TStringList>;
   ShowRow: Boolean;
   Total: Currency;
 begin
@@ -2616,62 +2587,54 @@ begin
   try
     n := 0;
     Total := 0;
-    O := FData.OpenReader(tbOrders);
-    try
-      while not O.EOF do
+    O := OOwner.Own(FData.OpenReader(tbOrders));
+    while not O.EOF do
+    begin
+      if O.FieldByName('YEAR').AsInteger = FData.Year then
       begin
-        if O.FieldByName('YEAR').AsInteger = FData.Year then
-        begin
-          Src := O.FieldByName('SOURCE').AsString;
-          St := O.FieldByName('STATUS').AsString;
-          case Want of
-            1: ShowRow := (Src = 'E') or (Src = '');
-            2: ShowRow := Src = 'R';
-            3: ShowRow := Src = 'G';
-            4: ShowRow := St = 'C';
-            5: ShowRow := O.FieldByName('LATE').AsBoolean;
-            else ShowRow := True;
-          end;
-          if ShowRow then
-          begin
-            Inc(n);
-            if St <> 'C' then Total := Total + RoundCents(O.FieldByName('PRICE').AsFloat);
-            if O.FieldByName('SENDERID').AsInteger <> 0 then
-              From := NameOf(O.FieldByName('SENDERID').AsInteger)
-            else
-              From := 'Group: ' + GroupNameOf(O.FieldByName('SENDGRPID').AsInteger);
-            if O.FieldByName('RCPTHHID').AsInteger <> 0 then
-              ToWho := NameOf(O.FieldByName('RCPTHHID').AsInteger)
-            else
-              ToWho := 'Group: ' + GroupNameOf(O.FieldByName('RCPTGRPID').AsInteger);
-            IntArrayAdd(FOrderIDs, O.FieldByName('ID').AsInteger);
-            Rows.Add(O.FieldByName('ID').AsString + #9 + From + #9 + ToWho + #9 +
-              SourceCaption(Src) + #9 + StatusCaption(St) + #9 +
-              GridMoney(RoundCents(O.FieldByName('PRICE').AsFloat), FData.CurrencySymbol) + #9 +
-              FormatDateTime('yyyy-mm-dd hh:nn', O.FieldByName('ENTERED').AsDateTime) + #9 +
-              O.FieldByName('ENTEREDBY').AsString + #9 +
-              BoolToStr(O.FieldByName('LATE').AsBoolean, 'late', '') + #9 +
-              O.FieldByName('SUBMITID').AsString);
-          end;
+        Src := O.FieldByName('SOURCE').AsString;
+        St := O.FieldByName('STATUS').AsString;
+        case Want of
+          1: ShowRow := (Src = 'E') or (Src = '');
+          2: ShowRow := Src = 'R';
+          3: ShowRow := Src = 'G';
+          4: ShowRow := St = 'C';
+          5: ShowRow := O.FieldByName('LATE').AsBoolean;
+          else ShowRow := True;
         end;
-        O.Next;
+        if ShowRow then
+        begin
+          Inc(n);
+          if St <> 'C' then Total := Total + RoundCents(O.FieldByName('PRICE').AsFloat);
+          if O.FieldByName('SENDERID').AsInteger <> 0 then
+            From := NameOf(O.FieldByName('SENDERID').AsInteger)
+          else
+            From := 'Group: ' + GroupNameOf(O.FieldByName('SENDGRPID').AsInteger);
+          if O.FieldByName('RCPTHHID').AsInteger <> 0 then
+            ToWho := NameOf(O.FieldByName('RCPTHHID').AsInteger)
+          else
+            ToWho := 'Group: ' + GroupNameOf(O.FieldByName('RCPTGRPID').AsInteger);
+          IntArrayAdd(FOrderIDs, O.FieldByName('ID').AsInteger);
+          Rows.Add(O.FieldByName('ID').AsString + #9 + From + #9 + ToWho + #9 +
+            SourceCaption(Src) + #9 + StatusCaption(St) + #9 +
+            GridMoney(RoundCents(O.FieldByName('PRICE').AsFloat), FData.CurrencySymbol) + #9 +
+            FormatDateTime('yyyy-mm-dd hh:nn', O.FieldByName('ENTERED').AsDateTime) + #9 +
+            O.FieldByName('ENTEREDBY').AsString + #9 +
+            BoolToStr(O.FieldByName('LATE').AsBoolean, 'late', '') + #9 +
+            O.FieldByName('SUBMITID').AsString);
+        end;
       end;
-    finally
-      O.Free;
+      O.Next;
     end;
     sgOrders.RowCount := Rows.Count + 1;
-    Cells := TStringList.Create;
-    try
-      Cells.Delimiter := #9;
-      Cells.StrictDelimiter := True;
-      for n := 0 to Rows.Count - 1 do
-      begin
-        Cells.DelimitedText := Rows[n];
-        for c := 0 to Min(Cells.Count, sgOrders.ColCount) - 1 do
-          sgOrders.Cells[c, n + 1] := Cells[c];
-      end;
-    finally
-      Cells.Free;
+    Cells := CellsOwner.Own(TStringList.Create);
+    Cells.Delimiter := #9;
+    Cells.StrictDelimiter := True;
+    for n := 0 to Rows.Count - 1 do
+    begin
+      Cells.DelimitedText := Rows[n];
+      for c := 0 to Min(Cells.Count, sgOrders.ColCount) - 1 do
+        sgOrders.Cells[c, n + 1] := Cells[c];
     end;
     lblOrderCount.Caption := Format('%d order(s) shown, %s', [Rows.Count,
       MoneyStr(Total, FData.CurrencySymbol)]);
@@ -2990,6 +2953,7 @@ end;
 function MarkdownToText(const AText: String): String;
 var
   L: TStringList;
+  LOwner: specialize TOwned<TStringList>;
   k, p, q: Integer;
   Line, Para: String;
 
@@ -3002,55 +2966,51 @@ var
 begin
   Result := '';
   Para := '';
-  L := TStringList.Create;
-  try
-    L.Text := AText;
-    for k := 0 to L.Count - 1 do
+  L := LOwner.Own(TStringList.Create);
+  L.Text := AText;
+  for k := 0 to L.Count - 1 do
+  begin
+    Line := StringReplace(L[k], '**', '', [rfReplaceAll]);
+    Line := StringReplace(Line, '`', '', [rfReplaceAll]);
+    // <https://...> links lose their brackets; "File > Open" keeps its >
+    p := Pos('<http', Line);
+    while p > 0 do
     begin
-      Line := StringReplace(L[k], '**', '', [rfReplaceAll]);
-      Line := StringReplace(Line, '`', '', [rfReplaceAll]);
-      // <https://...> links lose their brackets; "File > Open" keeps its >
-      p := Pos('<http', Line);
-      while p > 0 do
-      begin
-        q := PosEx('>', Line, p);
-        if q = 0 then Break;
-        Delete(Line, q, 1);
-        Delete(Line, p, 1);
-        p := PosEx('<http', Line, p);
-      end;
-      if Trim(Line) = '' then
-      begin
-        EndPara;
-        Result := Result + LE;
-      end
-      else if Copy(Line, 1, 2) = '# ' then
-      begin
-        EndPara;
-        Result := Result + Copy(Line, 3, MaxInt) + LE;
-      end
-      else if Copy(Line, 1, 3) = '## ' then
-      begin
-        EndPara;
-        Result := Result + UpperCase(Copy(Line, 4, MaxInt)) + LE;
-      end
-      else if Copy(Line, 1, 2) = '- ' then
-      begin
-        EndPara;
-        Para := '  ' + #$E2#$80#$A2 + ' ' + Copy(Line, 3, MaxInt);
-      end
-      else
-      begin
-        Line := Trim(Line);
-        if (Line <> '') and (Line[1] = '*') and (Line[Length(Line)] = '*') then
-          Line := Copy(Line, 2, Length(Line) - 2);  // *Effective ...*
-        if Para = '' then Para := Line else Para := Para + ' ' + Line;
-      end;
+      q := PosEx('>', Line, p);
+      if q = 0 then Break;
+      Delete(Line, q, 1);
+      Delete(Line, p, 1);
+      p := PosEx('<http', Line, p);
     end;
-    EndPara;
-  finally
-    L.Free;
+    if Trim(Line) = '' then
+    begin
+      EndPara;
+      Result := Result + LE;
+    end
+    else if Copy(Line, 1, 2) = '# ' then
+    begin
+      EndPara;
+      Result := Result + Copy(Line, 3, MaxInt) + LE;
+    end
+    else if Copy(Line, 1, 3) = '## ' then
+    begin
+      EndPara;
+      Result := Result + UpperCase(Copy(Line, 4, MaxInt)) + LE;
+    end
+    else if Copy(Line, 1, 2) = '- ' then
+    begin
+      EndPara;
+      Para := '  ' + #$E2#$80#$A2 + ' ' + Copy(Line, 3, MaxInt);
+    end
+    else
+    begin
+      Line := Trim(Line);
+      if (Line <> '') and (Line[1] = '*') and (Line[Length(Line)] = '*') then
+        Line := Copy(Line, 2, Length(Line) - 2);  // *Effective ...*
+      if Para = '' then Para := Line else Para := Para + ' ' + Line;
+    end;
   end;
+  EndPara;
   // no more than one empty line in a row
   while Pos(LE + LE + LE, Result) > 0 do
     Result := StringReplace(Result, LE + LE + LE,
@@ -3062,59 +3022,56 @@ end;
 procedure ShowTextWindow(AOwner: TForm; const ATitle, AText, ALinkCaption, AURL: String);
 var
   F: TForm;
+  FormOwner: specialize TOwned<TForm>;
   M: TMemo;
   P: TPanel;
   B: TButton;
 begin
-  F := TForm.CreateNew(AOwner);
-  try
-    F.Caption := ATitle;
-    F.Position := poOwnerFormCenter;
-    F.Width := Min(820, Screen.WorkAreaWidth - 80);
-    F.Height := Min(640, Screen.WorkAreaHeight - 80);
-    F.BorderIcons := [biSystemMenu, biMaximize];
-    P := TPanel.Create(F);
-    P.Parent := F;
-    P.Align := alBottom;
-    P.BevelOuter := bvNone;
-    P.AutoSize := True;
+  F := FormOwner.Own(TForm.CreateNew(AOwner));
+  F.Caption := ATitle;
+  F.Position := poOwnerFormCenter;
+  F.Width := Min(820, Screen.WorkAreaWidth - 80);
+  F.Height := Min(640, Screen.WorkAreaHeight - 80);
+  F.BorderIcons := [biSystemMenu, biMaximize];
+  P := TPanel.Create(F);
+  P.Parent := F;
+  P.Align := alBottom;
+  P.BevelOuter := bvNone;
+  P.AutoSize := True;
+  B := TButton.Create(F);
+  B.Parent := P;
+  B.Caption := 'Close';
+  B.Align := alRight;
+  B.AutoSize := True;
+  B.BorderSpacing.Around := 8;
+  B.ModalResult := mrClose;
+  B.Cancel := True;
+  B.Default := True;
+  if AURL <> '' then
+  begin
     B := TButton.Create(F);
     B.Parent := P;
-    B.Caption := 'Close';
-    B.Align := alRight;
+    B.Caption := ALinkCaption;
+    B.Align := alLeft;
     B.AutoSize := True;
     B.BorderSpacing.Around := 8;
-    B.ModalResult := mrClose;
-    B.Cancel := True;
-    B.Default := True;
-    if AURL <> '' then
-    begin
-      B := TButton.Create(F);
-      B.Parent := P;
-      B.Caption := ALinkCaption;
-      B.Align := alLeft;
-      B.AutoSize := True;
-      B.BorderSpacing.Around := 8;
-      B.Hint := AURL;
-      B.ShowHint := True;
-      B.OnClick := @TfrmMain(AOwner).OpenLinkClick;
-    end;
-    M := TMemo.Create(F);
-    M.Parent := F;
-    M.Align := alClient;
-    M.BorderSpacing.Around := 8;
-    M.ReadOnly := True;
-    M.WordWrap := True;
-    M.ScrollBars := ssAutoVertical;
-    if AText = '' then
-      M.Text := 'This text is missing from this copy of manot.'
-    else
-      M.Text := AText;
-    F.ActiveControl := M;
-    F.ShowModal;
-  finally
-    F.Free;
+    B.Hint := AURL;
+    B.ShowHint := True;
+    B.OnClick := @TfrmMain(AOwner).OpenLinkClick;
   end;
+  M := TMemo.Create(F);
+  M.Parent := F;
+  M.Align := alClient;
+  M.BorderSpacing.Around := 8;
+  M.ReadOnly := True;
+  M.WordWrap := True;
+  M.ScrollBars := ssAutoVertical;
+  if AText = '' then
+    M.Text := 'This text is missing from this copy of manot.'
+  else
+    M.Text := AText;
+  F.ActiveControl := M;
+  F.ShowModal;
 end;
 
 procedure TfrmMain.mnuLicenseClick(Sender: TObject);

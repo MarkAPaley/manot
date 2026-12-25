@@ -222,20 +222,17 @@ end;
 function DbfHeaderMatchesSpec(const AFileName: String; ATable: TTable): Boolean;
 var
   Names: TStringList;
+  NamesOwner: specialize TOwned<TStringList>;
   Spec: TTableSpec;
   k: Integer;
 begin
   Result := False;
   Spec := TableSpec(ATable);
-  Names := DbfHeaderFieldNames(AFileName);
-  try
-    if Names.Count <> Length(Spec.Fields) then Exit;
-    for k := 0 to High(Spec.Fields) do
-      if Names[k] <> UpperCase(Spec.Fields[k].Name) then Exit;
-    Result := True;
-  finally
-    Names.Free;
-  end;
+  Names := NamesOwner.Own(DbfHeaderFieldNames(AFileName));
+  if Names.Count <> Length(Spec.Fields) then Exit;
+  for k := 0 to High(Spec.Fields) do
+    if Names[k] <> UpperCase(Spec.Fields[k].Name) then Exit;
+  Result := True;
 end;
 
 function F(const AName: String; AKind: TFieldType; ASize: Integer = 0): TFieldSpec;

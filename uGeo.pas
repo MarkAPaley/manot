@@ -141,6 +141,7 @@ function GeocodeOneLine(const AAddress: String; out ALat, ALon: Double;
 var
   Curl, Reply, StdErr: String;
   J: TJSONData;
+  JOwner: specialize TOwned<TJSONData>;
   M: TJSONArray;
   O: TJSONObject;
 begin
@@ -162,7 +163,7 @@ begin
     Exit;
   end;
   try
-    J := GetJSON(Reply);
+    J := JOwner.Own(GetJSON(Reply));
   except
     on E: Exception do
     begin
@@ -170,20 +171,16 @@ begin
       Exit;
     end;
   end;
-  try
-    M := TJSONArray(J.FindPath('result.addressMatches'));
-    if (M = nil) or (M.Count = 0) then
-    begin
-      AError := 'The Census geocoder did not find "' + AAddress + '".';
-      Exit;
-    end;
-    O := M.Objects[0];
-    ALon := O.FindPath('coordinates.x').AsFloat;
-    ALat := O.FindPath('coordinates.y').AsFloat;
-    Result := True;
-  finally
-    J.Free;
+  M := TJSONArray(J.FindPath('result.addressMatches'));
+  if (M = nil) or (M.Count = 0) then
+  begin
+    AError := 'The Census geocoder did not find "' + AAddress + '".';
+    Exit;
   end;
+  O := M.Objects[0];
+  ALon := O.FindPath('coordinates.x').AsFloat;
+  ALat := O.FindPath('coordinates.y').AsFloat;
+  Result := True;
 end;
 
 function IsUSAddress(const ACountry: String): Boolean;
@@ -353,10 +350,13 @@ var
   R: TDbf;
   A: TDbf;
   Todo: TStringList;   // CSV lines; Objects = address ID
+  TodoOwner: specialize TOwned<TStringList>;
   Batch, Lines: TStringList;
+  BatchOwner, LinesOwner: specialize TOwned<TStringList>;
   k, b, j, id: Integer;
   Row: TCensusRow;
   Keys: TStringList;   // address ID -> geokey asked for
+  KeysOwner: specialize TOwned<TStringList>;
   st: String;
 begin
   Result := False;
@@ -369,96 +369,89 @@ begin
       'with Linux; on an older PC install it from curl.se.';
     Exit;
   end;
-  Todo := TStringList.Create;
-  Keys := TStringList.Create;
-  Batch := TStringList.Create;
-  Lines := TStringList.Create;
+  Todo := TodoOwner.Own(TStringList.Create);
+  Keys := KeysOwner.Own(TStringList.Create);
+  Batch := BatchOwner.Own(TStringList.Create);
+  Lines := LinesOwner.Own(TStringList.Create);
+  R := AData.OpenReader(tbAddresses);
   try
-    R := AData.OpenReader(tbAddresses);
-    try
-      while not R.EOF do
+    while not R.EOF do
+    begin
+      st := R.FieldByName('GEOSTAT').AsString;
+      if not IsUSAddress(R.FieldByName('COUNTRY').AsString) or
+        (Trim(R.FieldByName('ADDR1').AsString) = '') then
+        Inc(ACounts.Skipped)
+      else if AOnlyNew and (RowLocated(R) or
+        (((st = 'N') or (st = 'T')) and (R.FieldByName('GEOKEY').AsString = RowGeoKey(R)))) then
+        // located, or already tried for exactly this address
+      else if (st = 'H') or (st = 'D') then
+        // typed by hand or demo: never overwritten
+      else
       begin
-        st := R.FieldByName('GEOSTAT').AsString;
-        if not IsUSAddress(R.FieldByName('COUNTRY').AsString) or
-          (Trim(R.FieldByName('ADDR1').AsString) = '') then
-          Inc(ACounts.Skipped)
-        else if AOnlyNew and (RowLocated(R) or
-          (((st = 'N') or (st = 'T')) and (R.FieldByName('GEOKEY').AsString = RowGeoKey(R)))) then
-          // located, or already tried for exactly this address
-        else if (st = 'H') or (st = 'D') then
-          // typed by hand or demo: never overwritten
-        else
+        id := R.FieldByName('ID').AsInteger;
+        Todo.AddObject(sb([id, ',', CsvQ(StreetLine(R.FieldByName('ADDR1').AsString,
+          R.FieldByName('ADDR2').AsString)), ',', CsvQ(Trim(R.FieldByName('CITY').AsString)),
+          ',', CsvQ(Trim(R.FieldByName('STATE').AsString)), ',',
+          CsvQ(Trim(R.FieldByName('ZIP').AsString))]), TObject(PtrInt(id)));
+        Keys.Values[IntToStr(id)] := RowGeoKey(R);
+      end;
+      R.Next;
+    end;
+  finally
+    R.Free;
+  end;
+  ACounts.Asked := Todo.Count;
+  if Todo.Count = 0 then Exit(True);
+  CsvFile := CombinePath(GetTempDir(False), 'manot-geocode-' + IntToStr(GetProcessID) + '.csv');
+  A := AData.Table(tbAddresses);
+  b := 0;
+  while b < Todo.Count do
+  begin
+    Batch.Clear;
+    for k := b to Min(Todo.Count, b + GEO_BATCH_SIZE) - 1 do Batch.Add(Todo[k]);
+    if Assigned(AOnProgress) then
+      AOnProgress(sb(['Asking the Census geocoder about addresses ', b + 1, '-',
+        b + Batch.Count, ' of ', Todo.Count, '...']));
+    Batch.SaveToFile(CsvFile);
+    try
+      if not RunBatch(Curl, CsvFile, Reply, AError, AOnWait) then Exit;
+    finally
+      DeleteFile(CsvFile);
+    end;
+    Lines.Text := Reply;
+    AData.BeginBulk;
+    try
+      for j := 0 to Lines.Count - 1 do
+      begin
+        if not ParseCensusLine(Lines[j], Row) then Continue;
+        id := StrToIntDef(Row.ID, 0);
+        if (id = 0) or not AData.LocateID(tbAddresses, id) then Continue;
+        A.Edit;
+        A.FieldByName('GEOSTAT').AsString := Row.Status;
+        A.FieldByName('GEOKEY').AsString := Keys.Values[IntToStr(id)];
+        if Row.Status in ['M', 'A'] then
         begin
-          id := R.FieldByName('ID').AsInteger;
-          Todo.AddObject(sb([id, ',', CsvQ(StreetLine(R.FieldByName('ADDR1').AsString,
-            R.FieldByName('ADDR2').AsString)), ',', CsvQ(Trim(R.FieldByName('CITY').AsString)),
-            ',', CsvQ(Trim(R.FieldByName('STATE').AsString)), ',',
-            CsvQ(Trim(R.FieldByName('ZIP').AsString))]), TObject(PtrInt(id)));
-          Keys.Values[IntToStr(id)] := RowGeoKey(R);
+          A.FieldByName('LAT').AsFloat := Row.Lat;
+          A.FieldByName('LON').AsFloat := Row.Lon;
         end;
-        R.Next;
+        A.Post;
+        case Row.Status of
+          'M': Inc(ACounts.Exact);
+          'A': Inc(ACounts.Approx);
+          'T': Inc(ACounts.Ties);
+        else
+          Inc(ACounts.NotFound);
+        end;
       end;
     finally
-      R.Free;
+      AData.EndBulk;
     end;
-    ACounts.Asked := Todo.Count;
-    if Todo.Count = 0 then Exit(True);
-    CsvFile := CombinePath(GetTempDir(False), 'manot-geocode-' + IntToStr(GetProcessID) + '.csv');
-    A := AData.Table(tbAddresses);
-    b := 0;
-    while b < Todo.Count do
-    begin
-      Batch.Clear;
-      for k := b to Min(Todo.Count, b + GEO_BATCH_SIZE) - 1 do Batch.Add(Todo[k]);
-      if Assigned(AOnProgress) then
-        AOnProgress(sb(['Asking the Census geocoder about addresses ', b + 1, '-',
-          b + Batch.Count, ' of ', Todo.Count, '...']));
-      Batch.SaveToFile(CsvFile);
-      try
-        if not RunBatch(Curl, CsvFile, Reply, AError, AOnWait) then Exit;
-      finally
-        DeleteFile(CsvFile);
-      end;
-      Lines.Text := Reply;
-      AData.BeginBulk;
-      try
-        for j := 0 to Lines.Count - 1 do
-        begin
-          if not ParseCensusLine(Lines[j], Row) then Continue;
-          id := StrToIntDef(Row.ID, 0);
-          if (id = 0) or not AData.LocateID(tbAddresses, id) then Continue;
-          A.Edit;
-          A.FieldByName('GEOSTAT').AsString := Row.Status;
-          A.FieldByName('GEOKEY').AsString := Keys.Values[IntToStr(id)];
-          if Row.Status in ['M', 'A'] then
-          begin
-            A.FieldByName('LAT').AsFloat := Row.Lat;
-            A.FieldByName('LON').AsFloat := Row.Lon;
-          end;
-          A.Post;
-          case Row.Status of
-            'M': Inc(ACounts.Exact);
-            'A': Inc(ACounts.Approx);
-            'T': Inc(ACounts.Ties);
-          else
-            Inc(ACounts.NotFound);
-          end;
-        end;
-      finally
-        AData.EndBulk;
-      end;
-      Inc(b, Batch.Count);
-    end;
-    AData.LogChange(tbAddresses, 0, sb(['Addresses located on the map: ', ACounts.Exact,
-      ' exact, ', ACounts.Approx, ' approximate, ', ACounts.Ties, ' unclear, ',
-      ACounts.NotFound, ' not found']));
-    Result := True;
-  finally
-    Todo.Free;
-    Keys.Free;
-    Batch.Free;
-    Lines.Free;
+    Inc(b, Batch.Count);
   end;
+  AData.LogChange(tbAddresses, 0, sb(['Addresses located on the map: ', ACounts.Exact,
+    ' exact, ', ACounts.Approx, ' approximate, ', ACounts.Ties, ' unclear, ',
+    ACounts.NotFound, ' not found']));
+  Result := True;
 end;
 
 end.

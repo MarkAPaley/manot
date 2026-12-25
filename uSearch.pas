@@ -110,10 +110,12 @@ end;
 procedure TSearchIndex.Build(AData: TManotData);
 var
   H, P, A: TDbf;
+  HOwner, POwner, AOwner: specialize TOwned<TDbf>;
   k, n: Integer;
   Words: TStringArray;
   Texts: array of String;
   Map: TStringList;
+  MapOwner: specialize TOwned<TStringList>;
   idx: Integer;
 
   procedure AddText(AHHID: Integer; const AText: String);
@@ -131,87 +133,77 @@ begin
   FNick.Clear;
   FFormal.Clear;
   // Read through private read-only cursors so the program's grids do not move.
-  Map := TStringList.Create;
+  Map := MapOwner.Own(TStringList.Create);
   Map.Sorted := True;
-  H := nil;
-  P := nil;
-  A := nil;
+  with AData.OpenReader(tbNickname) do
   try
-    with AData.OpenReader(tbNickname) do
-    try
-      while not EOF do
-      begin
-        FNick.Add(FoldToASCII(FieldByName('NAME').AsString) + '=' +
-          FoldToASCII(FieldByName('EQUIV').AsString));
-        FFormal.Add(FoldToASCII(FieldByName('EQUIV').AsString));
-        Next;
-      end;
-      Close;
-    finally
-      Free;
-    end;
-
-    H := AData.OpenReader(tbHousehold);
-    Texts := nil;
-    while not H.EOF do
+    while not EOF do
     begin
-      n := Length(FEntries);
-      SetLength(FEntries, n + 1);
-      SetLength(Texts, n + 1);
-      FEntries[n].ID := H.FieldByName('ID').AsInteger;
-      FEntries[n].Display := H.FieldByName('LEGALNAME').AsString + ' ' +
-        MemberIDTag(FEntries[n].ID);
-      FEntries[n].Status := (H.FieldByName('STATUS').AsString + 'A')[1];
-      FEntries[n].Email := UTF8UpperCase(H.FieldByName('EMAIL').AsString);
-      FEntries[n].Phones := OnlyDigits(H.FieldByName('PHONE').AsString);
-      Texts[n] := H.FieldByName('LEGALNAME').AsString + ' ' +
-        H.FieldByName('DONATEDBY').AsString;
-      Map.AddObject(IntToStr(FEntries[n].ID), TObject(PtrInt(n)));
-      H.Next;
+      FNick.Add(FoldToASCII(FieldByName('NAME').AsString) + '=' +
+        FoldToASCII(FieldByName('EQUIV').AsString));
+      FFormal.Add(FoldToASCII(FieldByName('EQUIV').AsString));
+      Next;
     end;
-    H.Close;
-
-    P := AData.OpenReader(tbPeople);
-    while not P.EOF do
-    begin
-      AddText(P.FieldByName('HHID').AsInteger, P.FieldByName('FIRSTNAME').AsString +
-        ' ' + P.FieldByName('LASTNAME').AsString + ' ' + P.FieldByName('HEBNAME').AsString);
-      idx := Map.IndexOf(IntToStr(P.FieldByName('HHID').AsInteger));
-      if idx >= 0 then
-        with FEntries[PtrInt(Map.Objects[idx])] do
-        begin
-          Email := Email + ' ' + UTF8UpperCase(P.FieldByName('EMAIL').AsString);
-          Phones := Phones + ' ' + OnlyDigits(P.FieldByName('PHONE').AsString);
-        end;
-      P.Next;
-    end;
-    P.Close;
-
-    A := AData.OpenReader(tbAddresses);
-    while not A.EOF do
-    begin
-      AddText(A.FieldByName('HHID').AsInteger, A.FieldByName('ADDR1').AsString +
-        ' ' + A.FieldByName('CITY').AsString);
-      A.Next;
-    end;
-    A.Close;
-
-    for k := 0 to High(FEntries) do
-    begin
-      Words := NameWords(Texts[k]);
-      SetLength(FEntries[k].Words, 0);
-      for n := 0 to High(Words) do
-      begin
-        if (Length(Words[n]) < 2) and not ContainsHebrew(Words[n]) then Continue;
-        SetLength(FEntries[k].Words, Length(FEntries[k].Words) + 1);
-        FEntries[k].Words[High(FEntries[k].Words)] := MakeWord(Words[n]);
-      end;
-    end;
+    Close;
   finally
-    H.Free;
-    P.Free;
-    A.Free;
-    Map.Free;
+    Free;
+  end;
+
+  H := HOwner.Own(AData.OpenReader(tbHousehold));
+  Texts := nil;
+  while not H.EOF do
+  begin
+    n := Length(FEntries);
+    SetLength(FEntries, n + 1);
+    SetLength(Texts, n + 1);
+    FEntries[n].ID := H.FieldByName('ID').AsInteger;
+    FEntries[n].Display := H.FieldByName('LEGALNAME').AsString + ' ' +
+      MemberIDTag(FEntries[n].ID);
+    FEntries[n].Status := (H.FieldByName('STATUS').AsString + 'A')[1];
+    FEntries[n].Email := UTF8UpperCase(H.FieldByName('EMAIL').AsString);
+    FEntries[n].Phones := OnlyDigits(H.FieldByName('PHONE').AsString);
+    Texts[n] := H.FieldByName('LEGALNAME').AsString + ' ' +
+      H.FieldByName('DONATEDBY').AsString;
+    Map.AddObject(IntToStr(FEntries[n].ID), TObject(PtrInt(n)));
+    H.Next;
+  end;
+  H.Close;
+
+  P := POwner.Own(AData.OpenReader(tbPeople));
+  while not P.EOF do
+  begin
+    AddText(P.FieldByName('HHID').AsInteger, P.FieldByName('FIRSTNAME').AsString +
+      ' ' + P.FieldByName('LASTNAME').AsString + ' ' + P.FieldByName('HEBNAME').AsString);
+    idx := Map.IndexOf(IntToStr(P.FieldByName('HHID').AsInteger));
+    if idx >= 0 then
+      with FEntries[PtrInt(Map.Objects[idx])] do
+      begin
+        Email := Email + ' ' + UTF8UpperCase(P.FieldByName('EMAIL').AsString);
+        Phones := Phones + ' ' + OnlyDigits(P.FieldByName('PHONE').AsString);
+      end;
+    P.Next;
+  end;
+  P.Close;
+
+  A := AOwner.Own(AData.OpenReader(tbAddresses));
+  while not A.EOF do
+  begin
+    AddText(A.FieldByName('HHID').AsInteger, A.FieldByName('ADDR1').AsString +
+      ' ' + A.FieldByName('CITY').AsString);
+    A.Next;
+  end;
+  A.Close;
+
+  for k := 0 to High(FEntries) do
+  begin
+    Words := NameWords(Texts[k]);
+    SetLength(FEntries[k].Words, 0);
+    for n := 0 to High(Words) do
+    begin
+      if (Length(Words[n]) < 2) and not ContainsHebrew(Words[n]) then Continue;
+      SetLength(FEntries[k].Words, Length(FEntries[k].Words) + 1);
+      FEntries[k].Words[High(FEntries[k].Words)] := MakeWord(Words[n]);
+    end;
   end;
 end;
 
@@ -438,6 +430,7 @@ var
   Tokens: TStringArray;
   Coded: array of TSearchWord;
   Raw: TStringList;
+  RawOwner: specialize TOwned<TStringList>;
   k, t, s, Total, i: Integer;
   Why, AllWhy: String;
   Hit: TSearchHit;
@@ -449,34 +442,30 @@ begin
     Tokens := [Part]
   else
   begin
-    Raw := TStringList.Create;
-    try
-      // Keep '@', '#' and digits together; NameWords would split an email.
-      Raw.Delimiter := ' ';
-      Raw.StrictDelimiter := True;
-      Raw.DelimitedText := StringReplace(StringReplace(Trim(AQuery), ',', ' ',
-        [rfReplaceAll]), '&', ' ', [rfReplaceAll]);
-      Tokens := nil;
-      for k := 0 to Raw.Count - 1 do
-        if Trim(Raw[k]) <> '' then
-        begin
-          if (UpperCase(Raw[k]) = 'AND') or (Raw[k] = #$D7#$95) then Continue;
-          // "Brand-New", "בן־דוד": names are indexed as separate words, so
-          // split them the same way (a phone number was caught above)
-          Part := Trim(Raw[k]);
-          if HasLetter(Part) then
-            Part := StringReplace(StringReplace(Part, '-', ' ', [rfReplaceAll]), #$D6#$BE, ' ',
-              [rfReplaceAll]);
-          for Piece in Part.Split([' ']) do
-            if Trim(Piece) <> '' then
-            begin
-              SetLength(Tokens, Length(Tokens) + 1);
-              Tokens[High(Tokens)] := Trim(Piece);
-            end;
-        end;
-    finally
-      Raw.Free;
-    end;
+    Raw := RawOwner.Own(TStringList.Create);
+    // Keep '@', '#' and digits together; NameWords would split an email.
+    Raw.Delimiter := ' ';
+    Raw.StrictDelimiter := True;
+    Raw.DelimitedText := StringReplace(StringReplace(Trim(AQuery), ',', ' ',
+      [rfReplaceAll]), '&', ' ', [rfReplaceAll]);
+    Tokens := nil;
+    for k := 0 to Raw.Count - 1 do
+      if Trim(Raw[k]) <> '' then
+      begin
+        if (UpperCase(Raw[k]) = 'AND') or (Raw[k] = #$D7#$95) then Continue;
+        // "Brand-New", "בן־דוד": names are indexed as separate words, so
+        // split them the same way (a phone number was caught above)
+        Part := Trim(Raw[k]);
+        if HasLetter(Part) then
+          Part := StringReplace(StringReplace(Part, '-', ' ', [rfReplaceAll]), #$D6#$BE, ' ',
+            [rfReplaceAll]);
+        for Piece in Part.Split([' ']) do
+          if Trim(Piece) <> '' then
+          begin
+            SetLength(Tokens, Length(Tokens) + 1);
+            Tokens[High(Tokens)] := Trim(Piece);
+          end;
+      end;
   end;
   if Length(Tokens) = 0 then Exit;
   // Code each query word once, not once per household.

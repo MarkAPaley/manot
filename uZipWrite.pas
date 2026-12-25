@@ -86,7 +86,7 @@ type
 implementation
 
 uses
-  crc, zstream, sha1, DateUtils;
+  crc, zstream, sha1, DateUtils, uMUtils;
 
 const
   AES_ITERATIONS = 1000;
@@ -132,22 +132,19 @@ end;
 function Deflate(const AData: TBytesArray): TBytesArray;
 var
   MS: TMemoryStream;
+  MSOwner: specialize TOwned<TMemoryStream>;
   CS: TCompressionStream;
 begin
   Result := nil;
-  MS := TMemoryStream.Create;
+  MS := MSOwner.Own(TMemoryStream.Create);
+  CS := TCompressionStream.Create(clMax, MS, True); // raw deflate, no zlib header
   try
-    CS := TCompressionStream.Create(clMax, MS, True); // raw deflate, no zlib header
-    try
-      if Length(AData) > 0 then CS.WriteBuffer(AData[0], Length(AData));
-    finally
-      CS.Free; // flushes
-    end;
-    SetLength(Result, MS.Size);
-    if MS.Size > 0 then Move(MS.Memory^, Result[0], MS.Size);
+    if Length(AData) > 0 then CS.WriteBuffer(AData[0], Length(AData));
   finally
-    MS.Free;
+    CS.Free; // flushes
   end;
+  SetLength(Result, MS.Size);
+  if MS.Size > 0 then Move(MS.Memory^, Result[0], MS.Size);
 end;
 
 { TZipWriter }

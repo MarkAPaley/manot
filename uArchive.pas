@@ -234,75 +234,71 @@ var
   F, CsvDir, Name: String;
   SR: TSearchRec;
   Sums, Readme: TStringList;
+  SumsOwner, ReadmeOwner: specialize TOwned<TStringList>;
 begin
-  Sums := TStringList.Create;
-  Readme := TStringList.Create;
+  Sums := SumsOwner.Own(TStringList.Create);
+  Readme := ReadmeOwner.Own(TStringList.Create);
+  CsvDir := CombinePath(AWorkDir, 'csv');
+  ForceDirectories(CsvDir);
+  AData.ExportAllCSV(CsvDir);
+  Z := TZipWriter.Create(AZipFile);
   try
-    CsvDir := CombinePath(AWorkDir, 'csv');
-    ForceDirectories(CsvDir);
-    AData.ExportAllCSV(CsvDir);
-    Z := TZipWriter.Create(AZipFile);
-    try
-      for t := Low(TTable) to High(TTable) do
+    for t := Low(TTable) to High(TTable) do
+    begin
+      Name := TableSpec(t).FileName;
+      F := CombinePath(AData.Dir, Name);
+      if FileExists(F) then
       begin
-        Name := TableSpec(t).FileName;
-        F := CombinePath(AData.Dir, Name);
-        if FileExists(F) then
-        begin
-          Sums.Add(SHA256FileHex(F) + '  tables/' + Name);
-          Z.AddFile(F, 'tables/' + Name);
-        end;
-        F := ChangeFileExt(F, '.MDX');
-        if FileExists(F) then
-        begin
-          Sums.Add(SHA256FileHex(F) + '  tables/' + ExtractFileName(F));
-          Z.AddFile(F, 'tables/' + ExtractFileName(F));
-        end;
+        Sums.Add(SHA256FileHex(F) + '  tables/' + Name);
+        Z.AddFile(F, 'tables/' + Name);
       end;
-      if FindFirst(CombinePath(CsvDir, '*.csv'), faAnyFile, SR) = 0 then
-        try
-          repeat
-            F := CombinePath(CsvDir, SR.Name);
-            Sums.Add(SHA256FileHex(F) + '  csv/' + SR.Name);
-            Z.AddFile(F, 'csv/' + SR.Name);
-          until FindNext(SR) <> 0;
-        finally
-          FindClose(SR);
-        end;
-      if FindFirst(CombinePath(DesignsDir(AData), '*'), faAnyFile, SR) = 0 then
-        try
-          repeat
-            if (SR.Attr and faDirectory) <> 0 then Continue;
-            F := CombinePath(DesignsDir(AData), SR.Name);
-            Sums.Add(SHA256FileHex(F) + '  designs/' + SR.Name);
-            Z.AddFile(F, 'designs/' + SR.Name);
-          until FindNext(SR) <> 0;
-        finally
-          FindClose(SR);
-        end;
-      Readme.Add('manot yearly snapshot');
-      Readme.Add('');
-      Readme.Add(sb(['Season: Purim ', AData.Year, '   Synagogue: ', AData.GetSetting('SYNAGOGUE')]));
-      Readme.Add('Taken: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + ' by ' + AData.User);
-      Readme.Add('');
-      Readme.Add('tables/   the dBase (DBF) tables exactly as manot stores them, with their');
-      Readme.Add('          .MDX index files. Open with manot (File > Open data folder) after');
-      Readme.Add('          unzipping, or with any dBase-compatible program. Text is UTF-8.');
-      Readme.Add('csv/      the same tables as UTF-8 CSV files (Excel, LibreOffice, anything).');
-      Readme.Add('designs/  the card designs and their background images.');
-      Readme.Add('CHECKSUMS.txt  SHA-256 of every file above (sha256sum -c CHECKSUMS.txt).');
-      Z.AddString('README.txt', Readme.Text);
-      Z.AddString('CHECKSUMS.txt', Sums.Text);
-      Z.Finish;
-    finally
-      Z.Free;
+      F := ChangeFileExt(F, '.MDX');
+      if FileExists(F) then
+      begin
+        Sums.Add(SHA256FileHex(F) + '  tables/' + ExtractFileName(F));
+        Z.AddFile(F, 'tables/' + ExtractFileName(F));
+      end;
     end;
-    if AChecksums <> nil then AChecksums.AddStrings(Sums);
-    Result := SHA256FileHex(AZipFile);
+    if FindFirst(CombinePath(CsvDir, '*.csv'), faAnyFile, SR) = 0 then
+      try
+        repeat
+          F := CombinePath(CsvDir, SR.Name);
+          Sums.Add(SHA256FileHex(F) + '  csv/' + SR.Name);
+          Z.AddFile(F, 'csv/' + SR.Name);
+        until FindNext(SR) <> 0;
+      finally
+        FindClose(SR);
+      end;
+    if FindFirst(CombinePath(DesignsDir(AData), '*'), faAnyFile, SR) = 0 then
+      try
+        repeat
+          if (SR.Attr and faDirectory) <> 0 then Continue;
+          F := CombinePath(DesignsDir(AData), SR.Name);
+          Sums.Add(SHA256FileHex(F) + '  designs/' + SR.Name);
+          Z.AddFile(F, 'designs/' + SR.Name);
+        until FindNext(SR) <> 0;
+      finally
+        FindClose(SR);
+      end;
+    Readme.Add('manot yearly snapshot');
+    Readme.Add('');
+    Readme.Add(sb(['Season: Purim ', AData.Year, '   Synagogue: ', AData.GetSetting('SYNAGOGUE')]));
+    Readme.Add('Taken: ' + FormatDateTime('yyyy-mm-dd hh:nn:ss', Now) + ' by ' + AData.User);
+    Readme.Add('');
+    Readme.Add('tables/   the dBase (DBF) tables exactly as manot stores them, with their');
+    Readme.Add('          .MDX index files. Open with manot (File > Open data folder) after');
+    Readme.Add('          unzipping, or with any dBase-compatible program. Text is UTF-8.');
+    Readme.Add('csv/      the same tables as UTF-8 CSV files (Excel, LibreOffice, anything).');
+    Readme.Add('designs/  the card designs and their background images.');
+    Readme.Add('CHECKSUMS.txt  SHA-256 of every file above (sha256sum -c CHECKSUMS.txt).');
+    Z.AddString('README.txt', Readme.Text);
+    Z.AddString('CHECKSUMS.txt', Sums.Text);
+    Z.Finish;
   finally
-    Sums.Free;
-    Readme.Free;
+    Z.Free;
   end;
+  if AChecksums <> nil then AChecksums.AddStrings(Sums);
+  Result := SHA256FileHex(AZipFile);
 end;
 
 { ---------------------------------------------------------------------------
@@ -317,74 +313,71 @@ end;
 function PublicSummaryHTML(AData: TManotData; ASeason: TSeason; const AStamp: String): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Names: TStringList;
+  NamesOwner: specialize TOwned<TStringList>;
   k, Hidden: Integer;
   Senders: TIntArray;
   Groups: TStringList;
+  GroupsOwner: specialize TOwned<TStringList>;
 begin
-  H := THtmlOut.Create;
-  Names := TStringList.Create;
-  Groups := TStringList.Create;
-  try
-    Senders := nil;
-    for k := 0 to High(ASeason.R.Edges) do
-      if ASeason.R.Edges[k].SenderHH > 0 then
-      begin
-        if not IntArrayContains(Senders, ASeason.R.Edges[k].SenderHH) then
-          IntArrayAdd(Senders, ASeason.R.Edges[k].SenderHH);
-      end
-      else if Groups.IndexOf(ASeason.Data.GroupName(ASeason.R.Edges[k].SenderGroup)) < 0 then
-        Groups.Add(ASeason.Data.GroupName(ASeason.R.Edges[k].SenderGroup));
-    Hidden := 0;
-    for k := 0 to High(Senders) do
-      if ASeason.Info(Senders[k]).ListOptOut then Inc(Hidden)
-      else Names.Add(ASeason.Info(Senders[k]).SortKey + #1 + ASeason.Info(Senders[k]).CardName);
-    Names.Sort;
-    Groups.Sort;
-    ReportHead(H, sb(['Purim ', ASeason.Year, ' summary']), AStamp, ppLetter,
-      '.names { columns: 3; column-gap: 0.3in; font-size: 9.5pt; } .names div { break-inside: avoid; }' +
-      ' .big { font: 700 26pt/1.1 "Frank Ruhl Libre", serif; color: #1f3a68; }' +
-      ' .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 14pt 0; }' +
-      ' .stats div { border: 0.6pt solid #c4c9d0; border-radius: 5pt; padding: 8pt; text-align: center; }' +
-      ' .stats b { display: block; font: 700 20pt "Rubik", sans-serif; color: #1f3a68; }');
-    H.Add('<div class="big">');
-    H.Esc('פורים שמח · Purim ' + IntToStr(ASeason.HebYear));
-    H.Add('</div><h1>');
-    H.Esc(ASeason.Synagogue + ' · Mishloach Manot');
-    H.Line('</h1>');
-    H.Line('<div class="stats">');
-    H.Line('<div><b>' + IntToStr(Length(Senders)) + '</b>households took part</div>');
-    H.Line('<div><b>' + IntToStr(Length(ASeason.R.Edges)) + '</b>greetings sent</div>');
-    H.Line('<div><b>' + IntToStr(BasketCount(ASeason.R)) + '</b>baskets delivered or shipped</div>');
-    H.Line('<div><b>' + IntToStr(Length(ASeason.Cards)) + '</b>households and groups received</div>');
+  H := HOwner.Own(THtmlOut.Create);
+  Names := NamesOwner.Own(TStringList.Create);
+  Groups := GroupsOwner.Own(TStringList.Create);
+  Senders := nil;
+  for k := 0 to High(ASeason.R.Edges) do
+    if ASeason.R.Edges[k].SenderHH > 0 then
+    begin
+      if not IntArrayContains(Senders, ASeason.R.Edges[k].SenderHH) then
+        IntArrayAdd(Senders, ASeason.R.Edges[k].SenderHH);
+    end
+    else if Groups.IndexOf(ASeason.Data.GroupName(ASeason.R.Edges[k].SenderGroup)) < 0 then
+      Groups.Add(ASeason.Data.GroupName(ASeason.R.Edges[k].SenderGroup));
+  Hidden := 0;
+  for k := 0 to High(Senders) do
+    if ASeason.Info(Senders[k]).ListOptOut then Inc(Hidden)
+    else Names.Add(ASeason.Info(Senders[k]).SortKey + #1 + ASeason.Info(Senders[k]).CardName);
+  Names.Sort;
+  Groups.Sort;
+  ReportHead(H, sb(['Purim ', ASeason.Year, ' summary']), AStamp, ppLetter,
+    '.names { columns: 3; column-gap: 0.3in; font-size: 9.5pt; } .names div { break-inside: avoid; }' +
+    ' .big { font: 700 26pt/1.1 "Frank Ruhl Libre", serif; color: #1f3a68; }' +
+    ' .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10pt; margin: 14pt 0; }' +
+    ' .stats div { border: 0.6pt solid #c4c9d0; border-radius: 5pt; padding: 8pt; text-align: center; }' +
+    ' .stats b { display: block; font: 700 20pt "Rubik", sans-serif; color: #1f3a68; }');
+  H.Add('<div class="big">');
+  H.Esc('פורים שמח · Purim ' + IntToStr(ASeason.HebYear));
+  H.Add('</div><h1>');
+  H.Esc(ASeason.Synagogue + ' · Mishloach Manot');
+  H.Line('</h1>');
+  H.Line('<div class="stats">');
+  H.Line('<div><b>' + IntToStr(Length(Senders)) + '</b>households took part</div>');
+  H.Line('<div><b>' + IntToStr(Length(ASeason.R.Edges)) + '</b>greetings sent</div>');
+  H.Line('<div><b>' + IntToStr(BasketCount(ASeason.R)) + '</b>baskets delivered or shipped</div>');
+  H.Line('<div><b>' + IntToStr(Length(ASeason.Cards)) + '</b>households and groups received</div>');
+  H.Line('</div>');
+  H.Line('<h2>Thank you to everyone who took part</h2><div class="names">');
+  for k := 0 to Names.Count - 1 do
+  begin
+    H.Add('<div dir="auto">');
+    H.Esc(Copy(Names[k], Pos(#1, Names[k]) + 1, MaxInt));
     H.Line('</div>');
-    H.Line('<h2>Thank you to everyone who took part</h2><div class="names">');
-    for k := 0 to Names.Count - 1 do
-    begin
-      H.Add('<div dir="auto">');
-      H.Esc(Copy(Names[k], Pos(#1, Names[k]) + 1, MaxInt));
-      H.Line('</div>');
-    end;
-    for k := 0 to Groups.Count - 1 do
-    begin
-      H.Add('<div dir="auto"><b>');
-      H.Esc(Groups[k]);
-      H.Line('</b></div>');
-    end;
-    H.Line('</div>');
-    if Hidden > 0 then
-    begin
-      H.Add('<p class="muted">');
-      H.Esc(sb(['…and ', Hidden, ' households who preferred not to be listed.']));
-      H.Line('</p>');
-    end;
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
-    Names.Free;
-    Groups.Free;
   end;
+  for k := 0 to Groups.Count - 1 do
+  begin
+    H.Add('<div dir="auto"><b>');
+    H.Esc(Groups[k]);
+    H.Line('</b></div>');
+  end;
+  H.Line('</div>');
+  if Hidden > 0 then
+  begin
+    H.Add('<p class="muted">');
+    H.Esc(sb(['…and ', Hidden, ' households who preferred not to be listed.']));
+    H.Line('</p>');
+  end;
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 procedure Row(H: THtmlOut; const ACaption, AValue: String);
@@ -404,6 +397,7 @@ var
   PaidTotal, Charged, Outstanding: Currency;
   SenderSet: TIntArray;
   Types: TStringList;
+  TypesOwner: specialize TOwned<TStringList>;
   ti: Integer;
 begin
   Recip := 0; Held := 0; Dropped := 0;
@@ -462,23 +456,19 @@ begin
   Row(H, 'Cards printed', IntToStr(Length(ASeason.PrintedCards)));
   Row(H, 'Cards sent by email (no basket)', IntToStr(Length(ASeason.EmailCards)));
   H.Line('</table>');
-  Types := TStringList.Create;
-  try
-    for k := 0 to High(ASeason.Cards) do
-      if ASeason.Cards[k].BasketType <> '' then
-      begin
-        ti := Types.IndexOf(ASeason.Cards[k].BasketType);
-        if ti < 0 then ti := Types.AddObject(ASeason.Cards[k].BasketType, TObject(PtrInt(0)));
-        Types.Objects[ti] := TObject(PtrInt(Types.Objects[ti]) + 1);
-      end;
-    if Types.Count > 0 then
+  Types := TypesOwner.Own(TStringList.Create);
+  for k := 0 to High(ASeason.Cards) do
+    if ASeason.Cards[k].BasketType <> '' then
     begin
-      H.Line('<h3>Baskets by type</h3><table class="list">');
-      for k := 0 to Types.Count - 1 do Row(H, Types[k], IntToStr(PtrInt(Types.Objects[k])));
-      H.Line('</table>');
+      ti := Types.IndexOf(ASeason.Cards[k].BasketType);
+      if ti < 0 then ti := Types.AddObject(ASeason.Cards[k].BasketType, TObject(PtrInt(0)));
+      Types.Objects[ti] := TObject(PtrInt(Types.Objects[ti]) + 1);
     end;
-  finally
-    Types.Free;
+  if Types.Count > 0 then
+  begin
+    H.Line('<h3>Baskets by type</h3><table class="list">');
+    for k := 0 to Types.Count - 1 do Row(H, Types[k], IntToStr(PtrInt(Types.Objects[k])));
+    H.Line('</table>');
   end;
   H.Line('</div><div>');
   H.Line('<h2>Money</h2><table class="list">');
@@ -668,13 +658,10 @@ end;
 procedure SaveText(const AFileName, AText: String);
 var
   FS: TFileStream;
+  FSOwner: specialize TOwned<TFileStream>;
 begin
-  FS := TFileStream.Create(AFileName, fmCreate);
-  try
-    if AText <> '' then FS.WriteBuffer(AText[1], Length(AText));
-  finally
-    FS.Free;
-  end;
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmCreate));
+  if AText <> '' then FS.WriteBuffer(AText[1], Length(AText));
 end;
 
 function SenderName(ASeason: TSeason; AHH, AGroup: Integer): String;
@@ -687,155 +674,150 @@ procedure AddChanges(H: THtmlOut; AData: TManotData; ASeason: TSeason);
 var
   D: TDbf;
   Batches, Reprints, Seen: TStringList;
+  BatchesOwner, ReprintsOwner, SeenOwner: specialize TOwned<TStringList>;
   Key, s: String;
   k, i, Late: Integer;
   Changed: TSeasonCardArray;
 begin
   H.Line('<h1 id="changes" class="pagebreak">Changes and reprints</h1>');
-  Batches := TStringList.Create;
-  Reprints := TStringList.Create;
-  Seen := TStringList.Create;
+  Batches := BatchesOwner.Own(TStringList.Create);
+  Reprints := ReprintsOwner.Own(TStringList.Create);
+  Seen := SeenOwner.Own(TStringList.Create);
+  Seen.Sorted := True;
+  D := AData.OpenReader(tbCardLog);
   try
-    Seen.Sorted := True;
-    D := AData.OpenReader(tbCardLog);
-    try
-      while not D.EOF do
-      begin
-        if D.FieldByName('YEAR').AsInteger = AData.Year then
-        begin
-          s := Format('%.4d', [D.FieldByName('BATCH').AsInteger]);
-          i := Batches.IndexOfName(s);
-          if i < 0 then
-            Batches.Add(s + '=' + FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('PRINTED').AsDateTime) +
-              #9 + D.FieldByName('PRINTEDBY').AsString + #9 + '1')
-          else
-          begin
-            Key := Batches.ValueFromIndex[i];
-            Batches.ValueFromIndex[i] := Copy(Key, 1, LastDelimiter(#9, Key)) +
-              IntToStr(StrToIntDef(Copy(Key, LastDelimiter(#9, Key) + 1, MaxInt), 0) + 1);
-          end;
-          Key := D.FieldByName('CARDKEY').AsString;
-          if Seen.IndexOf(Key) >= 0 then
-            Reprints.Add(D.FieldByName('RECIPIENT').AsString + #9 + D.FieldByName('ROUTECODE').AsString +
-              #9 + FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('PRINTED').AsDateTime) + #9 +
-              IntToStr(D.FieldByName('SENDERS').AsInteger) + #9 + IntToStr(D.FieldByName('BATCH').AsInteger))
-          else
-            Seen.Add(Key);
-        end;
-        D.Next;
-      end;
-    finally
-      D.Free;
-    end;
-    Batches.Sort;
-    H.Line('<h2>Final print runs</h2>');
-    if Batches.Count = 0 then
-      H.Line('<p class="muted">No cards were printed as final from manot this season.</p>')
-    else
+    while not D.EOF do
     begin
-      H.Line('<table class="list small"><thead><tr><th>Batch</th><th>Printed</th><th>By</th>' +
-        '<th class="num">Cards</th></tr></thead><tbody>');
-      for k := 0 to Batches.Count - 1 do
+      if D.FieldByName('YEAR').AsInteger = AData.Year then
       begin
-        s := Batches.ValueFromIndex[k];
-        H.Add('<tr><td>' + IntToStr(StrToIntDef(Batches.Names[k], 0)) + '</td><td>');
-        H.Esc(Copy(s, 1, Pos(#9, s) - 1));
-        Delete(s, 1, Pos(#9, s));
-        H.Add('</td><td>');
-        H.Esc(Copy(s, 1, Pos(#9, s) - 1));
-        Delete(s, 1, Pos(#9, s));
-        H.Line('</td><td class="num">' + HtmlEsc(s) + '</td></tr>');
-      end;
-      H.Line('</tbody></table>');
-    end;
-    H.Add('<h2>');
-    H.Esc(sb(['Cards reprinted after corrections · ', Reprints.Count]));
-    H.Line('</h2>');
-    if Reprints.Count = 0 then H.Line('<p class="muted">None.</p>')
-    else
-    begin
-      H.Line('<table class="list small"><thead><tr><th>Recipient</th><th>Code</th>' +
-        '<th>Reprinted</th><th class="num">Names</th><th class="num">Batch</th></tr></thead><tbody>');
-      for k := 0 to Reprints.Count - 1 do
-      begin
-        s := Reprints[k];
-        H.Add('<tr>');
-        for i := 1 to 5 do
+        s := Format('%.4d', [D.FieldByName('BATCH').AsInteger]);
+        i := Batches.IndexOfName(s);
+        if i < 0 then
+          Batches.Add(s + '=' + FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('PRINTED').AsDateTime) +
+            #9 + D.FieldByName('PRINTEDBY').AsString + #9 + '1')
+        else
         begin
-          if i >= 4 then H.Add('<td class="num">') else H.Add('<td dir="auto">');
-          if Pos(#9, s) > 0 then
-          begin
-            H.Esc(Copy(s, 1, Pos(#9, s) - 1));
-            Delete(s, 1, Pos(#9, s));
-          end
-          else
-          begin
-            H.Esc(s);
-            s := '';
-          end;
-          H.Add('</td>');
+          Key := Batches.ValueFromIndex[i];
+          Batches.ValueFromIndex[i] := Copy(Key, 1, LastDelimiter(#9, Key)) +
+            IntToStr(StrToIntDef(Copy(Key, LastDelimiter(#9, Key) + 1, MaxInt), 0) + 1);
         end;
-        H.Line('</tr>');
+        Key := D.FieldByName('CARDKEY').AsString;
+        if Seen.IndexOf(Key) >= 0 then
+          Reprints.Add(D.FieldByName('RECIPIENT').AsString + #9 + D.FieldByName('ROUTECODE').AsString +
+            #9 + FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('PRINTED').AsDateTime) + #9 +
+            IntToStr(D.FieldByName('SENDERS').AsInteger) + #9 + IntToStr(D.FieldByName('BATCH').AsInteger))
+        else
+          Seen.Add(Key);
       end;
-      H.Line('</tbody></table>');
-    end;
-    if Batches.Count > 0 then
-    begin
-      Changed := ChangedCards(AData, ASeason.Cards);
-      H.Add('<h2>');
-      H.Esc(sb(['Cards that changed after their last final print · ', Length(Changed)]));
-      H.Line('</h2>');
-      if Length(Changed) = 0 then
-        H.Line('<p class="muted">None: every card in this record matches what was printed.</p>')
-      else
-      begin
-        H.Line('<p class="muted">These cards differ from the last copy printed as final (a ' +
-          'name, a sender or a route changed afterwards). The cards section shows them as ' +
-          'they are now.</p><ul>');
-        for k := 0 to High(Changed) do
-        begin
-          H.Add('<li dir="auto">');
-          H.Esc(Changed[k].Recipient + ' (' + Changed[k].RouteCode + ')');
-          H.Line('</li>');
-        end;
-        H.Line('</ul>');
-      end;
-    end;
-    // late orders
-    Late := 0;
-    D := AData.OpenReader(tbOrders);
-    try
-      H.Line('<h2>Late orders</h2>');
-      while not D.EOF do
-      begin
-        if (D.FieldByName('YEAR').AsInteger = AData.Year) and D.FieldByName('LATE').AsBoolean and
-          (D.FieldByName('SOURCE').AsString = SRC_EXPLICIT) then
-        begin
-          if Late = 0 then
-            H.Line('<table class="list small"><thead><tr><th>Order</th><th>From</th><th>To</th>' +
-              '<th>Entered</th><th>By</th></tr></thead><tbody>');
-          Inc(Late);
-          H.Add('<tr><td>' + IntToStr(D.FieldByName('ID').AsInteger) + '</td><td dir="auto">');
-          H.Esc(SenderName(ASeason, D.FieldByName('SENDERID').AsInteger, D.FieldByName('SENDGRPID').AsInteger));
-          H.Add('</td><td dir="auto">');
-          H.Esc(SenderName(ASeason, D.FieldByName('RCPTHHID').AsInteger, D.FieldByName('RCPTGRPID').AsInteger));
-          H.Add('</td><td>');
-          H.Esc(FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('ENTERED').AsDateTime));
-          H.Add('</td><td>');
-          H.Esc(D.FieldByName('ENTEREDBY').AsString);
-          H.Line('</td></tr>');
-        end;
-        D.Next;
-      end;
-      if Late > 0 then H.Line('</tbody></table>')
-      else H.Line('<p class="muted">None.</p>');
-    finally
-      D.Free;
+      D.Next;
     end;
   finally
-    Batches.Free;
-    Reprints.Free;
-    Seen.Free;
+    D.Free;
+  end;
+  Batches.Sort;
+  H.Line('<h2>Final print runs</h2>');
+  if Batches.Count = 0 then
+    H.Line('<p class="muted">No cards were printed as final from manot this season.</p>')
+  else
+  begin
+    H.Line('<table class="list small"><thead><tr><th>Batch</th><th>Printed</th><th>By</th>' +
+      '<th class="num">Cards</th></tr></thead><tbody>');
+    for k := 0 to Batches.Count - 1 do
+    begin
+      s := Batches.ValueFromIndex[k];
+      H.Add('<tr><td>' + IntToStr(StrToIntDef(Batches.Names[k], 0)) + '</td><td>');
+      H.Esc(Copy(s, 1, Pos(#9, s) - 1));
+      Delete(s, 1, Pos(#9, s));
+      H.Add('</td><td>');
+      H.Esc(Copy(s, 1, Pos(#9, s) - 1));
+      Delete(s, 1, Pos(#9, s));
+      H.Line('</td><td class="num">' + HtmlEsc(s) + '</td></tr>');
+    end;
+    H.Line('</tbody></table>');
+  end;
+  H.Add('<h2>');
+  H.Esc(sb(['Cards reprinted after corrections · ', Reprints.Count]));
+  H.Line('</h2>');
+  if Reprints.Count = 0 then H.Line('<p class="muted">None.</p>')
+  else
+  begin
+    H.Line('<table class="list small"><thead><tr><th>Recipient</th><th>Code</th>' +
+      '<th>Reprinted</th><th class="num">Names</th><th class="num">Batch</th></tr></thead><tbody>');
+    for k := 0 to Reprints.Count - 1 do
+    begin
+      s := Reprints[k];
+      H.Add('<tr>');
+      for i := 1 to 5 do
+      begin
+        if i >= 4 then H.Add('<td class="num">') else H.Add('<td dir="auto">');
+        if Pos(#9, s) > 0 then
+        begin
+          H.Esc(Copy(s, 1, Pos(#9, s) - 1));
+          Delete(s, 1, Pos(#9, s));
+        end
+        else
+        begin
+          H.Esc(s);
+          s := '';
+        end;
+        H.Add('</td>');
+      end;
+      H.Line('</tr>');
+    end;
+    H.Line('</tbody></table>');
+  end;
+  if Batches.Count > 0 then
+  begin
+    Changed := ChangedCards(AData, ASeason.Cards);
+    H.Add('<h2>');
+    H.Esc(sb(['Cards that changed after their last final print · ', Length(Changed)]));
+    H.Line('</h2>');
+    if Length(Changed) = 0 then
+      H.Line('<p class="muted">None: every card in this record matches what was printed.</p>')
+    else
+    begin
+      H.Line('<p class="muted">These cards differ from the last copy printed as final (a ' +
+        'name, a sender or a route changed afterwards). The cards section shows them as ' +
+        'they are now.</p><ul>');
+      for k := 0 to High(Changed) do
+      begin
+        H.Add('<li dir="auto">');
+        H.Esc(Changed[k].Recipient + ' (' + Changed[k].RouteCode + ')');
+        H.Line('</li>');
+      end;
+      H.Line('</ul>');
+    end;
+  end;
+  // late orders
+  Late := 0;
+  D := AData.OpenReader(tbOrders);
+  try
+    H.Line('<h2>Late orders</h2>');
+    while not D.EOF do
+    begin
+      if (D.FieldByName('YEAR').AsInteger = AData.Year) and D.FieldByName('LATE').AsBoolean and
+        (D.FieldByName('SOURCE').AsString = SRC_EXPLICIT) then
+      begin
+        if Late = 0 then
+          H.Line('<table class="list small"><thead><tr><th>Order</th><th>From</th><th>To</th>' +
+            '<th>Entered</th><th>By</th></tr></thead><tbody>');
+        Inc(Late);
+        H.Add('<tr><td>' + IntToStr(D.FieldByName('ID').AsInteger) + '</td><td dir="auto">');
+        H.Esc(SenderName(ASeason, D.FieldByName('SENDERID').AsInteger, D.FieldByName('SENDGRPID').AsInteger));
+        H.Add('</td><td dir="auto">');
+        H.Esc(SenderName(ASeason, D.FieldByName('RCPTHHID').AsInteger, D.FieldByName('RCPTGRPID').AsInteger));
+        H.Add('</td><td>');
+        H.Esc(FormatDateTime('yyyy-mm-dd hh:nn', D.FieldByName('ENTERED').AsDateTime));
+        H.Add('</td><td>');
+        H.Esc(D.FieldByName('ENTEREDBY').AsString);
+        H.Line('</td></tr>');
+      end;
+      D.Next;
+    end;
+    if Late > 0 then H.Line('</tbody></table>')
+    else H.Line('<p class="muted">None.</p>');
+  finally
+    D.Free;
   end;
 end;
 
@@ -913,15 +895,29 @@ end;
 procedure AddSenders(H: THtmlOut; ASeason: TSeason);
 var
   Keys: TStringList;
+  KeysOwner: specialize TOwned<TStringList>;
   k, i: Integer;
   Key: String;
   E: TGiftEdge;
   Lists: array of TStringList;
   ci: Integer;
 begin
-  Keys := TStringList.Create;
+  Keys := KeysOwner.Own(TStringList.Create);
+  // sort key + #1 + sender key -> index into Lists
+  for k := 0 to High(ASeason.R.Edges) do
+  begin
+    E := ASeason.R.Edges[k];
+    if E.SenderHH > 0 then
+      Key := ASeason.Info(E.SenderHH).SortKey + #1 + 'h' + IntToStr(E.SenderHH)
+    else
+      Key := UTF8UpperCase(ASeason.Data.GroupName(E.SenderGroup)) + #1 + 'g' + IntToStr(E.SenderGroup);
+    if Keys.IndexOf(Key) < 0 then Keys.Add(Key);
+  end;
+  Keys.Sort;
+  Lists := nil;
+  SetLength(Lists, Keys.Count);
+  for i := 0 to Keys.Count - 1 do Lists[i] := TStringList.Create;
   try
-    // sort key + #1 + sender key -> index into Lists
     for k := 0 to High(ASeason.R.Edges) do
     begin
       E := ASeason.R.Edges[k];
@@ -929,62 +925,45 @@ begin
         Key := ASeason.Info(E.SenderHH).SortKey + #1 + 'h' + IntToStr(E.SenderHH)
       else
         Key := UTF8UpperCase(ASeason.Data.GroupName(E.SenderGroup)) + #1 + 'g' + IntToStr(E.SenderGroup);
-      if Keys.IndexOf(Key) < 0 then Keys.Add(Key);
-    end;
-    Keys.Sort;
-    Lists := nil;
-    SetLength(Lists, Keys.Count);
-    for i := 0 to Keys.Count - 1 do Lists[i] := TStringList.Create;
-    try
-      for k := 0 to High(ASeason.R.Edges) do
+      i := Keys.IndexOf(Key);
+      if E.RcptHH > 0 then ci := ASeason.CardIndex('h' + IntToStr(E.RcptHH))
+      else ci := ASeason.CardIndex('g' + IntToStr(E.RcptGroup));
+      if ci >= 0 then
       begin
-        E := ASeason.R.Edges[k];
-        if E.SenderHH > 0 then
-          Key := ASeason.Info(E.SenderHH).SortKey + #1 + 'h' + IntToStr(E.SenderHH)
+        if E.Source = SRC_RECIPROCAL then
+          Lists[i].Add(ASeason.Cards[ci].Recipient + ' (' + ASeason.Cards[ci].RouteCode + ', reciprocal)')
         else
-          Key := UTF8UpperCase(ASeason.Data.GroupName(E.SenderGroup)) + #1 + 'g' + IntToStr(E.SenderGroup);
-        i := Keys.IndexOf(Key);
-        if E.RcptHH > 0 then ci := ASeason.CardIndex('h' + IntToStr(E.RcptHH))
-        else ci := ASeason.CardIndex('g' + IntToStr(E.RcptGroup));
-        if ci >= 0 then
-        begin
-          if E.Source = SRC_RECIPROCAL then
-            Lists[i].Add(ASeason.Cards[ci].Recipient + ' (' + ASeason.Cards[ci].RouteCode + ', reciprocal)')
-          else
-            Lists[i].Add(ASeason.Cards[ci].Recipient + ' (' + ASeason.Cards[ci].RouteCode + ')');
-        end;
+          Lists[i].Add(ASeason.Cards[ci].Recipient + ' (' + ASeason.Cards[ci].RouteCode + ')');
       end;
-      H.Line('<h1 id="senders" class="pagebreak">Sender cross-reference</h1>');
-      H.Line('<p class="sub">Who each household (or sending group) sent to, with the ' +
-        'recipient''s route code. Reciprocal gifts added by manot are marked.</p>');
-      H.Line('<table class="list small"><thead><tr><th style="width:30%">Sender</th>' +
-        '<th class="num">Gifts</th><th>Sent to</th></tr></thead><tbody>');
-      for i := 0 to Keys.Count - 1 do
-      begin
-        if (i > 0) and (i mod (CHUNK_ROWS div 2) = 0) then
-          H.Line('</tbody></table><table class="list small"><thead><tr><th style="width:30%">' +
-            'Sender</th><th class="num">Gifts</th><th>Sent to</th></tr></thead><tbody>');
-        Lists[i].Sort;
-        Key := Copy(Keys[i], Pos(#1, Keys[i]) + 1, MaxInt);
-        H.Add('<tr><td dir="auto"><b>');
-        if Key[1] = 'h' then H.Esc(SenderName(ASeason, StrToInt(Copy(Key, 2, MaxInt)), 0))
-        else H.Esc(SenderName(ASeason, 0, StrToInt(Copy(Key, 2, MaxInt))) + ' (group)');
-        H.Add('</b></td><td class="num">' + IntToStr(Lists[i].Count) + '</td><td dir="auto">');
-        for k := 0 to Lists[i].Count - 1 do
-        begin
-          if k > 0 then H.Add(' · ');
-          H.Add('<bdi>');
-          H.Esc(Lists[i][k]);
-          H.Add('</bdi>');
-        end;
-        H.Line('</td></tr>');
-      end;
-      H.Line('</tbody></table>');
-    finally
-      for i := 0 to High(Lists) do Lists[i].Free;
     end;
+    H.Line('<h1 id="senders" class="pagebreak">Sender cross-reference</h1>');
+    H.Line('<p class="sub">Who each household (or sending group) sent to, with the ' +
+      'recipient''s route code. Reciprocal gifts added by manot are marked.</p>');
+    H.Line('<table class="list small"><thead><tr><th style="width:30%">Sender</th>' +
+      '<th class="num">Gifts</th><th>Sent to</th></tr></thead><tbody>');
+    for i := 0 to Keys.Count - 1 do
+    begin
+      if (i > 0) and (i mod (CHUNK_ROWS div 2) = 0) then
+        H.Line('</tbody></table><table class="list small"><thead><tr><th style="width:30%">' +
+          'Sender</th><th class="num">Gifts</th><th>Sent to</th></tr></thead><tbody>');
+      Lists[i].Sort;
+      Key := Copy(Keys[i], Pos(#1, Keys[i]) + 1, MaxInt);
+      H.Add('<tr><td dir="auto"><b>');
+      if Key[1] = 'h' then H.Esc(SenderName(ASeason, StrToInt(Copy(Key, 2, MaxInt)), 0))
+      else H.Esc(SenderName(ASeason, 0, StrToInt(Copy(Key, 2, MaxInt))) + ' (group)');
+      H.Add('</b></td><td class="num">' + IntToStr(Lists[i].Count) + '</td><td dir="auto">');
+      for k := 0 to Lists[i].Count - 1 do
+      begin
+        if k > 0 then H.Add(' · ');
+        H.Add('<bdi>');
+        H.Esc(Lists[i][k]);
+        H.Add('</bdi>');
+      end;
+      H.Line('</td></tr>');
+    end;
+    H.Line('</tbody></table>');
   finally
-    Keys.Free;
+    for i := 0 to High(Lists) do Lists[i].Free;
   end;
 end;
 
@@ -993,48 +972,42 @@ function MasterHTML(AData: TManotData; ASeason: TSeason; const D: TCardDesign;
   AIncludeTables: Boolean): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
   Cfg: String;
 begin
-  H := THtmlOut.Create;
-  try
-    Cfg := CardsScriptConfig(D, crmArchive) + ' window.MANOT_CFG.areaW = 7.5; window.MANOT_CFG.areaH = 9.5;';
-    ReportHead(H, sb(['manot master record · Purim ', ASeason.Year]), AStamp, ppLetter,
-      CardsCSS(AData, D, crmArchive, 0, 0) + LineEnding + ArchiveCSS, True, Cfg);
-    AddCover(H, AData, ASeason, AStamp, ASnapshotSHA, AChecksums, AIncludeTables);
-    H.Line('<h1 id="cards" class="pagebreak">Every card as printed</h1>');
-    H.Add('<p class="sub">');
-    H.Esc(sb(['Design "', D.Name, '", ', D.Layout, ' per sheet, shown four to a page in packing ',
-      'order. Emailed cards (no basket) follow the printed ones.']));
-    H.Line('</p>');
-    H.Line('<div id="pool">');
-    AddCardsMarkup(H, AData, ASeason, D, ASeason.PrintedCards, AOutDir);
-    AddCardsMarkup(H, AData, ASeason, D, ASeason.EmailCards, AOutDir);
-    H.Line('</div><div id="sheets"></div><pre id="fitreport"></pre>');
-    AddIndex(H, ASeason);
-    AddSenders(H, ASeason);
-    AddReciprocity(H, ASeason);
-    AddChanges(H, AData, ASeason);
-    if AIncludeTables then AddTables(H, AData, nil);
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
-  end;
+  H := HOwner.Own(THtmlOut.Create);
+  Cfg := CardsScriptConfig(D, crmArchive) + ' window.MANOT_CFG.areaW = 7.5; window.MANOT_CFG.areaH = 9.5;';
+  ReportHead(H, sb(['manot master record · Purim ', ASeason.Year]), AStamp, ppLetter,
+    CardsCSS(AData, D, crmArchive, 0, 0) + LineEnding + ArchiveCSS, True, Cfg);
+  AddCover(H, AData, ASeason, AStamp, ASnapshotSHA, AChecksums, AIncludeTables);
+  H.Line('<h1 id="cards" class="pagebreak">Every card as printed</h1>');
+  H.Add('<p class="sub">');
+  H.Esc(sb(['Design "', D.Name, '", ', D.Layout, ' per sheet, shown four to a page in packing ',
+    'order. Emailed cards (no basket) follow the printed ones.']));
+  H.Line('</p>');
+  H.Line('<div id="pool">');
+  AddCardsMarkup(H, AData, ASeason, D, ASeason.PrintedCards, AOutDir);
+  AddCardsMarkup(H, AData, ASeason, D, ASeason.EmailCards, AOutDir);
+  H.Line('</div><div id="sheets"></div><pre id="fitreport"></pre>');
+  AddIndex(H, ASeason);
+  AddSenders(H, ASeason);
+  AddReciprocity(H, ASeason);
+  AddChanges(H, AData, ASeason);
+  if AIncludeTables then AddTables(H, AData, nil);
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 function TablesHTML(AData: TManotData; const AStamp: String): String;
 var
   H: THtmlOut;
+  HOwner: specialize TOwned<THtmlOut>;
 begin
-  H := THtmlOut.Create;
-  try
-    ReportHead(H, sb(['manot tables · Purim ', AData.Year]), AStamp, ppLetter, ArchiveCSS);
-    AddTables(H, AData, nil);
-    ReportFoot(H);
-    Result := H.Text;
-  finally
-    H.Free;
-  end;
+  H := HOwner.Own(THtmlOut.Create);
+  ReportHead(H, sb(['manot tables · Purim ', AData.Year]), AStamp, ppLetter, ArchiveCSS);
+  AddTables(H, AData, nil);
+  ReportFoot(H);
+  Result := H.Text;
 end;
 
 function BuildArchive(AData: TManotData; const ABrowser: String; const AOptions: TArchiveOptions;
