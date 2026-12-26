@@ -35,6 +35,8 @@
 #        --no-msix): the win64 manot.exe with fonts/ and assets/, unsigned
 #        (the Store signs it on ingestion);
 #      * manot-<version>-SHA256SUMS.txt, checked with sha256sum -c.
+#   4. Puts the new file names into the download table of src/README.md.
+#      A package left out (--no-win32, ...) keeps its old name there.
 #
 # The version is manot.lpi's (Project Options > Version Info), as
 # major.minor.revision.build; each manot.exe's version resource is checked
@@ -78,6 +80,43 @@ OUT="$SRC/releases"
 die() { printf '%s\n' "$@" >&2; exit 1; }
 note() { printf 'NOTE: %s\n' "$*"; }
 warn() { printf 'WARNING: %s\n' "$*" >&2; }
+
+# Puts the names of the release files $2... into README $1, each in place
+# of the same file's name from an earlier version (NAME-1.2.3.0-win64.zip).
+# Only file names are touched, so version numbers in ordinary
+# text, such as "before 1.0.10", stay as they are. Prints the changed
+# lines.
+update_readme() {
+    local readme="$1" new f suffix ver='[0-9]+(\.[0-9]+)+'
+    local -a edits=()
+    shift
+    [[ -f "$readme" ]] || { warn "$readme not found -- no version numbers updated."; return 0; }
+    for f in "$@"; do
+        suffix="$(sed -E "s/^manot-$ver(\+$ver)?//" <<< "$f")"
+        edits+=(-e "s/manot-$ver(\+$ver)?${suffix//./\\.}/$f/g")
+    done
+    grep -qE "manot-$ver" -- "$readme" \
+        || warn "$readme names no release files -- nothing to update there."
+    new="$(mktemp)"
+    sed -E "${edits[@]}" -- "$readme" > "$new" || { rm -f -- "$new"; die "Could not update $readme."; }
+    if cmp -s -- "$readme" "$new"; then
+        echo "$readme already names these files."
+    else
+        diff -- "$readme" "$new" | grep '^>' | cut -c1-110 || true
+        # Copied over, not moved: that keeps the file's permissions.
+        cat -- "$new" > "$readme"
+    fi
+    rm -f -- "$new"
+}
+
+# Warns about each release file README $1 names that is not in folder $2.
+check_readme() {
+    local f
+    [[ -f "$1" ]] || return 0
+    while IFS= read -r f; do
+        [[ -f "$2/$f" ]] || warn "$1 names $f, which is not in $2."
+    done < <(grep -oE 'manot-[0-9]+(\.[0-9]+)+[-+A-Za-z0-9_.]*[A-Za-z0-9]' -- "$1" | sort -u)
+}
 
 SORT=1
 BUILD=1
@@ -598,3 +637,10 @@ echo "===== Created in $OUT ====="
 for F in "${OUTPUTS[@]}" "$SUMS"; do
     printf '  %-45s %s\n' "$F" "$(du -h -- "$OUT/$F" | cut -f1)"
 done
+echo
+
+# ---- README ----------------------------------------------------------------------
+
+echo "===== Updating $SRC/README.md ====="
+update_readme "$SRC/README.md" "${OUTPUTS[@]}" "$SUMS"
+check_readme "$SRC/README.md" "$OUT"
