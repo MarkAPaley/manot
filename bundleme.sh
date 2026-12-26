@@ -6,7 +6,8 @@
 #   1. Sorts the source: pasmembersort --sync-impl --in-place on src/*.pas
 #      (class members alphabetized, method bodies gathered per class; it
 #      only writes a file after checking that it holds exactly the same
-#      code, merely rearranged). manot is not in git, so first every
+#      code, merely rearranged), and formats them and manot.lpr with the
+#      Jedi Code Formatter (jcf), see JCF_SETTINGS below. manot is not in git, so first every
 #      *.pas, *.lpr and *.lfm is saved to ../backups/manot-src-<time>.tar.gz
 #      (the 20 newest are kept). --no-sort skips this step.
 #   2. Builds with lazbuild, two passes each for whole-program optimisation
@@ -76,6 +77,11 @@ set -euo pipefail
 SRC="$(cd -- "$(dirname -- "$0")" && pwd)"
 TOP="$(cd -- "$SRC/.." && pwd)"
 OUT="$SRC/releases"
+# The Jedi Code Formatter settings the sources are formatted with after
+# sorting: one file for all the projects, kept in filey's repository.
+# JCF_SETTINGS names another. Without it (or without the jcf program)
+# pasmembersort only sorts, and says so.
+JCF_SETTINGS="${JCF_SETTINGS:-$SRC/../../filey/main/src/jcfsettings.jcf}"
 
 die() { printf '%s\n' "$@" >&2; exit 1; }
 note() { printf 'NOTE: %s\n' "$*"; }
@@ -132,7 +138,7 @@ for ARG in "$@"; do
         --no-msix) NO_MSIX=1 ;;
         -h|--help)
             echo "Usage: bash $0 [--no-sort] [--no-build] [--no-win32] [--no-installer] [--no-msix]"
-            echo "  --no-sort   don't sort the source with pasmembersort first"
+            echo "  --no-sort   don't sort and format the source with pasmembersort first"
             echo "  --no-build  package the programs already in src/bin, don't build them"
             echo "  --no-win32  no 32-bit Windows build, zip or installer"
             echo "  --no-installer  no Windows installers (Inno Setup under Wine)"
@@ -297,8 +303,9 @@ if (( SORT )); then
         || die "Could not save the sources to $BACKUP -- nothing sorted."
     # The 20 newest backups are kept.
     ls -1t -- "$BACKUPS"/manot-src-*.tar.gz 2>/dev/null | tail -n +21 | while read -r F; do rm -f -- "$F"; done
-    echo "===== Sorting members with pasmembersort (sources saved in $BACKUP) ====="
-    ( cd -- "$SRC" && pasmembersort --sync-impl --in-place *.pas ) \
+    echo "===== Sorting and formatting with pasmembersort (sources saved in $BACKUP) ====="
+    ( cd -- "$SRC" && pasmembersort --sync-impl --in-place \
+            "--jcf-settings=$JCF_SETTINGS" *.pas *.lpr ) \
         || die "pasmembersort failed (see its messages above); the sources are in $BACKUP."
     echo
 fi
