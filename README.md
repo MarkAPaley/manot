@@ -293,6 +293,11 @@ modes, and packages the downloads above into `src/releases`:
 
     bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32]
                          [--no-installer] [--no-msix]
+    bash src/bundleme.sh --format-only [--dry-run]
+
+`--format-only` only sorts and formats the sources. A version that is already
+tagged is not built again, as that would overwrite the published files' local
+copies: raise the version first, or add `--rebuild-published`.
 
 Its header lists the tools it needs. Besides lazbuild and the Windows
 cross-compilers, the Linux build needs **libQt6Pas** (Lazarus's bridge to

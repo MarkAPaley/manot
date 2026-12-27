@@ -72,6 +72,9 @@
 #
 # Usage: bash src/bundleme.sh [--no-sort] [--no-build] [--no-win32]
 #                             [--no-installer] [--no-msix]
+#        bash src/bundleme.sh --format-only [--dry-run]   (build nothing)
+# It stops before changing anything if the version is already tagged, here
+# or on GitHub (--rebuild-published builds it anyway).
 
 set -euo pipefail
 SRC="$(cd -- "$(dirname -- "$0")" && pwd)"
@@ -79,8 +82,7 @@ TOP="$(cd -- "$SRC/.." && pwd)"
 OUT="$SRC/releases"
 # The Jedi Code Formatter settings the sources are formatted with after
 # sorting: one file for all the projects, kept in filey's repository.
-# JCF_SETTINGS names another. Without it (or without the jcf program)
-# pasmembersort only sorts, and says so.
+# JCF_SETTINGS names another.
 JCF_SETTINGS="${JCF_SETTINGS:-$SRC/../../filey/main/src/jcfsettings.jcf}"
 
 die() { printf '%s\n' "$@" >&2; exit 1; }
@@ -129,6 +131,10 @@ BUILD=1
 NO_WIN32=0
 NO_INSTALLER=0
 NO_MSIX=0
+FORMAT_ONLY=0
+REBUILD=0
+CHECK_VERSION=0
+DRY=0
 for ARG in "$@"; do
     case "$ARG" in
         --no-sort) SORT=0 ;;
@@ -136,17 +142,27 @@ for ARG in "$@"; do
         --no-win32) NO_WIN32=1 ;;
         --no-installer) NO_INSTALLER=1 ;;
         --no-msix) NO_MSIX=1 ;;
+        --format-only) FORMAT_ONLY=1 ;;
+        --rebuild-published) REBUILD=1 ;;
+        --check-version) CHECK_VERSION=1 ;;
+        --dry-run) DRY=1 ;;
         -h|--help)
             echo "Usage: bash $0 [--no-sort] [--no-build] [--no-win32] [--no-installer] [--no-msix]"
+            echo "       bash $0 --format-only [--dry-run]"
             echo "  --no-sort   don't sort and format the source with pasmembersort first"
             echo "  --no-build  package the programs already in src/bin, don't build them"
             echo "  --no-win32  no 32-bit Windows build, zip or installer"
             echo "  --no-installer  no Windows installers (Inno Setup under Wine)"
             echo "  --no-msix   no Microsoft Store MSIX package"
+            echo "  --format-only only sort and format the sources, in place; build nothing"
+            echo "  --dry-run   with --format-only: show what would change, change nothing"
+            echo "  --rebuild-published build even if this version is already tagged"
+            echo "  --check-version print the version and whether it is tagged, and stop"
             exit 0 ;;
         *) die "Unknown option: $ARG (try --help)" ;;
     esac
 done
+if (( DRY && ! FORMAT_ONLY )); then die "--dry-run only goes with --format-only."; fi
 
 # ---- Helpers (from filey's bundleme.sh) -------------------------------------
 
@@ -278,6 +294,65 @@ lazbuild_mode() {
         || { tail -30 "$log" >&2; die "lazbuild \"$1\" failed (see $log)."; }
 }
 
+SKIP_HINT=", or use --no-sort"
+
+# ---- Formatting and published versions ------------------------------------------
+# The functions from here to "end of the shared part" are the same in the
+# bundleme.sh of filey, manot, myfi, OpenWP and pasmembersort.
+
+# Finds pasmembersort (as SORTER) and checks that it can format: without
+# jcf or its settings it would only sort, so that stops the script.
+need_formatter() {
+    SORTER="${PASMEMBERSORT:-$(command -v pasmembersort || true)}"
+    if [[ -z "$SORTER" && -x "$HOME/.local/bin/pasmembersort" ]]; then
+        SORTER="$HOME/.local/bin/pasmembersort"
+    fi
+    [[ -n "$SORTER" && -x "$SORTER" ]] \
+        || die "pasmembersort not found (put it in ~/.local/bin, or set PASMEMBERSORT)$SKIP_HINT."
+    SORTER="$(readlink -f -- "$SORTER")"
+    command -v jcf >/dev/null 2>&1 \
+        || die "The Jedi Code Formatter (jcf) is not on the PATH, so the sources can't be formatted$SKIP_HINT."
+    [[ -f "$JCF_SETTINGS" ]] \
+        || die "No JCF settings file $JCF_SETTINGS (set JCF_SETTINGS)$SKIP_HINT."
+    JCF_SETTINGS="$(readlink -f -- "$JCF_SETTINGS")"
+}
+
+# Reads tags or versions, one a line, and drops a leading v and trailing
+# .0 parts, so that v1.0.13 and 1.0.13.0 compare as the same version.
+plain_version() { sed -E 's/^v//; s/(\.0+)+$//'; }
+
+# Prints whether version $2 is tagged in git repository $1 or on one of its
+# remotes: "tagged", "untagged", or "unknown" if a remote didn't answer.
+tag_status() {
+    local want remote out answer=untagged
+    want="$(plain_version <<< "$2")"
+    out="$(git -C "$1" tag 2>/dev/null)" || answer=unknown
+    if plain_version <<< "$out" | grep -xF -- "$want" >/dev/null; then echo tagged; return 0; fi
+    for remote in $(git -C "$1" remote 2>/dev/null || true); do
+        if out="$(GIT_TERMINAL_PROMPT=0 timeout 15 git -C "$1" ls-remote --tags --refs "$remote" 2>/dev/null)"; then
+            if sed 's#.*refs/tags/##' <<< "$out" | plain_version | grep -xF -- "$want" >/dev/null; then
+                echo tagged; return 0
+            fi
+        else
+            answer=unknown
+        fi
+    done
+    echo "$answer"
+}
+
+# Stops if version $2 is tagged in repository $1: its files are published,
+# and new ones under the same names would not match them.
+refuse_published() {
+    if (( REBUILD )); then return 0; fi
+    case "$(tag_status "$1" "$2")" in
+        tagged) die "Version $2 is already tagged, so its files are published. Nothing was built." \
+            "Raise the version first, or add --rebuild-published to overwrite the local files." ;;
+        unknown) echo "WARNING: could not check every remote for a tag of version $2." >&2 ;;
+    esac
+}
+
+# ---- end of the shared part ----
+
 # ---- Version -----------------------------------------------------------------
 
 VERSION="$(lpi_number MajorVersionNr).$(lpi_number MinorVersionNr).$(lpi_number RevisionNr).$(lpi_number BuildNr)"
@@ -287,28 +362,39 @@ if [[ "$MANOT_VERSION" != "$V_MAJ.$V_MIN"* ]]; then
     warn "manot.lpi's version is $VERSION, but uMain's MANOT_VERSION (the About box) is" \
          "\"$MANOT_VERSION\" -- make them agree."
 fi
+if (( CHECK_VERSION )); then echo "$VERSION $(tag_status "$SRC" "$VERSION")"; exit 0; fi
 echo "===== manot $VERSION ====="
 echo
 
 # ---- 1. Sort the source --------------------------------------------------------
 
-if (( SORT )); then
-    command -v pasmembersort >/dev/null 2>&1 \
-        || die "pasmembersort is not on the PATH (put it in ~/.local/bin), or use --no-sort."
-    BACKUPS="$TOP/backups"
-    mkdir -p -- "$BACKUPS"
-    STAMP="$(date +%Y-%m-%d_%H%M%S)"
-    BACKUP="$BACKUPS/manot-src-$STAMP.tar.gz"
-    ( cd -- "$SRC" && tar czf "$BACKUP" -- *.pas *.lpr *.lfm ) \
-        || die "Could not save the sources to $BACKUP -- nothing sorted."
-    # The 20 newest backups are kept.
-    ls -1t -- "$BACKUPS"/manot-src-*.tar.gz 2>/dev/null | tail -n +21 | while read -r F; do rm -f -- "$F"; done
-    echo "===== Sorting and formatting with pasmembersort (sources saved in $BACKUP) ====="
-    ( cd -- "$SRC" && pasmembersort --sync-impl --in-place \
-            "--jcf-settings=$JCF_SETTINGS" *.pas *.lpr ) \
-        || die "pasmembersort failed (see its messages above); the sources are in $BACKUP."
+# Sorts and formats the sources in place, after saving them; with
+# --dry-run, only reports.
+format_sources() {
+    local mode=--in-place
+    need_formatter
+    if (( DRY )); then
+        mode=--dry-run
+        echo "===== Sorting and formatting with pasmembersort ====="
+    else
+        BACKUPS="$TOP/backups"
+        mkdir -p -- "$BACKUPS"
+        STAMP="$(date +%Y-%m-%d_%H%M%S)"
+        BACKUP="$BACKUPS/manot-src-$STAMP.tar.gz"
+        ( cd -- "$SRC" && tar czf "$BACKUP" -- *.pas *.lpr *.lfm ) \
+            || die "Could not save the sources to $BACKUP -- nothing sorted."
+        # The 20 newest backups are kept.
+        ls -1t -- "$BACKUPS"/manot-src-*.tar.gz 2>/dev/null | tail -n +21 | while read -r F; do rm -f -- "$F"; done
+        echo "===== Sorting and formatting with pasmembersort (sources saved in $BACKUP) ====="
+    fi
+    ( cd -- "$SRC" && "$SORTER" --sync-impl "$mode" "--jcf-settings=$JCF_SETTINGS" *.pas *.lpr ) \
+        || die "pasmembersort failed (see its messages above)${BACKUP:+; the sources are in $BACKUP}."
     echo
-fi
+}
+
+if (( FORMAT_ONLY )); then format_sources; exit 0; fi
+refuse_published "$SRC" "$VERSION"
+if (( SORT )); then format_sources; fi
 
 # ---- 2. Build ------------------------------------------------------------------
 
