@@ -7,6 +7,7 @@ lib/
 /releases/
 /AppDir/
 /store-listing/
+/store-listing-archive/
 
 # An old build that once landed next to the sources
 /manot
