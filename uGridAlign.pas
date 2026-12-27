@@ -34,10 +34,11 @@ interface
 uses
   Classes, SysUtils, Graphics, Grids;
 
-procedure AlignNumberCells(AGrid: TStringGrid; const AColumns: array of Integer);
+procedure AlignNumberCells(AGrid: TStringGrid;
+  const AColumns: array of Integer);
 procedure AlignNumberCells(AGrid: TStringGrid);
 // A number or sum for a list: a zero shows as "-".
-function GridMoney(const AValue: Currency; const ASymbol: String): String;
+function GridMoney(const AValue: currency; const ASymbol: String): String;
 function GridNumber(AValue: Integer): String;
 // True for a number or a sum of money, not for a date, a time or a name.
 function IsNumberText(const s: String): Boolean;
@@ -53,13 +54,15 @@ type
   // -1 for all of them.
   TGridAligner = class(TComponent)
   public
-    procedure Prepare(Sender: TObject; aCol, aRow: Integer; aState: TGridDrawState);
+    procedure Prepare(Sender: TObject; aCol, aRow: Integer;
+      aState: TGridDrawState);
   end;
 
 var
   Aligner: TGridAligner = nil;
 
-procedure TGridAligner.Prepare(Sender: TObject; aCol, aRow: Integer; aState: TGridDrawState);
+procedure TGridAligner.Prepare(Sender: TObject; aCol, aRow: Integer;
+  aState: TGridDrawState);
 var
   G: TStringGrid;
   TS: TTextStyle;
@@ -84,7 +87,7 @@ begin
   G.Canvas.TextStyle := TS;
 end;
 
-function GridMoney(const AValue: Currency; const ASymbol: String): String;
+function GridMoney(const AValue: currency; const ASymbol: String): String;
 begin
   if AValue = 0 then Result := '-' else Result := MoneyStr(AValue, ASymbol);
 end;
@@ -100,7 +103,8 @@ begin
   AGrid.OnPrepareCanvas := @Aligner.Prepare;
 end;
 
-procedure AlignNumberCells(AGrid: TStringGrid; const AColumns: array of Integer);
+procedure AlignNumberCells(AGrid: TStringGrid;
+  const AColumns: array of Integer);
 var
   k: Integer;
   Bits: PtrInt;
@@ -126,13 +130,13 @@ var
 begin
   Result := False;
   Digit := False;
-  for i := 1 to Length(s) do
-    case s[i] of
+  for i := 1 to Length(s) do case s[i] of
       '0'..'9': Digit := True;
       '.', ',', ' ', '$', '(', ')': ;
       '-': if i > 1 then Exit;
-    else
-      if Ord(s[i]) < 128 then Exit; // other currency signs (UTF-8 bytes) pass
+      else
+        if Ord(s[i]) < 128 then Exit;
+        // other currency signs (UTF-8 bytes) pass
     end;
   Result := Digit;
 end;

@@ -62,7 +62,8 @@ const
     'Roth', 'Rubin', 'Sachs', 'Schwartz', 'Shvarts', 'Segal', 'Siegel',
     'Shapiro', 'Silver', 'Singer', 'Stein', 'Stern', 'Strauss', 'Weiss',
     'Weinberg', 'Zucker');
-  HEB_SURNAMES: array[0..7] of String = ('כהן', 'לוי', 'מזרחי', 'פרץ', 'ביטון',
+  HEB_SURNAMES: array[0..7] of String =
+    ('כהן', 'לוי', 'מזרחי', 'פרץ', 'ביטון',
     'אברהם', 'פרידמן', 'שפירא');
   MEN: array[0..17] of String = ('David', 'Michael', 'Daniel', 'Benjamin',
     'Jonathan', 'Samuel', 'Joseph', 'Aaron', 'Ari', 'Eli', 'Noah', 'Adam',
@@ -70,15 +71,21 @@ const
   WOMEN: array[0..17] of String = ('Sarah', 'Rachel', 'Leah', 'Miriam',
     'Rebecca', 'Hannah', 'Esther', 'Naomi', 'Dina', 'Tova', 'Ruth', 'Rivka',
     'Susan', 'Deborah', 'Judith', 'Yael', 'Chaya', 'Elizabeth');
-  HEB_MEN: array[0..3] of String = ('יעקב', 'משה', 'דוד', 'יוסף');
-  HEB_WOMEN: array[0..3] of String = ('שרה', 'רחל', 'לאה', 'מרים');
-  KID_NAMES: array[0..11] of String = ('Ella', 'Max', 'Lily', 'Ethan', 'Maya', 'Noam',
-    'Talia', 'Gabe', 'Shira', 'Eitan', 'Ava', 'Zev');
-  STREETS: array[0..9] of String = ('Maple Ave', 'Oak St', 'Elm St', 'Cedar Ln',
-    'Birch Rd', 'Willow Way', 'Chestnut St', 'Hillcrest Dr', 'Park Pl', 'Sycamore Ct');
-  PETS: array[0..5] of String = ('our dog Biscuit', 'Latke the cat', 'our goldfish',
+  HEB_MEN: array[0..3] of String =
+    ('יעקב', 'משה', 'דוד', 'יוסף');
+  HEB_WOMEN: array[0..3] of String =
+    ('שרה', 'רחל', 'לאה', 'מרים');
+  KID_NAMES: array[0..11] of String =
+    ('Ella', 'Max', 'Lily', 'Ethan', 'Maya', 'Noam', 'Talia',
+    'Gabe', 'Shira', 'Eitan', 'Ava', 'Zev');
+  STREETS: array[0..9] of String =
+    ('Maple Ave', 'Oak St', 'Elm St', 'Cedar Ln', 'Birch Rd',
+    'Willow Way', 'Chestnut St', 'Hillcrest Dr', 'Park Pl', 'Sycamore Ct');
+  PETS: array[0..5] of String =
+    ('our dog Biscuit', 'Latke the cat', 'our goldfish',
     'all our pets', 'Rugelach the dog', 'the bunnies');
-  WINTER: array[0..3] of String = ('Boca Raton|FL|33431', 'Delray Beach|FL|33445',
+  WINTER: array[0..3] of String =
+    ('Boca Raton|FL|33431', 'Delray Beach|FL|33445',
     'Scottsdale|AZ|85251', 'Palm Springs|CA|92262');
   COLLEGES: array[0..3] of String = ('Ann Arbor|MI|48109', 'Madison|WI|53706',
     'Ithaca|NY|14853', 'Waltham|MA|02453');
@@ -108,22 +115,22 @@ end;
 // 0 .. N-1 (N > 0).
 function Rnd(N: Integer): Integer;
 begin
-  Result := Integer(((RngNext shr 32) * QWord(N)) shr 32);
+  Result := integer(((RngNext shr 32) * QWord(N)) shr 32);
 end;
 
 // 0 <= x < 1.
-function RndFloat: Double;
+function RndFloat: double;
 begin
   Result := (RngNext shr 11) * (1.0 / 9007199254740992.0);
 end;
 
 procedure SeedRng(ASeed: Integer);
 begin
-  RngState := QWord(Int64(ASeed));
+  RngState := QWord(int64(ASeed));
 end;
 {$pop}
 
-procedure AddAddress(AData: TManotData; AHHID: Integer; AType: Char;
+procedure AddAddress(AData: TManotData; AHHID: Integer; AType: char;
   const AAddr1, ACity, AState, AZip, AFrom, ATo: String; AForDeliv: Boolean);
 var
   A: TAccessDbf;
@@ -146,7 +153,7 @@ begin
 end;
 
 procedure AddGroup(AData: TManotData; AID: Integer; const AName: String;
-  AKind: Char; APrice: Currency; AOneBasket, ACanSend: Boolean);
+  AKind: char; APrice: currency; AOneBasket, ACanSend: Boolean);
 var
   G: TAccessDbf;
 begin
@@ -172,8 +179,8 @@ begin
   M.Post;
 end;
 
-procedure AddPerson(AData: TManotData; AHHID: Integer; const AFirst, ALast,
-  ARole, AEmail: String);
+procedure AddPerson(AData: TManotData; AHHID: Integer;
+  const AFirst, ALast, ARole, AEmail: String);
 var
   P: TAccessDbf;
 begin
@@ -220,21 +227,23 @@ var
   A: TAccessDbf;
   Number, k, si: Integer;
   Street: String;
-  t, Lat, Lon: Double;
+  t, Lat, Lon: double;
 begin
   AData.SetSetting('DEPOTADDR', '1 Temple Way, Springfield, NJ 07001');
-  AData.SetSetting('DEPOTLOC', CssNum6(DEMO_LAT) + ',' + CssNum6(DEMO_LON) + ',' +
-    AddressGeoKey('1 Temple Way, Springfield, NJ 07001', '', '', '', '', ''), 0);
+  AData.SetSetting('DEPOTLOC', CssNum6(DEMO_LAT) + ',' +
+    CssNum6(DEMO_LON) + ',' + AddressGeoKey(
+    '1 Temple Way, Springfield, NJ 07001', '', '', '', '', ''), 0);
   A := AData.Table(tbAddresses);
   A.First;
   while not A.EOF do
   begin
-    if (A.FieldByName('CITY').AsString = 'Springfield') and (A.FieldByName('STATE').AsString = 'NJ') then
+    if (A.FieldByName('CITY').AsString = 'Springfield') and
+      (A.FieldByName('STATE').AsString = 'NJ') then
     begin
       SplitStreet(A.FieldByName('ADDR1').AsString, Number, Street);
       si := -1;
-      for k := 0 to High(STREETS) do
-        if UpperCase(STREETS[k]) = Street then si := k;
+      for k := 0 to High(STREETS) do if UpperCase(STREETS[k]) = Street then
+          si := k;
       t := Max(0, Min(1, (Number - 10) / 900));
       if si < 0 then
       begin
@@ -250,14 +259,16 @@ begin
       else
       begin
         // north-south streets
-        Lon := DEMO_LON + ((si div 2) - 2) * 0.006 + 0.003 + (Number mod 2) * 0.00015;
+        Lon := DEMO_LON + ((si div 2) - 2) * 0.006 + 0.003 +
+          (Number mod 2) * 0.00015;
         Lat := DEMO_LAT - 0.015 + 0.03 * t;
       end;
       A.Edit;
       A.FieldByName('LAT').AsFloat := Lat;
       A.FieldByName('LON').AsFloat := Lon;
       A.FieldByName('GEOSTAT').AsString := 'D';
-      A.FieldByName('GEOKEY').AsString := AddressGeoKey(A.FieldByName('ADDR1').AsString,
+      A.FieldByName('GEOKEY').AsString :=
+        AddressGeoKey(A.FieldByName('ADDR1').AsString,
         A.FieldByName('ADDR2').AsString, A.FieldByName('CITY').AsString,
         A.FieldByName('STATE').AsString, A.FieldByName('ZIP').AsString,
         A.FieldByName('COUNTRY').AsString);
@@ -267,16 +278,18 @@ begin
   end;
 end;
 
-procedure GenerateDemoData(AData: TManotData; AHouseholds: Integer; ASeed: Integer);
+procedure GenerateDemoData(AData: TManotData; AHouseholds: Integer;
+  ASeed: Integer);
 var
   H: TAccessDbf;
   Members, Staff, Senders: TIntArray;
-  i, k, n, r, HHID, Kids, Target: Integer;
-  Last, First1, First2, Legal, Donated, Email, Street, City, State, Zip: String;
+  i, k, N, r, HHID, Kids, Target: Integer;
+  Last, First1, First2, Legal, Donated, Email, Street, City,
+  State, Zip: String;
   Hebrew: Boolean;
-  Owed: array of Currency;
+  Owed: array of currency;
   SeasonStart, Entered: TDateTime;
-  Pay: Currency;
+  Pay: currency;
   Purim: TDateTime;
   B: TAccessDbf;
 
@@ -286,7 +299,7 @@ var
   end;
 
   function NewHousehold(const ALegal, ADonated, AEmail, APhone: String;
-    AType: Char): Integer;
+    AType: char): Integer;
   begin
     H.Append;
     Result := AData.AllocID(tbHousehold);
@@ -303,7 +316,8 @@ var
 
 begin
   if AData.Table(tbHousehold).RecordCount > 0 then
-    raise Exception.Create('Demo data can only be generated into an empty data folder.');
+    raise Exception.Create(
+      'Demo data can only be generated into an empty data folder.');
   SeedRng(ASeed);
   H := AData.Table(tbHousehold);
   Members := nil;
@@ -313,7 +327,8 @@ begin
 
   AData.BeginBulk;
   try
-    AData.SetSetting('SYNAGOGUE', 'Congregation Beth Demo (fictional sample data)');
+    AData.SetSetting('SYNAGOGUE',
+      'Congregation Beth Demo (fictional sample data)');
     AData.SetSetting('DELIVZIPS', '0700');
     AData.SetSetting('PRICEEACH', '5.00');
     AData.SetSetting('RECIPPRICE', '5.00');
@@ -345,49 +360,43 @@ begin
         First2 := Pick(WOMEN);
       end;
 
-      n := Rnd(100);
-      if Hebrew then
-        Legal := Last + ', ' + First1 + ' ו' + First2
-      else if n < 70 then
-        Legal := Last + ', ' + First1 + ' & ' + First2
-      else if n < 85 then
-        Legal := Last + ', ' + First1
+      N := Rnd(100);
+      if Hebrew then Legal := Last + ', ' + First1 + ' ו' + First2
+      else if N < 70 then Legal := Last + ', ' + First1 + ' & ' + First2
+      else if N < 85 then Legal := Last + ', ' + First1
       else
         Legal := Last + ', ' + First2;
 
-      n := Rnd(100);
-      if Hebrew then
-        Donated := 'משפחת ' + Last
-      else if n < 40 then
-        Donated := 'The ' + Last + ' Family'
-      else if n < 55 then
-        Donated := 'The ' + Last + 's and ' + Pick(PETS)
-      else if n < 65 then
-        Donated := 'The ' + Last + ' Family · משפחת ' + Last
-      else if n < 80 then
-        Donated := First1 + ' & ' + First2 + ' ' + Last
+      N := Rnd(100);
+      if Hebrew then Donated := 'משפחת ' + Last
+      else if N < 40 then Donated := 'The ' + Last + ' Family'
+      else if N < 55 then Donated := 'The ' + Last + 's and ' + Pick(PETS)
+      else if N < 65 then Donated :=
+          'The ' + Last + ' Family · משפחת ' + Last
+      else if N < 80 then Donated := First1 + ' & ' + First2 + ' ' + Last
       else
         Donated := '';
-      if i = 4 then Donated := 'Ichabod Ferguson (formerly "I have forgotten")';
+      if i = 4 then Donated :=
+          'Ichabod Ferguson (formerly "I have forgotten")';
 
-      if Hebrew then
-        Email := 'family' + IntToStr(i) + '@example.org'
+      if Hebrew then Email := 'family' + IntToStr(i) + '@example.org'
       else
         Email := LowerCase(First1 + '.' + Last) + IntToStr(i) + '@example.org';
       HHID := NewHousehold(Legal, Donated, Email,
         Format('(201) 555-01%.2d', [Rnd(100)]), 'M');
       IntArrayAdd(Members, HHID);
 
-      if Hebrew then
-        AddPerson(AData, HHID, First1, Last, 'A', Email)
+      if Hebrew then AddPerson(AData, HHID, First1, Last, 'A', Email)
       else
       begin
         AddPerson(AData, HHID, First1, Last, 'A', Email);
-        if Pos('&', Legal) > 0 then AddPerson(AData, HHID, First2, Last, 'A', '');
+        if Pos('&', Legal) > 0 then
+          AddPerson(AData, HHID, First2, Last, 'A', '');
       end;
       Kids := 0;
       if Rnd(100) < 50 then Kids := 1 + Rnd(3);
-      for k := 1 to Kids do AddPerson(AData, HHID, Pick(KID_NAMES), Last, 'C', '');
+      for k := 1 to Kids do
+        AddPerson(AData, HHID, Pick(KID_NAMES), Last, 'C', '');
 
       if i <= 3 then Street := '1' + IntToStr(i) + ' Maple Ave'
       else
@@ -425,11 +434,11 @@ begin
     H.First;
     while not H.EOF do
     begin
-      n := Rnd(1000);
+      N := Rnd(1000);
       H.Edit;
-      if n < 7 then H.FieldByName('STATUS').AsString := 'D'
-      else if n < 17 then H.FieldByName('STATUS').AsString := 'L'
-      else if n < 27 then H.FieldByName('STATUS').AsString := 'M';
+      if N < 7 then H.FieldByName('STATUS').AsString := 'D'
+      else if N < 17 then H.FieldByName('STATUS').AsString := 'L'
+      else if N < 27 then H.FieldByName('STATUS').AsString := 'M';
       case Rnd(100) of
         0..3: H.FieldByName('DIETFLAGS').AsString := 'NF';
         4: H.FieldByName('DIETFLAGS').AsString := 'GF NF';
@@ -451,9 +460,11 @@ begin
     end;
 
     { --- staff, clergy and groups --- }
-    AddGroup(AData, 1, 'Everyone in the congregation', GROUP_ALL, 360, False, False);
+    AddGroup(AData, 1, 'Everyone in the congregation', GROUP_ALL,
+      360, False, False);
     AddGroup(AData, 2, 'Teachers', GROUP_LIST, 18, False, False);
-    AddGroup(AData, 3, 'Office and maintenance staff', GROUP_LIST, 18, True, False);
+    AddGroup(AData, 3, 'Office and maintenance staff', GROUP_LIST,
+      18, True, False);
     AddGroup(AData, 4, 'Clergy', GROUP_LIST, 18, False, False);
     AddGroup(AData, 5, 'Sisterhood', GROUP_LIST, 0, False, True);
     for i := 1 to 12 do
@@ -461,9 +472,10 @@ begin
       First1 := Pick(WOMEN);
       if Rnd(3) = 0 then First1 := Pick(MEN);
       Last := Pick(SURNAMES);
-      HHID := NewHousehold(Last + ', ' + First1 + ' (teacher)', 'Morah/Moreh ' +
-        First1, LowerCase(First1) + '.teacher' + IntToStr(i) + '@example.org',
-        Format('(201) 555-01%.2d', [Rnd(100)]), 'S');
+      HHID := NewHousehold(Last + ', ' + First1 + ' (teacher)',
+        'Morah/Moreh ' + First1, LowerCase(First1) + '.teacher' +
+        IntToStr(i) + '@example.org', Format('(201) 555-01%.2d',
+        [Rnd(100)]), 'S');
       r := 10 + Rnd(900);
       Street := IntToStr(r) + ' ' + Pick(STREETS);
       AddAddress(AData, HHID, 'H', Street,
@@ -473,17 +485,19 @@ begin
     end;
     for i := 1 to 4 do
     begin
-      HHID := NewHousehold('Office staff member ' + IntToStr(i), '',
-        'office' + IntToStr(i) + '@example.org', '', 'S');
+      HHID := NewHousehold('Office staff member ' + IntToStr(i),
+        '', 'office' + IntToStr(i) + '@example.org', '', 'S');
       AddMember(AData, 3, HHID);
     end;
     HHID := NewHousehold('Gold, Rabbi Eliana', 'Rabbi Eliana Gold',
       'rabbi@example.org', '(201) 555-0100', 'S');
-    AddAddress(AData, HHID, 'H', '1 Temple Way', 'Springfield', 'NJ', '07001', '', '', True);
+    AddAddress(AData, HHID, 'H', '1 Temple Way', 'Springfield',
+      'NJ', '07001', '', '', True);
     AddMember(AData, 4, HHID);
     HHID := NewHousehold('Stern, Cantor Avi', 'Cantor Avi Stern',
       'cantor@example.org', '(201) 555-0101', 'S');
-    AddAddress(AData, HHID, 'H', '3 Temple Way', 'Springfield', 'NJ', '07001', '', '', True);
+    AddAddress(AData, HHID, 'H', '3 Temple Way', 'Springfield',
+      'NJ', '07001', '', '', True);
     AddMember(AData, 4, HHID);
     for i := 0 to 24 do AddMember(AData, 5, Members[Rnd(Length(Members))]);
 
@@ -500,11 +514,11 @@ begin
       if Rnd(100) < 15 then Target := Target + 10;
       for k := 1 to Target do
       begin
-        n := Members[Rnd(Length(Members))];
-        if n = HHID then Continue;
+        N := Members[Rnd(Length(Members))];
+        if N = HHID then Continue;
         r := Rnd(45);
         Entered := SeasonStart + r + RndFloat * 0.9;
-        AData.AddOrder(HHID, 0, n, 0, 5, '', False, Entered);
+        AData.AddOrder(HHID, 0, N, 0, 5, '', False, Entered);
         Owed[i] := Owed[i] + 5;
       end;
       r := Rnd(45);
@@ -537,51 +551,59 @@ begin
     for i := 0 to High(Members) do
     begin
       if Owed[i] <= 0 then Continue;
-      n := Rnd(100);
-      if n < 75 then Pay := Owed[i]
-      else if n < 85 then Pay := RoundCents(Owed[i] / 2)
+      N := Rnd(100);
+      if N < 75 then Pay := Owed[i]
+      else if N < 85 then Pay := RoundCents(Owed[i] / 2)
       else Pay := 0;
-      if Pay > 0 then
-        case Rnd(3) of
+      if Pay > 0 then case Rnd(3) of
           0: begin
-               r := 1000 + Rnd(9000);
-               AData.AddPayment(Members[i], Pay, 'Check', IntToStr(r),
-                 SeasonStart + 50 + Rnd(10));
-             end;
-          1: AData.AddPayment(Members[i], Pay, 'Zelle', '', SeasonStart + 50 + Rnd(10));
+            r := 1000 + Rnd(9000);
+            AData.AddPayment(Members[i], Pay, 'Check', IntToStr(r),
+              SeasonStart + 50 + Rnd(10));
+          end;
+          1: AData.AddPayment(Members[i], Pay, 'Zelle', '',
+              SeasonStart + 50 + Rnd(10));
           2: begin
-               r := Rnd(99999);
-               AData.AddPayment(Members[i], Pay, 'PayPal', 'PP-' + IntToStr(r),
-                 SeasonStart + 50 + Rnd(10));
-             end;
+            r := Rnd(99999);
+            AData.AddPayment(Members[i], Pay, 'PayPal', 'PP-' + IntToStr(r),
+              SeasonStart + 50 + Rnd(10));
+          end;
         end;
     end;
 
     { --- baskets --- }
     B := AData.Table(tbBaskets);
-    B.Append; B.FieldByName('ID').AsInteger := 1; B.FieldByName('NAME').AsString := 'Standard';
+    B.Append; B.FieldByName('ID').AsInteger := 1;
+    B.FieldByName('NAME').AsString := 'Standard';
     B.FieldByName('SHIPPABLE').AsBoolean := False; B.Post;
-    B.Append; B.FieldByName('ID').AsInteger := 2; B.FieldByName('NAME').AsString := 'Nut-free';
+    B.Append; B.FieldByName('ID').AsInteger := 2;
+    B.FieldByName('NAME').AsString := 'Nut-free';
     B.FieldByName('SHIPPABLE').AsBoolean := False; B.Post;
-    B.Append; B.FieldByName('ID').AsInteger := 3; B.FieldByName('NAME').AsString := 'Shelf-stable (for shipping)';
+    B.Append; B.FieldByName('ID').AsInteger := 3;
+    B.FieldByName('NAME').AsString := 'Shelf-stable (for shipping)';
     B.FieldByName('SHIPPABLE').AsBoolean := True; B.Post;
     B := AData.Table(tbBomItems);
     for k := 1 to 3 do
     begin
       B.Append; B.FieldByName('BASKETID').AsInteger := k;
-      if k = 2 then B.FieldByName('ITEM').AsString := 'Hamantaschen, nut-free bakery'
+      if k = 2 then B.FieldByName('ITEM').AsString :=
+          'Hamantaschen, nut-free bakery'
       else B.FieldByName('ITEM').AsString := 'Hamantaschen';
-      B.FieldByName('UNITCOST').AsFloat := 0.75; B.FieldByName('QTY').AsFloat := 4; B.Post;
+      B.FieldByName('UNITCOST').AsFloat := 0.75;
+      B.FieldByName('QTY').AsFloat := 4; B.Post;
       B.Append; B.FieldByName('BASKETID').AsInteger := k;
       if k = 3 then B.FieldByName('ITEM').AsString := 'Dried apricots (sealed)'
       else B.FieldByName('ITEM').AsString := 'Clementine';
-      B.FieldByName('UNITCOST').AsFloat := 0.60; B.FieldByName('QTY').AsFloat := 1; B.Post;
+      B.FieldByName('UNITCOST').AsFloat := 0.60;
+      B.FieldByName('QTY').AsFloat := 1; B.Post;
       B.Append; B.FieldByName('BASKETID').AsInteger := k;
       B.FieldByName('ITEM').AsString := 'Juice box';
-      B.FieldByName('UNITCOST').AsFloat := 0.50; B.FieldByName('QTY').AsFloat := 1; B.Post;
+      B.FieldByName('UNITCOST').AsFloat := 0.50;
+      B.FieldByName('QTY').AsFloat := 1; B.Post;
       B.Append; B.FieldByName('BASKETID').AsInteger := k;
       B.FieldByName('ITEM').AsString := 'Bag, ribbon and card';
-      B.FieldByName('UNITCOST').AsFloat := 1.25; B.FieldByName('QTY').AsFloat := 1; B.Post;
+      B.FieldByName('UNITCOST').AsFloat := 1.25;
+      B.FieldByName('QTY').AsFloat := 1; B.Post;
     end;
 
     AData.Stage := stOrdersClosed;
@@ -590,8 +612,8 @@ begin
     AData.EndBulk;
   end;
   AData.RebuildAllNameKeys;
-  AData.LogChange(tbHousehold, 0, Format('Demo data generated: %d households',
-    [AHouseholds]));
+  AData.LogChange(tbHousehold, 0,
+    Format('Demo data generated: %d households', [AHouseholds]));
 end;
 
 end.

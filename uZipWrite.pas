@@ -51,13 +51,13 @@ uses
 type
   TZipEntryInfo = record
     Name: String;
-    CRC: Cardinal;
-    CompSize, UncompSize: Cardinal;
-    Method: Word;        // 0 stored, 8 deflate, 99 AES (actual method in extra)
-    RealMethod: Word;
-    Flags: Word;
-    DosTime, DosDate: Word;
-    Offset: Cardinal;
+    CRC: cardinal;
+    CompSize, UncompSize: cardinal;
+    Method: word;        // 0 stored, 8 deflate, 99 AES (actual method in extra)
+    RealMethod: word;
+    Flags: word;
+    DosTime, DosDate: word;
+    Offset: cardinal;
     Extra: TBytesArray;
   end;
 
@@ -71,8 +71,8 @@ type
     FStream: TFileStream;
     procedure AddData(const AName: String; const AData: TBytesArray;
       const ATime: TDateTime);
-    procedure WriteDWord(d: Cardinal);
-    procedure WriteWord(w: Word);
+    procedure WriteDWord(d: cardinal);
+    procedure WriteWord(w: word);
 
   public
     constructor Create(const AFileName: String);
@@ -86,7 +86,7 @@ type
 implementation
 
 uses
-  crc, zstream, sha1, DateUtils, uMUtils;
+  CRC, zstream, sha1, DateUtils, uMUtils;
 
 const
   AES_ITERATIONS = 1000;
@@ -106,7 +106,7 @@ begin
   while i < Length(AData) do
   begin
     FillChar(Block, SizeOf(Block), 0);
-    for j := 0 to 7 do Block[j] := Byte(Counter shr (8 * j));
+    for j := 0 to 7 do Block[j] := byte(Counter shr (8 * j));
     AES256EncryptBlock(K, Block);
     n := Length(AData) - i;
     if n > 16 then n := 16;
@@ -116,9 +116,9 @@ begin
   end;
 end;
 
-procedure DateTimeToDos(const ADate: TDateTime; out ATime, ADay: Word);
+procedure DateTimeToDos(const ADate: TDateTime; out ATime, ADay: word);
 var
-  y, m, d, h, n, s, ms: Word;
+  y, m, d, h, n, s, ms: word;
 begin
   DecodeDateTime(ADate, y, m, d, h, n, s, ms);
   if y < 1980 then
@@ -131,20 +131,21 @@ end;
 
 function Deflate(const AData: TBytesArray): TBytesArray;
 var
-  MS: TMemoryStream;
+  ms: TMemoryStream;
   MSOwner: specialize TOwned<TMemoryStream>;
   CS: TCompressionStream;
 begin
   Result := nil;
-  MS := MSOwner.Own(TMemoryStream.Create);
-  CS := TCompressionStream.Create(clMax, MS, True); // raw deflate, no zlib header
+  ms := MSOwner.Own(TMemoryStream.Create);
+  CS := TCompressionStream.Create(clMax, ms, True);
+  // raw deflate, no zlib header
   try
     if Length(AData) > 0 then CS.WriteBuffer(AData[0], Length(AData));
   finally
     CS.Free; // flushes
   end;
-  SetLength(Result, MS.Size);
-  if MS.Size > 0 then Move(MS.Memory^, Result[0], MS.Size);
+  SetLength(Result, ms.Size);
+  if ms.Size > 0 then Move(ms.Memory^, Result[0], ms.Size);
 end;
 
 { TZipWriter }
@@ -166,7 +167,7 @@ var
   Mac: TSHA1Digest;
   MacKey: TBytesArray;
   Name: String;
-  k: Integer;
+  K: Integer;
 begin
   if FFinished then raise Exception.Create('The zip is already finished');
   Name := StringReplace(AName, '\', '/', [rfReplaceAll]);
@@ -209,7 +210,8 @@ begin
     Move(Salt[0], Deflated[0], AES_SALT_LEN);
     Deflated[AES_SALT_LEN] := Keys[2 * AES_KEY_LEN];
     Deflated[AES_SALT_LEN + 1] := Keys[2 * AES_KEY_LEN + 1];
-    if Length(Body) > 0 then Move(Body[0], Deflated[AES_SALT_LEN + 2], Length(Body));
+    if Length(Body) > 0 then
+      Move(Body[0], Deflated[AES_SALT_LEN + 2], Length(Body));
     Move(Mac, Deflated[AES_SALT_LEN + 2 + Length(Body)], AES_MAC_LEN);
     Body := Deflated;
     // Extra field 0x9901: version 2 (AE-2), vendor "AE", strength 3, method.
@@ -219,8 +221,8 @@ begin
     E.Extra[4] := 2; E.Extra[5] := 0;
     E.Extra[6] := Ord('A'); E.Extra[7] := Ord('E');
     E.Extra[8] := 3;
-    E.Extra[9] := Byte(E.RealMethod); E.Extra[10] := 0;
-    for k := 0 to High(Keys) do Keys[k] := 0;
+    E.Extra[9] := byte(E.RealMethod); E.Extra[10] := 0;
+    for K := 0 to High(Keys) do Keys[K] := 0;
   end
   else
     E.Method := E.RealMethod;
@@ -242,9 +244,9 @@ begin
   if Length(E.Extra) > 0 then FStream.WriteBuffer(E.Extra[0], Length(E.Extra));
   if Length(Body) > 0 then FStream.WriteBuffer(Body[0], Length(Body));
 
-  k := Length(FEntries);
-  SetLength(FEntries, k + 1);
-  FEntries[k] := E;
+  K := Length(FEntries);
+  SetLength(FEntries, K + 1);
+  FEntries[K] := E;
 end;
 
 procedure TZipWriter.AddFile(const ASourceFile, ANameInZip: String);
@@ -272,16 +274,16 @@ end;
 
 procedure TZipWriter.Finish;
 var
-  CDStart, CDSize: Cardinal;
-  k: Integer;
+  CDStart, CDSize: cardinal;
+  K: Integer;
   E: TZipEntryInfo;
-  NeedVer: Word;
+  NeedVer: word;
 begin
   if FFinished then Exit;
   CDStart := FStream.Position;
-  for k := 0 to High(FEntries) do
+  for K := 0 to High(FEntries) do
   begin
-    E := FEntries[k];
+    E := FEntries[K];
     if E.Method = 99 then NeedVer := 51 else NeedVer := 20;
     WriteDWord($02014b50);
     WriteWord(63);        // made by: zip spec 6.3, MS-DOS attributes
@@ -301,7 +303,8 @@ begin
     WriteDWord(0);        // external attributes
     WriteDWord(E.Offset);
     if E.Name <> '' then FStream.WriteBuffer(E.Name[1], Length(E.Name));
-    if Length(E.Extra) > 0 then FStream.WriteBuffer(E.Extra[0], Length(E.Extra));
+    if Length(E.Extra) > 0 then
+      FStream.WriteBuffer(E.Extra[0], Length(E.Extra));
   end;
   CDSize := FStream.Position - CDStart;
   WriteDWord($06054b50);
@@ -315,34 +318,33 @@ begin
   FFinished := True;
 end;
 
-procedure TZipWriter.WriteDWord(d: Cardinal);
+procedure TZipWriter.WriteDWord(d: cardinal);
 var
-  b: array[0..3] of Byte;
+  b: array[0..3] of byte;
 begin
-  b[0] := Byte(d);
-  b[1] := Byte(d shr 8);
-  b[2] := Byte(d shr 16);
-  b[3] := Byte(d shr 24);
+  b[0] := byte(d);
+  b[1] := byte(d shr 8);
+  b[2] := byte(d shr 16);
+  b[3] := byte(d shr 24);
   FStream.WriteBuffer(b, 4);
 end;
 
-procedure TZipWriter.WriteWord(w: Word);
+procedure TZipWriter.WriteWord(w: word);
 var
-  b: array[0..1] of Byte;
+  b: array[0..1] of byte;
 begin
-  b[0] := Byte(w);
-  b[1] := Byte(w shr 8);
+  b[0] := byte(w);
+  b[1] := byte(w shr 8);
   FStream.WriteBuffer(b, 2);
 end;
 
 destructor TZipWriter.Destroy;
 begin
-  if not FFinished then
-    try
-      Finish;
-    except
-      // a half-written zip is better than an exception in a destructor
-    end;
+  if not FFinished then try
+    Finish;
+  except
+    // a half-written zip is better than an exception in a destructor
+  end;
   FStream.Free;
   inherited Destroy;
 end;

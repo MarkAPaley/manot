@@ -26,7 +26,8 @@ unit uBroom;
 interface
 
 uses
-  Classes, SysUtils, Math, Controls, Graphics, StdCtrls, ExtCtrls, Buttons, LCLType;
+  Classes, SysUtils, Math, Controls, Graphics, StdCtrls, ExtCtrls,
+  Buttons, LCLType;
 
 type
   TBroomButton = class(TSpeedButton)
@@ -77,7 +78,8 @@ begin
   S := Min(32, Round(Min(R.Width, R.Height) * 0.9));
   R.Left := R.Left + (R.Width - S) div 2;
   R.Top := R.Top + (R.Height - S) div 2;
-  if FState = bsDown then begin Inc(R.Left); Inc(R.Top); end;
+  if FState = bsDown then
+  begin Inc(R.Left); Inc(R.Top); end;
   R.Right := R.Left + S;
   R.Bottom := R.Top + S;
   Canvas.StretchDraw(R, BroomPicture);

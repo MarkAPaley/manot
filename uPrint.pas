@@ -72,7 +72,7 @@ type
 
   TPrinterOffset = record
     Name: String;
-    DXmm, DYmm: Double;
+    DXmm, DYmm: double;
   end;
   TPrinterOffsetArray = array of TPrinterOffset;
 
@@ -97,26 +97,27 @@ function BrowserDisplayName(const AExe: String): String;
 // Renders AHtmlFile. rkPDF: a PDF at AOutFile. rkPNG: a screenshot of
 // AWidthPx x AHeightPx CSS pixels at AScale. rkDOM: the page's HTML after its
 // scripts have run, written to AOutFile. False with AError on failure.
-function RenderHTML(const ABrowser, AHtmlFile, AOutFile: String; AKind: TRenderKind;
-  out AError: String; AWidthPx: Integer = 816; AHeightPx: Integer = 1056;
-  AScale: Double = 1; ATimeoutSec: Integer = 180; AOnWait: TWaitCallback = nil): Boolean;
+function RenderHTML(const ABrowser, AHtmlFile, AOutFile: String;
+  AKind: TRenderKind; out AError: String; AWidthPx: Integer = 816;
+  AHeightPx: Integer = 1056; AScale: double = 1; ATimeoutSec: Integer = 180;
+  AOnWait: TWaitCallback = nil): Boolean;
 
 // Runs AExe with AArgs, keeping its output; waits up to ATimeoutSec,
 // calling AOnWait meanwhile. Result: the exit code, or -1 when it could not
 // start or timed out (AErr says which).
-function RunCapture(const AExe: String; const AArgs: array of String; out AStdOut,
-  AStdErr: String; out AErr: String; ATimeoutSec: Integer = 120;
-  AOnWait: TWaitCallback = nil): Integer;
+function RunCapture(const AExe: String; const AArgs: array of String;
+  out AStdOut, AStdErr: String; out AErr: String;
+  ATimeoutSec: Integer = 120; AOnWait: TWaitCallback = nil): Integer;
 
 function PaperCSSName(APaper: TPaper): String;
-function PaperWidthMM(APaper: TPaper): Double;
-function PaperHeightMM(APaper: TPaper): Double;
+function PaperWidthMM(APaper: TPaper): double;
+function PaperHeightMM(APaper: TPaper): double;
 
 // The PRINTERS setting: "Office HP|0.8|-0.5;Library|0|1.2" (millimetres).
 function ParsePrinterOffsets(const ASetting: String): TPrinterOffsetArray;
 function FormatPrinterOffsets(const A: TPrinterOffsetArray): String;
-function FindPrinterOffset(const A: TPrinterOffsetArray; const AName: String;
-  out DX, DY: Double): Boolean;
+function FindPrinterOffset(const A: TPrinterOffsetArray;
+  const AName: String; out DX, DY: double): Boolean;
 
 // The stamp printed at the foot of every report page:
 // "manot · Purim 5787 · Draft · generated 2027-03-01 14:02".
@@ -124,16 +125,17 @@ function ReportStamp(AHebYear: Integer; const AStatus: String): String;
 // Writes <!DOCTYPE> ... <body> for a report page: bundled fonts, the
 // shared report stylesheet, @page with the stamp and "page N of M" in the
 // margin, AExtraCSS, and the card script when AWithScript.
-procedure ReportHead(H: THtmlOut; const ATitle, AStamp: String; APaper: TPaper;
-  const AExtraCSS: String = ''; AWithScript: Boolean = False; const AScriptCfg: String = '');
+procedure ReportHead(H: THtmlOut; const ATitle, AStamp: String;
+  APaper: TPaper; const AExtraCSS: String = ''; AWithScript: Boolean = False;
+  const AScriptCfg: String = '');
 procedure ReportFoot(H: THtmlOut);
 // Percent-encodes s for a URL query (UTF-8).
 function URLEncode(const s: String): String;
 
 // Locale-independent decimal for CSS ('1.25').
-function CssNum(const AValue: Double): String;
+function CssNum(const AValue: double): String;
 // The same with six decimals (map coordinates: about 10 cm).
-function CssNum6(const AValue: Double): String;
+function CssNum6(const AValue: double): String;
 // A name safe for a file: letters (any script), digits, space, - and _.
 function SafeFileName(const s: String): String;
 
@@ -142,7 +144,7 @@ implementation
 uses
   process, pipes, Math, LazUTF8{$IFDEF UNIX}, BaseUnix{$ENDIF};
 
-{ THtmlOut }
+  { THtmlOut }
 
 constructor THtmlOut.Create;
 begin
@@ -211,7 +213,7 @@ procedure CopyFileIfNeeded(const ASrc, ADest: String);
 var
   Src, Dest: TFileStream;
   SrcOwner, DestOwner: specialize TOwned<TFileStream>;
-  SrcSize: Int64;
+  SrcSize: int64;
 begin
   SrcSize := FileBytes(ASrc);
   if FileExists(ADest) and (FileBytes(ADest) = SrcSize) then Exit;
@@ -225,21 +227,21 @@ var
   SR: TSearchRec;
 begin
   ForceDirectories(ADest);
-  if FindFirst(CombinePath(ASrc, '*'), faAnyFile, SR) = 0 then
-    try
-      repeat
-        if (SR.Name = '.') or (SR.Name = '..') then Continue;
-        if (SR.Attr and faDirectory) <> 0 then
-          CopyFolder(CombinePath(ASrc, SR.Name), CombinePath(ADest, SR.Name))
-        else
-          CopyFileIfNeeded(CombinePath(ASrc, SR.Name), CombinePath(ADest, SR.Name));
-      until FindNext(SR) <> 0;
-    finally
-      FindClose(SR);
-    end;
+  if FindFirst(CombinePath(ASrc, '*'), faAnyFile, SR) = 0 then try
+    repeat
+      if (SR.Name = '.') or (SR.Name = '..') then Continue;
+      if (SR.Attr and faDirectory) <> 0 then
+        CopyFolder(CombinePath(ASrc, SR.Name), CombinePath(ADest, SR.Name))
+      else
+        CopyFileIfNeeded(CombinePath(ASrc, SR.Name),
+          CombinePath(ADest, SR.Name));
+    until FindNext(SR) <> 0;
+  finally
+    FindClose(SR);
+  end;
 end;
 
-function CssNum(const AValue: Double): String;
+function CssNum(const AValue: double): String;
 var
   FS: TFormatSettings;
 begin
@@ -258,7 +260,7 @@ begin
   if (Result = '') or (Result = '-0') then Result := '0';
 end;
 
-function CssNum6(const AValue: Double): String;
+function CssNum6(const AValue: double): String;
 var
   FS: TFormatSettings;
 begin
@@ -273,21 +275,20 @@ var
   i: Integer;
 begin
   Result := '"';
-  for i := 1 to Length(s) do
-    case s[i] of
+  for i := 1 to Length(s) do case s[i] of
       '"': Result := Result + '\"';
       '\': Result := Result + '\\';
       #10: Result := Result + '\A ';
       #13: ;
-    else
-      Result := Result + s[i];
+      else
+        Result := Result + s[i];
     end;
   Result := Result + '"';
 end;
 
 procedure Drain(AStream: TStream; AKeep: TStream);
 var
-  Buf: array[0..8191] of Byte;
+  Buf: array[0..8191] of byte;
   n: Integer;
 begin
   if AStream = nil then Exit;
@@ -314,8 +315,8 @@ begin
   SB.Append('file://');
   if (Full <> '') and (Full[1] <> '/') then SB.Append('/');
   for i := 1 to Length(Full) do
-    if Full[i] in ['A'..'Z', 'a'..'z', '0'..'9', '/', '-', '_', '.', '~', ':'] then
-      SB.Append(Full[i])
+    if Full[i] in ['A'..'Z', 'a'..'z', '0'..'9', '/', '-', '_',
+      '.', '~', ':'] then SB.Append(Full[i])
     else
       SB.Append('%').Append(IntToHex(Ord(Full[i]), 2));
   Result := SB.ToString;
@@ -344,20 +345,18 @@ begin
   Roots[0] := GetEnvironmentVariable('ProgramFiles(x86)');
   Roots[1] := GetEnvironmentVariable('ProgramFiles');
   Roots[2] := GetEnvironmentVariable('LocalAppData');
-  for k := 0 to 2 do
-    if Roots[k] <> '' then
-      Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
-        'Microsoft'), 'Edge'), 'Application'), 'msedge.exe'));
-  for k := 0 to 2 do
-    if Roots[k] <> '' then
-      Candidates.Add(CombinePath(CombinePath(CombinePath(CombinePath(Roots[k],
-        'Google'), 'Chrome'), 'Application'), 'chrome.exe'));
-  for k := 0 to 2 do
-    if Roots[k] <> '' then
+  for k := 0 to 2 do if Roots[k] <> '' then
+      Candidates.Add(CombinePath(
+        CombinePath(CombinePath(CombinePath(Roots[k], 'Microsoft'), 'Edge'),
+        'Application'), 'msedge.exe'));
+  for k := 0 to 2 do if Roots[k] <> '' then
+      Candidates.Add(CombinePath(
+        CombinePath(CombinePath(CombinePath(Roots[k], 'Google'), 'Chrome'),
+        'Application'), 'chrome.exe'));
+  for k := 0 to 2 do if Roots[k] <> '' then
       Candidates.Add(CombinePath(CombinePath(CombinePath(Roots[k],
         'Chromium'), 'Application'), 'chrome.exe'));
-  for s in Candidates do
-    if FileExists(s) then Exit(s);
+  for s in Candidates do if FileExists(s) then Exit(s);
   {$ELSE}
   Candidates.CommaText := 'microsoft-edge,microsoft-edge-stable,google-chrome,' +
     'google-chrome-stable,chromium,chromium-browser';
@@ -370,15 +369,14 @@ begin
   {$ENDIF}
 end;
 
-function FindPrinterOffset(const A: TPrinterOffsetArray; const AName: String;
-  out DX, DY: Double): Boolean;
+function FindPrinterOffset(const A: TPrinterOffsetArray;
+  const AName: String; out DX, DY: double): Boolean;
 var
   k: Integer;
 begin
   DX := 0;
   DY := 0;
-  for k := 0 to High(A) do
-    if UTF8CompareText(A[k].Name, AName) = 0 then
+  for k := 0 to High(A) do if UTF8CompareText(A[k].Name, AName) = 0 then
     begin
       DX := A[k].DXmm;
       DY := A[k].DYmm;
@@ -395,8 +393,9 @@ begin
   for k := 0 to High(A) do
   begin
     if Result <> '' then Result := Result + ';';
-    Result := Result + StringReplace(StringReplace(A[k].Name, ';', ',', [rfReplaceAll]),
-      '|', '/', [rfReplaceAll]) + '|' + CssNum(A[k].DXmm) + '|' + CssNum(A[k].DYmm);
+    Result := Result + StringReplace(StringReplace(A[k].Name,
+      ';', ',', [rfReplaceAll]), '|', '/', [rfReplaceAll]) +
+      '|' + CssNum(A[k].DXmm) + '|' + CssNum(A[k].DYmm);
   end;
 end;
 
@@ -406,8 +405,8 @@ end;
 
 function HasResources(const ADir: String): Boolean;
 begin
-  Result := FileExists(CombinePath(CombinePath(ADir, 'fonts'), 'manot-fonts.css')) and
-    DirectoryExists(CombinePath(ADir, 'assets'));
+  Result := FileExists(CombinePath(CombinePath(ADir, 'fonts'),
+    'manot-fonts.css')) and DirectoryExists(CombinePath(ADir, 'assets'));
 end;
 
 function HtmlEsc(const s: String): String;
@@ -418,18 +417,18 @@ var
 begin
   // Quick path: nothing to escape (the usual case for names).
   i := 1;
-  while (i <= Length(s)) and not (s[i] in ['&', '<', '>', '"', '''']) do Inc(i);
+  while (i <= Length(s)) and not (s[i] in ['&', '<', '>', '"', '''']) do
+    Inc(i);
   if i > Length(s) then Exit(s);
   SB := SBOwner.Own(TStringBuilder.Create(Length(s) + 16));
-  for i := 1 to Length(s) do
-    case s[i] of
+  for i := 1 to Length(s) do case s[i] of
       '&': SB.Append('&amp;');
       '<': SB.Append('&lt;');
       '>': SB.Append('&gt;');
       '"': SB.Append('&quot;');
       '''': SB.Append('&#39;');
-    else
-      SB.Append(s[i]);
+      else
+        SB.Append(s[i]);
     end;
   Result := SB.ToString;
 end;
@@ -443,17 +442,17 @@ begin
   if APaper = ppA4 then Result := 'A4' else Result := 'letter';
 end;
 
-function PaperHeightMM(APaper: TPaper): Double;
+function PaperHeightMM(APaper: TPaper): double;
 begin
   if APaper = ppA4 then Result := 297 else Result := 279.4;
 end;
 
-function PaperWidthMM(APaper: TPaper): Double;
+function PaperWidthMM(APaper: TPaper): double;
 begin
   if APaper = ppA4 then Result := 210 else Result := 215.9;
 end;
 
-function ParseNum(const s: String): Double;
+function ParseNum(const s: String): double;
 var
   FS: TFormatSettings;
 begin
@@ -496,8 +495,8 @@ var
 begin
   ForceDirectories(ADir);
   R := ResourceDir;
-  if R = '' then
-    raise Exception.Create('The fonts and assets folders were not found next to the program.' +
+  if R = '' then raise Exception.Create(
+      'The fonts and assets folders were not found next to the program.' +
       ' Reinstall manot, or set MANOT_RESOURCES to the folder that holds them.');
   CopyFolder(CombinePath(R, 'fonts'), CombinePath(ADir, 'fonts'));
   CopyFolder(CombinePath(R, 'assets'), CombinePath(ADir, 'assets'));
@@ -509,12 +508,13 @@ end;
 
 function ProfileDir: String;
 begin
-  Result := CombinePath(GetTempDir(False), 'manot-browser-' + IntToStr(GetProcessID));
+  Result := CombinePath(GetTempDir(False), 'manot-browser-' +
+    IntToStr(GetProcessID));
 end;
 
-function RenderHTML(const ABrowser, AHtmlFile, AOutFile: String; AKind: TRenderKind;
-  out AError: String; AWidthPx, AHeightPx: Integer; AScale: Double;
-  ATimeoutSec: Integer; AOnWait: TWaitCallback): Boolean;
+function RenderHTML(const ABrowser, AHtmlFile, AOutFile: String;
+  AKind: TRenderKind; out AError: String; AWidthPx, AHeightPx: Integer;
+  AScale: double; ATimeoutSec: Integer; AOnWait: TWaitCallback): Boolean;
 var
   P: TProcess;
   POwner: specialize TOwned<TProcess>;
@@ -553,20 +553,20 @@ begin
   {$ENDIF}
   case AKind of
     rkPDF:
-      begin
-        // Tagged-PDF structure (one object per table cell) made the
-        // master record 32 MB instead of 3; links still work without it.
-        P.Parameters.Add('--disable-pdf-tagging');
-        P.Parameters.Add('--no-pdf-header-footer');
-        P.Parameters.Add('--print-to-pdf-no-header'); // older versions' name
-        P.Parameters.Add('--print-to-pdf=' + AOutFile);
-      end;
+    begin
+      // Tagged-PDF structure (one object per table cell) made the
+      // master record 32 MB instead of 3; links still work without it.
+      P.Parameters.Add('--disable-pdf-tagging');
+      P.Parameters.Add('--no-pdf-header-footer');
+      P.Parameters.Add('--print-to-pdf-no-header'); // older versions' name
+      P.Parameters.Add('--print-to-pdf=' + AOutFile);
+    end;
     rkPNG:
-      begin
-        P.Parameters.Add('--screenshot=' + AOutFile);
-        P.Parameters.Add(sb(['--window-size=', AWidthPx, ',', AHeightPx]));
-        P.Parameters.Add('--force-device-scale-factor=' + CssNum(AScale));
-      end;
+    begin
+      P.Parameters.Add('--screenshot=' + AOutFile);
+      P.Parameters.Add(SB(['--window-size=', AWidthPx, ',', AHeightPx]));
+      P.Parameters.Add('--force-device-scale-factor=' + CssNum(AScale));
+    end;
     rkDOM:
       P.Parameters.Add('--dump-dom');
   end;
@@ -577,7 +577,8 @@ begin
   except
     on E: Exception do
     begin
-      AError := 'The browser could not be started (' + ABrowser + '): ' + E.Message;
+      AError := 'The browser could not be started (' + ABrowser +
+        '): ' + E.Message;
       Exit;
     end;
   end;
@@ -589,7 +590,8 @@ begin
     if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
     begin
       P.Terminate(1);
-      AError := sb(['The browser did not finish within ', ATimeoutSec, ' seconds.']);
+      AError := SB(['The browser did not finish within ',
+        ATimeoutSec, ' seconds.']);
       Exit;
     end;
     if Assigned(AOnWait) then AOnWait;
@@ -612,7 +614,7 @@ begin
       ErrKeep.Position := Max(0, ErrKeep.Size - Length(s));
       ErrKeep.ReadBuffer(s[1], Length(s));
     end;
-    AError := sb(['The browser finished (exit code ', P.ExitStatus,
+    AError := SB(['The browser finished (exit code ', P.ExitStatus,
       ') without writing ', ExtractFileName(AOutFile), '. ', Trim(s)]);
   end;
 end;
@@ -622,8 +624,9 @@ begin
   H.Line('</body></html>');
 end;
 
-procedure ReportHead(H: THtmlOut; const ATitle, AStamp: String; APaper: TPaper;
-  const AExtraCSS: String; AWithScript: Boolean; const AScriptCfg: String);
+procedure ReportHead(H: THtmlOut; const ATitle, AStamp: String;
+  APaper: TPaper; const AExtraCSS: String; AWithScript: Boolean;
+  const AScriptCfg: String);
 begin
   H.Line('<!DOCTYPE html>');
   H.Line('<html lang="en"><head><meta charset="utf-8">');
@@ -632,11 +635,12 @@ begin
   H.Line('</title>');
   H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
   H.Line('<style>');
-  H.Line('@page { size: ' + PaperCSSName(APaper) + '; margin: 0.55in 0.5in 0.65in;');
+  H.Line('@page { size: ' + PaperCSSName(APaper) +
+    '; margin: 0.55in 0.5in 0.65in;');
   H.Line('  @bottom-left { content: ' + CssStr(AStamp) +
     '; font: 7pt "Heebo", sans-serif; color: #666; }');
-  H.Line('  @bottom-right { content: "page " counter(page) " of " counter(pages);' +
-    ' font: 7pt "Heebo", sans-serif; color: #666; } }');
+  H.Line('  @bottom-right { content: "page " counter(page) " of " counter(pages);'
+    + ' font: 7pt "Heebo", sans-serif; color: #666; } }');
   H.Line('@page wide { size: ' + PaperCSSName(APaper) + ' landscape; }');
   H.Line('* { box-sizing: border-box; }');
   H.Line('html, body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }');
@@ -684,8 +688,8 @@ end;
 
 function ReportStamp(AHebYear: Integer; const AStatus: String): String;
 begin
-  Result := sb(['manot · Purim ', AHebYear, ' · ', AStatus, ' · generated ',
-    FormatDateTime('yyyy-mm-dd hh:nn', Now)]);
+  Result := SB(['manot · Purim ', AHebYear, ' · ', AStatus,
+    ' · generated ', FormatDateTime('yyyy-mm-dd hh:nn', Now)]);
 end;
 
 function ResourceDir: String;
@@ -711,15 +715,16 @@ begin
   Result := '';
 end;
 
-function RunCapture(const AExe: String; const AArgs: array of String; out AStdOut,
-  AStdErr: String; out AErr: String; ATimeoutSec: Integer; AOnWait: TWaitCallback): Integer;
+function RunCapture(const AExe: String; const AArgs: array of String;
+  out AStdOut, AStdErr: String; out AErr: String; ATimeoutSec: Integer;
+  AOnWait: TWaitCallback): Integer;
 var
   P: TProcess;
   POwner: specialize TOwned<TProcess>;
   OutKeep, ErrKeep: TMemoryStream;
   OutKeepOwner, ErrKeepOwner: specialize TOwned<TMemoryStream>;
   Started: QWord;
-  a: String;
+  A: String;
 begin
   Result := -1;
   AStdOut := '';
@@ -729,7 +734,7 @@ begin
   ErrKeep := ErrKeepOwner.Own(TMemoryStream.Create);
   P := POwner.Own(TProcess.Create(nil));
   P.Executable := AExe;
-  for a in AArgs do P.Parameters.Add(a);
+  for A in AArgs do P.Parameters.Add(A);
   P.Options := [poUsePipes, poNoConsole];
   try
     P.Execute;
@@ -748,7 +753,8 @@ begin
     if GetTickCount64 - Started > QWord(ATimeoutSec) * 1000 then
     begin
       P.Terminate(1);
-      AErr := sb([ExtractFileName(AExe), ' did not finish within ', ATimeoutSec, ' seconds.']);
+      AErr := SB([ExtractFileName(AExe), ' did not finish within ',
+        ATimeoutSec, ' seconds.']);
       Exit;
     end;
     if Assigned(AOnWait) then AOnWait;
@@ -769,10 +775,9 @@ var
 begin
   Result := '';
   for i := 1 to Length(s) do
-    if (Ord(s[i]) >= $80) or (s[i] in ['A'..'Z', 'a'..'z', '0'..'9', ' ', '-', '_']) then
-      Result := Result + s[i]
-    else if s[i] in ['&', ',', '.', '(', ')'] then
-      Result := Result + ' ';
+    if (Ord(s[i]) >= $80) or (s[i] in ['A'..'Z', 'a'..'z', '0'..'9',
+      ' ', '-', '_']) then Result := Result + s[i]
+    else if s[i] in ['&', ',', '.', '(', ')'] then Result := Result + ' ';
   Result := Trim(StringReplace(Result, '  ', ' ', [rfReplaceAll]));
   Result := TruncateUTF8Bytes(Result, 60);
   if Result = '' then Result := 'untitled';
@@ -786,8 +791,7 @@ begin
   for i := 1 to Length(s) do
     if s[i] in ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.', '~'] then
       Result := Result + s[i]
-    else if s[i] = ' ' then
-      Result := Result + '+'
+    else if s[i] = ' ' then Result := Result + '+'
     else
       Result := Result + '%' + IntToHex(Ord(s[i]), 2);
 end;

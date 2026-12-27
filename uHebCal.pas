@@ -43,7 +43,8 @@ const
 function HebrewLeapYear(AYear: Integer): Boolean;
 function LastMonthOfHebrewYear(AYear: Integer): Integer;
 function HebrewToDate(AYear, AMonth, ADay: Integer): TDateTime;
-procedure DateToHebrew(const ADate: TDateTime; out AYear, AMonth, ADay: Integer);
+procedure DateToHebrew(const ADate: TDateTime;
+  out AYear, AMonth, ADay: Integer);
 // The Hebrew year whose Purim falls in Gregorian year AGregYear.
 function HebrewYearOfPurim(AGregYear: Integer): Integer;
 // Purim (14 Adar, or 14 Adar II in a leap year) in Gregorian year AGregYear.
@@ -58,38 +59,38 @@ implementation
 
 const
   RD_OF_TDATETIME_ZERO = 693594;
-  HEBREW_EPOCH = -1373427; // R.D. of 1 Tishri A.M. 1 (7 Oct 3761 B.C.E. Julian)
+  HEBREW_EPOCH = -1373427;
+  // R.D. of 1 Tishri A.M. 1 (7 Oct 3761 B.C.E. Julian)
 
-function DateFromFixed(AFixed: Int64): TDateTime;
+function DateFromFixed(AFixed: int64): TDateTime;
 begin
   Result := AFixed - RD_OF_TDATETIME_ZERO;
 end;
 
-function FixedFromDate(const ADate: TDateTime): Int64;
+function FixedFromDate(const ADate: TDateTime): int64;
 begin
   Result := Trunc(ADate) + RD_OF_TDATETIME_ZERO;
 end;
 
-function FloorDiv(a, b: Int64): Int64;
+function FloorDiv(a, b: int64): int64;
 begin
   Result := a div b;
   if ((a mod b) <> 0) and ((a < 0) <> (b < 0)) then Dec(Result);
 end;
 
-function FloorMod(a, b: Int64): Int64;
+function FloorMod(a, b: int64): int64;
 begin
   Result := a - b * FloorDiv(a, b);
 end;
 
-function CalendarElapsedDays(AYear: Integer): Int64;
+function CalendarElapsedDays(AYear: Integer): int64;
 var
-  MonthsElapsed, PartsElapsed, Days: Int64;
+  MonthsElapsed, PartsElapsed, Days: int64;
 begin
-  MonthsElapsed := FloorDiv(235 * Int64(AYear) - 234, 19);
+  MonthsElapsed := FloorDiv(235 * int64(AYear) - 234, 19);
   PartsElapsed := 12084 + 13753 * MonthsElapsed;
   Days := 29 * MonthsElapsed + FloorDiv(PartsElapsed, 25920);
-  if FloorMod(3 * (Days + 1), 7) < 3 then
-    Result := Days + 1
+  if FloorMod(3 * (Days + 1), 7) < 3 then Result := Days + 1
   else
     Result := Days;
 end;
@@ -104,13 +105,14 @@ end;
 
 function HebrewLeapYear(AYear: Integer): Boolean;
 begin
-  Result := FloorMod(7 * Int64(AYear) + 1, 19) < 7;
+  Result := FloorMod(7 * int64(AYear) + 1, 19) < 7;
 end;
 
 function HebrewMonthName(AYear, AMonth: Integer): String;
 const
   NAMES: array[1..13] of String = ('Nisan', 'Iyyar', 'Sivan', 'Tammuz', 'Av',
-    'Elul', 'Tishri', 'Marheshvan', 'Kislev', 'Tevet', 'Shevat', 'Adar', 'Adar II');
+    'Elul', 'Tishri', 'Marheshvan', 'Kislev', 'Tevet', 'Shevat',
+    'Adar', 'Adar II');
 begin
   if (AMonth < 1) or (AMonth > 13) then Exit('');
   if (AMonth = ADAR) and HebrewLeapYear(AYear) then Exit('Adar I');
@@ -144,7 +146,7 @@ end;
 
 function YearLengthCorrection(AYear: Integer): Integer;
 var
-  ny0, ny1, ny2: Int64;
+  ny0, ny1, ny2: int64;
 begin
   ny0 := CalendarElapsedDays(AYear - 1);
   ny1 := CalendarElapsedDays(AYear);
@@ -154,9 +156,10 @@ begin
   else Result := 0;
 end;
 
-function HebrewNewYear(AYear: Integer): Int64;
+function HebrewNewYear(AYear: Integer): int64;
 begin
-  Result := HEBREW_EPOCH + CalendarElapsedDays(AYear) + YearLengthCorrection(AYear);
+  Result := HEBREW_EPOCH + CalendarElapsedDays(AYear) +
+    YearLengthCorrection(AYear);
 end;
 
 function DaysInHebrewYear(AYear: Integer): Integer;
@@ -176,16 +179,14 @@ end;
 
 function LastDayOfHebrewMonth(AYear, AMonth: Integer): Integer;
 begin
-  if (AMonth in [2, 4, 6, 10, 13]) or
-    ((AMonth = 12) and not HebrewLeapYear(AYear)) or
-    ((AMonth = 8) and not LongMarheshvan(AYear)) or
-    ((AMonth = 9) and ShortKislev(AYear)) then
-    Result := 29
+  if (AMonth in [2, 4, 6, 10, 13]) or ((AMonth = 12) and not
+    HebrewLeapYear(AYear)) or ((AMonth = 8) and not LongMarheshvan(AYear)) or
+    ((AMonth = 9) and ShortKislev(AYear)) then Result := 29
   else
     Result := 30;
 end;
 
-function FixedFromHebrew(AYear, AMonth, ADay: Integer): Int64;
+function FixedFromHebrew(AYear, AMonth, ADay: Integer): int64;
 var
   m: Integer;
 begin
@@ -202,9 +203,10 @@ begin
       Inc(Result, LastDayOfHebrewMonth(AYear, m));
 end;
 
-procedure DateToHebrew(const ADate: TDateTime; out AYear, AMonth, ADay: Integer);
+procedure DateToHebrew(const ADate: TDateTime;
+  out AYear, AMonth, ADay: Integer);
 var
-  Fixed, Approx: Int64;
+  Fixed, Approx: int64;
   y, m, Start: Integer;
 begin
   Fixed := FixedFromDate(ADate);
@@ -212,7 +214,8 @@ begin
   Approx := FloorDiv(98496 * (Fixed - HEBREW_EPOCH), 35975351) + 1;
   y := Approx - 1;
   while HebrewNewYear(y + 1) <= Fixed do Inc(y);
-  if Fixed < FixedFromHebrew(y, NISAN, 1) then Start := TISHRI else Start := NISAN;
+  if Fixed < FixedFromHebrew(y, NISAN, 1) then
+    Start := TISHRI else Start := NISAN;
   m := Start;
   while Fixed > FixedFromHebrew(y, m, LastDayOfHebrewMonth(y, m)) do Inc(m);
   AYear := y;

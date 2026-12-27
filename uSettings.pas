@@ -120,7 +120,8 @@ begin
   begin
     Work := Screen.Monitors[k].WorkareaRect;
     if IntersectRect(Overlap, Bounds(L, T, W, 50), Work) and
-      (Overlap.Right - Overlap.Left >= 100) and (Overlap.Bottom - Overlap.Top >= 20) then
+      (Overlap.Right - Overlap.Left >= 100) and
+      (Overlap.Bottom - Overlap.Top >= 20) then
     begin
       Visible := True;
       // Not bigger than the monitor it is on.
@@ -163,7 +164,8 @@ begin
     FSettings.UpdateFile;
     Result := True;
   except
-    on E: Exception do LogError('Saving the settings file ' + SettingsFileName, E);
+    on E: Exception do LogError('Saving the settings file ' +
+        SettingsFileName, E);
   end;
 end;
 

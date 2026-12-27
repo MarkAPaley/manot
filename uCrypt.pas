@@ -42,22 +42,22 @@ uses
   Classes, SysUtils, sha1;
 
 type
-  TSHA256Digest = array[0..31] of Byte;
+  TSHA256Digest = array[0..31] of byte;
 
   TSHA256Context = record
-    State: array[0..7] of Cardinal;
-    Buffer: array[0..63] of Byte;
+    State: array[0..7] of cardinal;
+    Buffer: array[0..63] of byte;
     BufLen: Integer;
     Length: QWord; // bytes so far
   end;
 
-  TAESBlock = array[0..15] of Byte;
+  TAESBlock = array[0..15] of byte;
 
   TAES256Key = record
-    RoundKey: array[0..239] of Byte; // 15 round keys x 16 bytes
+    RoundKey: array[0..239] of byte; // 15 round keys x 16 bytes
   end;
 
-  TBytesArray = array of Byte;
+  TBytesArray = array of byte;
 
 procedure SHA256Init(out ctx: TSHA256Context);
 procedure SHA256Update(var ctx: TSHA256Context; const Buf; BufLen: PtrUInt);
@@ -67,15 +67,15 @@ function SHA256File(const AFileName: String): TSHA256Digest;
 function SHA256Hex(const D: TSHA256Digest): String;
 function SHA256FileHex(const AFileName: String): String;
 
-procedure AES256ExpandKey(const AKey: array of Byte; out K: TAES256Key);
+procedure AES256ExpandKey(const AKey: array of byte; out K: TAES256Key);
 procedure AES256EncryptBlock(const K: TAES256Key; var B: TAESBlock);
 
 function HMACSHA1Bytes(const AKey, AMessage: TBytesArray): TSHA1Digest;
 // PBKDF2 with HMAC-SHA1, ALen output bytes.
-function PBKDF2SHA1(const APassword, ASalt: TBytesArray; AIterations,
-  ALen: Integer): TBytesArray;
+function PBKDF2SHA1(const APassword, ASalt: TBytesArray;
+  AIterations, ALen: Integer): TBytesArray;
 
-function StrToBytes(const s: String): TBytesArray;
+function StrToBytes(const S: String): TBytesArray;
 function RandomBytes(ACount: Integer): TBytesArray;
 
 implementation
@@ -84,7 +84,8 @@ uses
   uMUtils;
 
 {$IFDEF WINDOWS}
-function RtlGenRandom(RandomBuffer: Pointer; RandomBufferLength: LongWord): ByteBool;
+function RtlGenRandom(RandomBuffer: Pointer;
+  RandomBufferLength: longword): bytebool;
   stdcall; external 'advapi32.dll' name 'SystemFunction036';
 {$ENDIF}
 
@@ -93,50 +94,60 @@ function RtlGenRandom(RandomBuffer: Pointer; RandomBufferLength: LongWord): Byte
   --------------------------------------------------------------------------- }
 
 const
-  K256: array[0..63] of Cardinal = (
-    $428a2f98, $71374491, $b5c0fbcf, $e9b5dba5, $3956c25b, $59f111f1, $923f82a4, $ab1c5ed5,
-    $d807aa98, $12835b01, $243185be, $550c7dc3, $72be5d74, $80deb1fe, $9bdc06a7, $c19bf174,
-    $e49b69c1, $efbe4786, $0fc19dc6, $240ca1cc, $2de92c6f, $4a7484aa, $5cb0a9dc, $76f988da,
-    $983e5152, $a831c66d, $b00327c8, $bf597fc7, $c6e00bf3, $d5a79147, $06ca6351, $14292967,
-    $27b70a85, $2e1b2138, $4d2c6dfc, $53380d13, $650a7354, $766a0abb, $81c2c92e, $92722c85,
-    $a2bfe8a1, $a81a664b, $c24b8b70, $c76c51a3, $d192e819, $d6990624, $f40e3585, $106aa070,
-    $19a4c116, $1e376c08, $2748774c, $34b0bcb5, $391c0cb3, $4ed8aa4a, $5b9cca4f, $682e6ff3,
-    $748f82ee, $78a5636f, $84c87814, $8cc70208, $90befffa, $a4506ceb, $bef9a3f7, $c67178f2);
+  K256: array[0..63] of cardinal = (
+    $428a2f98, $71374491, $b5c0fbcf, $e9b5dba5, $3956c25b,
+    $59f111f1, $923f82a4, $ab1c5ed5,
+    $d807aa98, $12835b01, $243185be, $550c7dc3, $72be5d74,
+    $80deb1fe, $9bdc06a7, $c19bf174,
+    $e49b69c1, $efbe4786, $0fc19dc6, $240ca1cc, $2de92c6f,
+    $4a7484aa, $5cb0a9dc, $76f988da,
+    $983e5152, $a831c66d, $b00327c8, $bf597fc7, $c6e00bf3,
+    $d5a79147, $06ca6351, $14292967,
+    $27b70a85, $2e1b2138, $4d2c6dfc, $53380d13, $650a7354,
+    $766a0abb, $81c2c92e, $92722c85,
+    $a2bfe8a1, $a81a664b, $c24b8b70, $c76c51a3, $d192e819,
+    $d6990624, $f40e3585, $106aa070,
+    $19a4c116, $1e376c08, $2748774c, $34b0bcb5, $391c0cb3,
+    $4ed8aa4a, $5b9cca4f, $682e6ff3,
+    $748f82ee, $78a5636f, $84c87814, $8cc70208, $90befffa,
+    $a4506ceb, $bef9a3f7, $c67178f2);
 
 {$PUSH}{$R-}{$Q-}
-function ROR32(x: Cardinal; n: Byte): Cardinal; inline;
+function ROR32(x: cardinal; n: byte): cardinal; inline;
 begin
   Result := (x shr n) or (x shl (32 - n));
 end;
 
-procedure SHA256Block(var ctx: TSHA256Context; const P: PByte);
+procedure SHA256Block(var ctx: TSHA256Context; const P: pbyte);
 var
-  W: array[0..63] of Cardinal;
-  a, b, c, d, e, f, g, h, t1, t2, s0, s1: Cardinal;
+  W: array[0..63] of cardinal;
+  a, B, c, D, e, f, g, h, t1, t2, s0, s1: cardinal;
   i: Integer;
 begin
-  for i := 0 to 15 do
-    W[i] := (Cardinal(P[i * 4]) shl 24) or (Cardinal(P[i * 4 + 1]) shl 16) or
-      (Cardinal(P[i * 4 + 2]) shl 8) or Cardinal(P[i * 4 + 3]);
+  for i := 0 to 15 do W[i] :=
+      (cardinal(P[i * 4]) shl 24) or (cardinal(P[i * 4 + 1]) shl 16) or
+      (cardinal(P[i * 4 + 2]) shl 8) or cardinal(P[i * 4 + 3]);
   for i := 16 to 63 do
   begin
     s0 := ROR32(W[i - 15], 7) xor ROR32(W[i - 15], 18) xor (W[i - 15] shr 3);
     s1 := ROR32(W[i - 2], 17) xor ROR32(W[i - 2], 19) xor (W[i - 2] shr 10);
     W[i] := W[i - 16] + s0 + W[i - 7] + s1;
   end;
-  a := ctx.State[0]; b := ctx.State[1]; c := ctx.State[2]; d := ctx.State[3];
+  a := ctx.State[0]; B := ctx.State[1]; c := ctx.State[2]; D := ctx.State[3];
   e := ctx.State[4]; f := ctx.State[5]; g := ctx.State[6]; h := ctx.State[7];
   for i := 0 to 63 do
   begin
     s1 := ROR32(e, 6) xor ROR32(e, 11) xor ROR32(e, 25);
     t1 := h + s1 + ((e and f) xor ((not e) and g)) + K256[i] + W[i];
     s0 := ROR32(a, 2) xor ROR32(a, 13) xor ROR32(a, 22);
-    t2 := s0 + ((a and b) xor (a and c) xor (b and c));
-    h := g; g := f; f := e; e := d + t1;
-    d := c; c := b; b := a; a := t1 + t2;
+    t2 := s0 + ((a and B) xor (a and c) xor (B and c));
+    h := g; g := f; f := e; e := D + t1;
+    D := c; c := B; B := a; a := t1 + t2;
   end;
-  Inc(ctx.State[0], a); Inc(ctx.State[1], b); Inc(ctx.State[2], c); Inc(ctx.State[3], d);
-  Inc(ctx.State[4], e); Inc(ctx.State[5], f); Inc(ctx.State[6], g); Inc(ctx.State[7], h);
+  Inc(ctx.State[0], a); Inc(ctx.State[1], B); Inc(ctx.State[2], c);
+  Inc(ctx.State[3], D);
+  Inc(ctx.State[4], e); Inc(ctx.State[5], f); Inc(ctx.State[6], g);
+  Inc(ctx.State[7], h);
 end;
 {$POP}
 
@@ -145,11 +156,12 @@ var
   ctx: TSHA256Context;
   FS: TFileStream;
   FSOwner: specialize TOwned<TFileStream>;
-  Buf: array[0..65535] of Byte;
+  Buf: array[0..65535] of byte;
   n: Integer;
 begin
   SHA256Init(ctx);
-  FS := FSOwner.Own(TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone));
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmOpenRead or
+    fmShareDenyNone));
   repeat
     n := FS.Read(Buf, SizeOf(Buf));
     if n > 0 then SHA256Update(ctx, Buf, n);
@@ -177,15 +189,14 @@ begin
     ctx.BufLen := 0;
   end;
   FillChar(ctx.Buffer[ctx.BufLen], 56 - ctx.BufLen, 0);
-  for i := 0 to 7 do
-    ctx.Buffer[56 + i] := Byte(Bits shr (56 - 8 * i));
+  for i := 0 to 7 do ctx.Buffer[56 + i] := byte(Bits shr (56 - 8 * i));
   SHA256Block(ctx, @ctx.Buffer[0]);
   for i := 0 to 7 do
   begin
-    Digest[i * 4] := Byte(ctx.State[i] shr 24);
-    Digest[i * 4 + 1] := Byte(ctx.State[i] shr 16);
-    Digest[i * 4 + 2] := Byte(ctx.State[i] shr 8);
-    Digest[i * 4 + 3] := Byte(ctx.State[i]);
+    Digest[i * 4] := byte(ctx.State[i] shr 24);
+    Digest[i * 4 + 1] := byte(ctx.State[i] shr 16);
+    Digest[i * 4 + 2] := byte(ctx.State[i] shr 8);
+    Digest[i * 4 + 3] := byte(ctx.State[i]);
   end;
 end;
 
@@ -219,7 +230,7 @@ end;
 
 procedure SHA256Update(var ctx: TSHA256Context; const Buf; BufLen: PtrUInt);
 var
-  P: PByte;
+  P: pbyte;
   n: PtrUInt;
 begin
   P := @Buf;
@@ -252,31 +263,47 @@ end;
   --------------------------------------------------------------------------- }
 
 const
-  SBOX: array[0..255] of Byte = (
-    $63, $7c, $77, $7b, $f2, $6b, $6f, $c5, $30, $01, $67, $2b, $fe, $d7, $ab, $76,
-    $ca, $82, $c9, $7d, $fa, $59, $47, $f0, $ad, $d4, $a2, $af, $9c, $a4, $72, $c0,
-    $b7, $fd, $93, $26, $36, $3f, $f7, $cc, $34, $a5, $e5, $f1, $71, $d8, $31, $15,
-    $04, $c7, $23, $c3, $18, $96, $05, $9a, $07, $12, $80, $e2, $eb, $27, $b2, $75,
-    $09, $83, $2c, $1a, $1b, $6e, $5a, $a0, $52, $3b, $d6, $b3, $29, $e3, $2f, $84,
-    $53, $d1, $00, $ed, $20, $fc, $b1, $5b, $6a, $cb, $be, $39, $4a, $4c, $58, $cf,
-    $d0, $ef, $aa, $fb, $43, $4d, $33, $85, $45, $f9, $02, $7f, $50, $3c, $9f, $a8,
-    $51, $a3, $40, $8f, $92, $9d, $38, $f5, $bc, $b6, $da, $21, $10, $ff, $f3, $d2,
-    $cd, $0c, $13, $ec, $5f, $97, $44, $17, $c4, $a7, $7e, $3d, $64, $5d, $19, $73,
-    $60, $81, $4f, $dc, $22, $2a, $90, $88, $46, $ee, $b8, $14, $de, $5e, $0b, $db,
-    $e0, $32, $3a, $0a, $49, $06, $24, $5c, $c2, $d3, $ac, $62, $91, $95, $e4, $79,
-    $e7, $c8, $37, $6d, $8d, $d5, $4e, $a9, $6c, $56, $f4, $ea, $65, $7a, $ae, $08,
-    $ba, $78, $25, $2e, $1c, $a6, $b4, $c6, $e8, $dd, $74, $1f, $4b, $bd, $8b, $8a,
-    $70, $3e, $b5, $66, $48, $03, $f6, $0e, $61, $35, $57, $b9, $86, $c1, $1d, $9e,
-    $e1, $f8, $98, $11, $69, $d9, $8e, $94, $9b, $1e, $87, $e9, $ce, $55, $28, $df,
-    $8c, $a1, $89, $0d, $bf, $e6, $42, $68, $41, $99, $2d, $0f, $b0, $54, $bb, $16);
+  SBOX: array[0..255] of byte = (
+    $63, $7c, $77, $7b, $f2, $6b, $6f, $c5, $30, $01, $67, $2b,
+    $fe, $d7, $ab, $76,
+    $ca, $82, $c9, $7d, $fa, $59, $47, $f0, $ad, $d4, $a2, $af,
+    $9c, $a4, $72, $c0,
+    $b7, $fd, $93, $26, $36, $3f, $f7, $cc, $34, $a5, $e5, $f1,
+    $71, $d8, $31, $15,
+    $04, $c7, $23, $c3, $18, $96, $05, $9a, $07, $12, $80, $e2,
+    $eb, $27, $b2, $75,
+    $09, $83, $2c, $1a, $1b, $6e, $5a, $a0, $52, $3b, $d6, $b3,
+    $29, $e3, $2f, $84,
+    $53, $d1, $00, $ed, $20, $fc, $b1, $5b, $6a, $cb, $be, $39,
+    $4a, $4c, $58, $cf,
+    $d0, $ef, $aa, $fb, $43, $4d, $33, $85, $45, $f9, $02, $7f,
+    $50, $3c, $9f, $a8,
+    $51, $a3, $40, $8f, $92, $9d, $38, $f5, $bc, $b6, $da, $21,
+    $10, $ff, $f3, $d2,
+    $cd, $0c, $13, $ec, $5f, $97, $44, $17, $c4, $a7, $7e, $3d,
+    $64, $5d, $19, $73,
+    $60, $81, $4f, $dc, $22, $2a, $90, $88, $46, $ee, $b8, $14,
+    $de, $5e, $0b, $db,
+    $e0, $32, $3a, $0a, $49, $06, $24, $5c, $c2, $d3, $ac, $62,
+    $91, $95, $e4, $79,
+    $e7, $c8, $37, $6d, $8d, $d5, $4e, $a9, $6c, $56, $f4, $ea,
+    $65, $7a, $ae, $08,
+    $ba, $78, $25, $2e, $1c, $a6, $b4, $c6, $e8, $dd, $74, $1f,
+    $4b, $bd, $8b, $8a,
+    $70, $3e, $b5, $66, $48, $03, $f6, $0e, $61, $35, $57, $b9,
+    $86, $c1, $1d, $9e,
+    $e1, $f8, $98, $11, $69, $d9, $8e, $94, $9b, $1e, $87, $e9,
+    $ce, $55, $28, $df,
+    $8c, $a1, $89, $0d, $bf, $e6, $42, $68, $41, $99, $2d, $0f,
+    $b0, $54, $bb, $16);
 
-  RCON: array[1..7] of Byte = ($01, $02, $04, $08, $10, $20, $40);
+  RCON: array[1..7] of byte = ($01, $02, $04, $08, $10, $20, $40);
 
-procedure AES256ExpandKey(const AKey: array of Byte; out K: TAES256Key);
+procedure AES256ExpandKey(const AKey: array of byte; out K: TAES256Key);
 var
   i: Integer;
-  t: array[0..3] of Byte;
-  tmp: Byte;
+  t: array[0..3] of byte;
+  tmp: byte;
 begin
   if Length(AKey) <> 32 then
     raise Exception.Create('AES-256 needs a 32-byte key');
@@ -316,8 +343,8 @@ end;
 
 function HMACSHA1Bytes(const AKey, AMessage: TBytesArray): TSHA1Digest;
 var
-  Key: array[0..63] of Byte;
-  Pad: array[0..63] of Byte;
+  Key: array[0..63] of byte;
+  Pad: array[0..63] of byte;
   ctx: TSHA1Context;
   Inner: TSHA1Digest;
   i: Integer;
@@ -328,8 +355,7 @@ begin
     Inner := SHA1Buffer(AKey[0], Length(AKey));
     Move(Inner, Key, 20);
   end
-  else if Length(AKey) > 0 then
-    Move(AKey[0], Key, Length(AKey));
+  else if Length(AKey) > 0 then Move(AKey[0], Key, Length(AKey));
   for i := 0 to 63 do Pad[i] := Key[i] xor $36;
   SHA1Init(ctx);
   SHA1Update(ctx, Pad, 64);
@@ -342,12 +368,12 @@ begin
   SHA1Final(ctx, Result);
 end;
 
-function PBKDF2SHA1(const APassword, ASalt: TBytesArray; AIterations,
-  ALen: Integer): TBytesArray;
+function PBKDF2SHA1(const APassword, ASalt: TBytesArray;
+  AIterations, ALen: Integer): TBytesArray;
 var
   BlockNo, i, j, n, Pos: Integer;
   Msg: TBytesArray;
-  U, T: TSHA1Digest;
+  U, t: TSHA1Digest;
 begin
   Result := nil;
   SetLength(Result, ALen);
@@ -358,33 +384,33 @@ begin
     Msg := nil;
     SetLength(Msg, Length(ASalt) + 4);
     if Length(ASalt) > 0 then Move(ASalt[0], Msg[0], Length(ASalt));
-    Msg[Length(ASalt)] := Byte(BlockNo shr 24);
-    Msg[Length(ASalt) + 1] := Byte(BlockNo shr 16);
-    Msg[Length(ASalt) + 2] := Byte(BlockNo shr 8);
-    Msg[Length(ASalt) + 3] := Byte(BlockNo);
+    Msg[Length(ASalt)] := byte(BlockNo shr 24);
+    Msg[Length(ASalt) + 1] := byte(BlockNo shr 16);
+    Msg[Length(ASalt) + 2] := byte(BlockNo shr 8);
+    Msg[Length(ASalt) + 3] := byte(BlockNo);
     U := HMACSHA1Bytes(APassword, Msg);
-    T := U;
+    t := U;
     SetLength(Msg, 20);
     for i := 2 to AIterations do
     begin
       Move(U, Msg[0], 20);
       U := HMACSHA1Bytes(APassword, Msg);
-      for j := 0 to 19 do T[j] := T[j] xor U[j];
+      for j := 0 to 19 do t[j] := t[j] xor U[j];
     end;
     n := ALen - Pos;
     if n > 20 then n := 20;
-    Move(T, Result[Pos], n);
+    Move(t, Result[Pos], n);
     Inc(Pos, n);
     Inc(BlockNo);
   end;
 end;
 
 function RandomBytes(ACount: Integer): TBytesArray;
-{$IFNDEF WINDOWS}
+  {$IFNDEF WINDOWS}
 var
   FS: TFileStream;
   i: Integer;
-{$ENDIF}
+  {$ENDIF}
 begin
   Result := nil;
   SetLength(Result, ACount);
@@ -409,39 +435,37 @@ begin
   {$ENDIF}
 end;
 
-function StrToBytes(const s: String): TBytesArray;
+function StrToBytes(const S: String): TBytesArray;
 begin
   Result := nil;
-  SetLength(Result, Length(s));
-  if s <> '' then Move(s[1], Result[0], Length(s));
+  SetLength(Result, Length(S));
+  if S <> '' then Move(S[1], Result[0], Length(S));
 end;
 
-function XTime(b: Byte): Byte; inline;
+function XTime(B: byte): byte; inline;
 begin
-  if (b and $80) <> 0 then
-    Result := Byte((b shl 1) xor $1b)
+  if (B and $80) <> 0 then Result := byte((B shl 1) xor $1b)
   else
-    Result := Byte(b shl 1);
+    Result := byte(B shl 1);
 end;
 
 procedure AES256EncryptBlock(const K: TAES256Key; var B: TAESBlock);
 var
   round, i, c: Integer;
   t: TAESBlock;
-  a0, a1, a2, a3, all: Byte;
+  a0, a1, a2, a3, all: byte;
 begin
   for i := 0 to 15 do B[i] := B[i] xor K.RoundKey[i];
   for round := 1 to 14 do
   begin
     // SubBytes + ShiftRows (state is column-major: B[col*4 + row])
-    for c := 0 to 3 do
-      for i := 0 to 3 do
+    for c := 0 to 3 do for i := 0 to 3 do
         t[c * 4 + i] := SBOX[B[((c + i) mod 4) * 4 + i]];
     // MixColumns, except in the last round
-    if round < 14 then
-      for c := 0 to 3 do
+    if round < 14 then for c := 0 to 3 do
       begin
-        a0 := t[c * 4]; a1 := t[c * 4 + 1]; a2 := t[c * 4 + 2]; a3 := t[c * 4 + 3];
+        a0 := t[c * 4]; a1 := t[c * 4 + 1]; a2 := t[c * 4 + 2];
+        a3 := t[c * 4 + 3];
         all := a0 xor a1 xor a2 xor a3;
         t[c * 4] := a0 xor all xor XTime(a0 xor a1);
         t[c * 4 + 1] := a1 xor all xor XTime(a1 xor a2);

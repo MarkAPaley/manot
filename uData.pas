@@ -56,7 +56,7 @@ type
   TStage = (stSetup, stOrdersOpen, stOrdersClosed, stComputed, stBilled,
     stPrinted, stPacked, stDelivered, stReconciled, stArchived);
 
-  TCurrencyArray = array of Currency;
+  TCurrencyArray = array of currency;
 
   TAddrRec = record
     ID, HHID: Integer;
@@ -102,7 +102,8 @@ type
     procedure HookFields(ATable: TTable);
     procedure MigrateTable(ATable: TTable; const AFileName: String);
     procedure OpenTable(ATable: TTable);
-    procedure PutKey(AHHID: Integer; const AType, AKey: String; Seen: TStringList);
+    procedure PutKey(AHHID: Integer; const AType, AKey: String;
+      Seen: TStringList);
     procedure SeedNewData;
     procedure SetIDCounter(ATable: TTable; ANext: Integer);
     procedure SetStage(AValue: TStage);
@@ -111,13 +112,13 @@ type
   public
     constructor Create;
     function AddHousehold(const ALegalName, ADonatedBy, AEmail: String;
-      AMemberType: Char = 'M'): Integer;
+      AMemberType: char = 'M'): Integer;
     // Orders / engine
     function AddOrder(ASender, ASendGroup, ARcptHH, ARcptGroup: Integer;
-      APrice: Currency; const ASubmitID: String; ALate: Boolean;
+      APrice: currency; const ASubmitID: String; ALate: Boolean;
       const AEntered: TDateTime): Integer;
-    function AddPayment(AHHID: Integer; AAmount: Currency; const AMethod,
-      ARef: String; const ADate: TDateTime): Integer;
+    function AddPayment(AHHID: Integer; AAmount: currency;
+      const AMethod, ARef: String; const ADate: TDateTime): Integer;
     // A new record's ID: one more than any the table has ever handed out,
     // even if that record has since been deleted (IDCounter), so an ID is
     // never given to a second household, order or payment. During
@@ -148,7 +149,7 @@ type
     // Archive helpers
     procedure ExportTableCSV(ATable: TTable; const AFileName: String);
     function GetBool(const AKey: String): Boolean;
-    function GetMoney(const AKey: String): Currency;
+    function GetMoney(const AKey: String): currency;
     // Settings. AYear 0 = global; -1 (default) = the working year.
     function GetSetting(const AKey: String; AYear: Integer = -1): String;
     function GroupName(AID: Integer): String;
@@ -165,9 +166,10 @@ type
     function LoadAddresses: TAddrArray;
     // Households
     function LocateID(ATable: TTable; AID: Integer): Boolean;
-    procedure LogChange(ATable: TTable; ARecID: Integer; const AChange: String);
-    function LookupField(ATable: TTable; const AKeyField: String; AKey: Integer;
-      const AResultField: String): String;
+    procedure LogChange(ATable: TTable; ARecID: Integer;
+      const AChange: String);
+    function LookupField(ATable: TTable; const AKeyField: String;
+      AKey: Integer; const AResultField: String): String;
     function MaxID(ATable: TTable; const AField: String = 'ID'): Integer;
     function NextID(ATable: TTable): Integer;   // = AllocID
     procedure Open(const ADir: String);
@@ -177,7 +179,7 @@ type
     function OpenReader(ATable: TTable): TDbf;
     function OrderDeadline: TDateTime;
     procedure PackAll;
-    function PaidBy(AHHID: Integer): Currency;
+    function PaidBy(AHHID: Integer): currency;
     // Index = household ID; amount paid this year.
     function PaymentsByHousehold: TCurrencyArray;
     function PurimDay: TDateTime;
@@ -206,37 +208,71 @@ const
     'Reconciled', 'Archived');
 
   SETTING_DEFS: array[0..25] of TSettingDef = (
-    (Key: 'SYNAGOGUE'; Default: 'Our Synagogue'; Caption: 'Synagogue name'; PerYear: False),
-    (Key: 'CURRENCY'; Default: '$'; Caption: 'Currency symbol'; PerYear: False),
-    (Key: 'DELIVZIPS'; Default: ''; Caption: 'Delivery-area ZIP codes or prefixes (comma-separated; blank means everywhere is local)'; PerYear: False),
+    (Key: 'SYNAGOGUE'; Default: 'Our Synagogue'; Caption: 'Synagogue name';
+    PerYear: False),
+    (Key: 'CURRENCY'; Default: '$'; Caption: 'Currency symbol';
+    PerYear: False),
+    (Key: 'DELIVZIPS'; Default: '';
+    Caption: 'Delivery-area ZIP codes or prefixes (comma-separated; blank means everywhere is local)'; PerYear: False),
     (Key: 'STAGE'; Default: '0'; Caption: 'Season stage (0-9)'; PerYear: True),
-    (Key: 'PRICEEACH'; Default: '5.00'; Caption: 'Price per individual gift'; PerYear: True),
-    (Key: 'RECIPPRICE'; Default: '5.00'; Caption: 'Price per reciprocal gift'; PerYear: True),
-    (Key: 'BASKETCOST'; Default: '12.00'; Caption: 'Cost to make one basket'; PerYear: True),
-    (Key: 'SHIPFEE'; Default: '36.00'; Caption: 'Shipping fee per basket (members away at Purim)'; PerYear: True),
-    (Key: 'GRPTRIGREC'; Default: 'Y'; Caption: 'Group and "everyone" orders trigger reciprocity (Y/N)'; PerYear: True),
-    (Key: 'CAPPOLICY'; Default: 'C'; Caption: 'Over a reciprocity cap: C to contact the member, D to drop first-come'; PerYear: True),
-    (Key: 'UNPAIDCARD'; Default: 'Y'; Caption: 'Unpaid senders still appear on cards (Y/N)'; PerYear: True),
-    (Key: 'AWAYDEF'; Default: 'C'; Caption: 'Members away at Purim, default: C card only, S ship, D donate, H hold'; PerYear: True),
-    (Key: 'DEADLINE'; Default: ''; Caption: 'Order deadline (YYYY-MM-DD; blank means 3 weeks before Purim)'; PerYear: True),
-    (Key: 'PURIMDATE'; Default: ''; Caption: 'Purim date override (YYYY-MM-DD; blank means calculated)'; PerYear: True),
-    (Key: 'ROUNDCHAI'; Default: 'Y'; Caption: 'Offer to round totals up to a multiple of 18 (Y/N)'; PerYear: True),
-    (Key: 'SPAREPCT'; Default: '5'; Caption: 'Spare baskets to make (percent)'; PerYear: True),
-    (Key: 'IMPORTMAP'; Default: ''; Caption: 'Remembered Tally column mapping (set by the import screen)'; PerYear: False),
-    (Key: 'CARDDESIGN'; Default: 'Classic'; Caption: 'Card design for this season (Cards tab)'; PerYear: True),
-    (Key: 'DIETNOTE'; Default: 'We have done our best to make this basket {DIET}, but we are volunteers and ' +
-      'cannot control what manufacturers put in their packages, so we cannot guarantee it. ' +
-      'Please check the labels.';
-      Caption: 'Diet note on the card that goes with a basket for a household with a diet code ' +
-      '({DIET} becomes its diets, for example "gluten-free and nut-free"; blank: no note)'; PerYear: False),
-    (Key: 'BROWSER'; Default: ''; Caption: 'Browser used for printing (blank means find Edge, Chrome or Chromium)'; PerYear: False),
-    (Key: 'PRINTER'; Default: 'Office printer'; Caption: 'Printer the calibration offsets are for'; PerYear: False),
-    (Key: 'PRINTERS'; Default: ''; Caption: 'Printer offsets in mm: name|across|down; ... (set by calibration)'; PerYear: False),
-    (Key: 'LABELTYPE'; Default: '5160'; Caption: 'Label sheet: 5160, 5163, 5164 or L7160'; PerYear: False),
-    (Key: 'ROUTESIZE'; Default: '15'; Caption: 'Stops per delivery route when numbering routes'; PerYear: False),
-    (Key: 'DEPOTADDR'; Default: ''; Caption: 'Where drivers start (the synagogue''s street address, one line)'; PerYear: False),
-    (Key: 'MILES'; Default: 'Y'; Caption: 'Show distances in miles (Y) or kilometres (N)'; PerYear: False)
-  );
+    (Key: 'PRICEEACH'; Default: '5.00'; Caption: 'Price per individual gift';
+    PerYear: True),
+    (Key: 'RECIPPRICE'; Default: '5.00'; Caption: 'Price per reciprocal gift';
+    PerYear: True),
+    (Key: 'BASKETCOST'; Default: '12.00'; Caption: 'Cost to make one basket';
+    PerYear: True),
+    (Key: 'SHIPFEE'; Default: '36.00';
+    Caption: 'Shipping fee per basket (members away at Purim)'; PerYear: True),
+    (Key: 'GRPTRIGREC'; Default: 'Y';
+    Caption: 'Group and "everyone" orders trigger reciprocity (Y/N)';
+    PerYear: True),
+    (Key: 'CAPPOLICY'; Default: 'C';
+    Caption: 'Over a reciprocity cap: C to contact the member, D to drop first-come';
+    PerYear: True),
+    (Key: 'UNPAIDCARD'; Default: 'Y';
+    Caption: 'Unpaid senders still appear on cards (Y/N)'; PerYear: True),
+    (Key: 'AWAYDEF'; Default: 'C';
+    Caption: 'Members away at Purim, default: C card only, S ship, D donate, H hold';
+    PerYear: True),
+    (Key: 'DEADLINE'; Default: '';
+    Caption: 'Order deadline (YYYY-MM-DD; blank means 3 weeks before Purim)';
+    PerYear: True),
+    (Key: 'PURIMDATE'; Default: '';
+    Caption: 'Purim date override (YYYY-MM-DD; blank means calculated)';
+    PerYear: True),
+    (Key: 'ROUNDCHAI'; Default: 'Y';
+    Caption: 'Offer to round totals up to a multiple of 18 (Y/N)';
+    PerYear: True),
+    (Key: 'SPAREPCT'; Default: '5'; Caption: 'Spare baskets to make (percent)';
+    PerYear: True),
+    (Key: 'IMPORTMAP'; Default: '';
+    Caption: 'Remembered Tally column mapping (set by the import screen)';
+    PerYear: False),
+    (Key: 'CARDDESIGN'; Default: 'Classic';
+    Caption: 'Card design for this season (Cards tab)'; PerYear: True),
+    (Key: 'DIETNOTE'; Default:
+    'We have done our best to make this basket {DIET}, but we are volunteers and '
+    + 'cannot control what manufacturers put in their packages, so we cannot guarantee it. '
+    + 'Please check the labels.';
+    Caption: 'Diet note on the card that goes with a basket for a household with a diet code ' + '({DIET} becomes its diets, for example "gluten-free and nut-free"; blank: no note)'; PerYear: False),
+    (Key: 'BROWSER'; Default: '';
+    Caption: 'Browser used for printing (blank means find Edge, Chrome or Chromium)';
+    PerYear: False),
+    (Key: 'PRINTER'; Default: 'Office printer';
+    Caption: 'Printer the calibration offsets are for'; PerYear: False),
+    (Key: 'PRINTERS'; Default: '';
+    Caption: 'Printer offsets in mm: name|across|down; ... (set by calibration)';
+    PerYear: False),
+    (Key: 'LABELTYPE'; Default: '5160';
+    Caption: 'Label sheet: 5160, 5163, 5164 or L7160'; PerYear: False),
+    (Key: 'ROUTESIZE'; Default: '15';
+    Caption: 'Stops per delivery route when numbering routes'; PerYear: False),
+    (Key: 'DEPOTADDR'; Default: '';
+    Caption: 'Where drivers start (the synagogue''s street address, one line)';
+    PerYear: False),
+    (Key: 'MILES'; Default: 'Y';
+    Caption: 'Show distances in miles (Y) or kilometres (N)'; PerYear: False)
+    );
 
   DELIV_CAPTIONS = 'D=Deliver, P=Pick up, H=Homebound, S=Ship';
   // A blanked ORDERS row kept for reuse by the next Compute (see SaveComputed).
@@ -247,24 +283,27 @@ const
 function DefaultSeasonYear(const AToday: TDateTime): Integer;
 // A short fingerprint of an address as typed (case and spacing ignored);
 // stored in ADDRESSES.GEOKEY when the address is located on the map.
-function AddressGeoKey(const AAddr1, AAddr2, ACity, AState, AZip, ACountry: String): String;
+function AddressGeoKey(const AAddr1, AAddr2, ACity, AState,
+  AZip, ACountry: String): String;
 // The address in effect on ADate among AAddrs for household AHHID: a
 // seasonal address whose MMDD range contains the date wins, then the home
 // address, then any other undated one. 0 if none.
-function PickEffectiveAddress(const AAddrs: TAddrArray; AHHID: Integer;
-  const ADate: TDateTime; out AZip, ADescr: String): Integer;
+function PickEffectiveAddress(const AAddrs: TAddrArray;
+  AHHID: Integer; const ADate: TDateTime; out AZip, ADescr: String): Integer;
 
 implementation
 
 uses
   Variants, DateUtils, LazFileUtils, LazUTF8, uHebCal, uNames, uCrypt, uDiet;
 
-function AddressGeoKey(const AAddr1, AAddr2, ACity, AState, AZip, ACountry: String): String;
+function AddressGeoKey(const AAddr1, AAddr2, ACity, AState,
+  AZip, ACountry: String): String;
 var
   s: String;
 begin
-  s := UTF8UpperCase(Trim(AAddr1) + '|' + Trim(AAddr2) + '|' + Trim(ACity) + '|' +
-    Trim(AState) + '|' + Trim(AZip) + '|' + Trim(ACountry));
+  s := UTF8UpperCase(Trim(AAddr1) + '|' + Trim(AAddr2) + '|' +
+    Trim(ACity) + '|' + Trim(AState) + '|' + Trim(AZip) + '|' +
+    Trim(ACountry));
   while Pos('  ', s) > 0 do s := StringReplace(s, '  ', ' ', [rfReplaceAll]);
   Result := Copy(SHA256Hex(SHA256String(s)), 1, 12);
 end;
@@ -292,13 +331,13 @@ const
   ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 var
   G: TGUID;
-  B: array[0..15] of Byte absolute G;
+  B: array[0..15] of byte absolute G;
   k: Integer;
 begin
   CreateGUID(G);
   Result := '';
-  for k := 0 to 5 do
-    Result := Result + ALPHABET[1 + (B[k] + 256 * B[k + 6]) mod Length(ALPHABET)];
+  for k := 0 to 5 do Result :=
+      Result + ALPHABET[1 + (B[k] + 256 * B[k + 6]) mod Length(ALPHABET)];
 end;
 
 constructor TManotData.Create;
@@ -309,12 +348,11 @@ begin
   FUser := GetEnvironmentVariable('USERNAME');
   if FUser = '' then FUser := GetEnvironmentVariable('USER');
   if FUser = '' then FUser := 'volunteer';
-  for t := Low(TTable) to High(TTable) do
-    FSnapshot[t] := TStringList.Create;
+  for t := Low(TTable) to High(TTable) do FSnapshot[t] := TStringList.Create;
 end;
 
 function TManotData.AddHousehold(const ALegalName, ADonatedBy, AEmail: String;
-  AMemberType: Char): Integer;
+  AMemberType: char): Integer;
 var
   H: TAccessDbf;
 begin
@@ -334,7 +372,7 @@ end;
 { ---- orders and the engine ---- }
 
 function TManotData.AddOrder(ASender, ASendGroup, ARcptHH, ARcptGroup: Integer;
-  APrice: Currency; const ASubmitID: String; ALate: Boolean;
+  APrice: currency; const ASubmitID: String; ALate: Boolean;
   const AEntered: TDateTime): Integer;
 var
   O: TAccessDbf;
@@ -352,8 +390,7 @@ begin
   O.FieldByName('STATUS').AsString := ST_OK;
   O.FieldByName('PRICE').AsFloat := APrice;
   O.FieldByName('SHIPFEE').AsFloat := 0;
-  if AEntered = 0 then
-    O.FieldByName('ENTERED').AsDateTime := Now
+  if AEntered = 0 then O.FieldByName('ENTERED').AsDateTime := Now
   else
     O.FieldByName('ENTERED').AsDateTime := AEntered;
   SetStr(O.FieldByName('ENTEREDBY'), FUser);
@@ -362,8 +399,8 @@ begin
   O.Post;
 end;
 
-function TManotData.AddPayment(AHHID: Integer; AAmount: Currency; const AMethod,
-  ARef: String; const ADate: TDateTime): Integer;
+function TManotData.AddPayment(AHHID: Integer; AAmount: currency;
+  const AMethod, ARef: String; const ADate: TDateTime): Integer;
 var
   P: TAccessDbf;
 begin
@@ -392,8 +429,7 @@ begin
     Floor := IDCounter(ATable);
     if Floor > Result then Result := Floor;
   end;
-  if FSuspendLog > 0 then
-    FIDCache[ATable] := Result   // written by EndBulk
+  if FSuspendLog > 0 then FIDCache[ATable] := Result   // written by EndBulk
   else
     SetIDCounter(ATable, Result + 1);
 end;
@@ -405,20 +441,20 @@ end;
 
 procedure TManotData.BlankUnusedKeySlots;
 var
-  K: TAccessDbf;
+  k: TAccessDbf;
 begin
-  K := FTables[tbNameKeys];
+  k := FTables[tbNameKeys];
   while FKeySlotPos <= High(FKeySlots) do
   begin
-    K.PhysicalRecNo := FKeySlots[FKeySlotPos];
+    k.PhysicalRecNo := FKeySlots[FKeySlotPos];
     Inc(FKeySlotPos);
-    if K.FieldByName('HHID').AsInteger <> 0 then
+    if k.FieldByName('HHID').AsInteger <> 0 then
     begin
-      K.Edit;
-      K.FieldByName('HHID').AsInteger := 0;
-      K.FieldByName('KEYTYPE').AsString := '';
-      K.FieldByName('NAMEKEY').AsString := '';
-      K.Post;
+      k.Edit;
+      k.FieldByName('HHID').AsInteger := 0;
+      k.FieldByName('KEYTYPE').AsString := '';
+      k.FieldByName('NAMEKEY').AsString := '';
+      k.Post;
     end;
   end;
   FKeySlots := nil;
@@ -441,8 +477,7 @@ begin
   Result.Settings.ShipFee := GetMoney('SHIPFEE');
   Result.Settings.GroupTriggersReciprocity := GetBool('GRPTRIGREC');
   Policy := UpperCase(GetSetting('CAPPOLICY'));
-  if (Policy <> '') and (Policy[1] = 'D') then
-    Result.Settings.CapPolicy := 'D'
+  if (Policy <> '') and (Policy[1] = 'D') then Result.Settings.CapPolicy := 'D'
   else
     Result.Settings.CapPolicy := 'C';
   Away := UpperCase(GetSetting('AWAYDEF'));
@@ -465,12 +500,12 @@ begin
       Status := (H.FieldByName('STATUS').AsString + 'A')[1];
       // mourning that ends before Purim does not need a review
       if (Status = 'L') and not H.FieldByName('MOURNTO').IsNull and
-        (H.FieldByName('MOURNTO').AsDateTime < Purim) then
-        Status := 'A';
+        (H.FieldByName('MOURNTO').AsDateTime < Purim) then Status := 'A';
       Reciproc := H.FieldByName('RECIPROC').AsBoolean;
       RecipCap := RoundCents(H.FieldByName('RECIPCAP').AsFloat);
       AwayAction := AWAY_LOCAL;
-      if (PickEffectiveAddress(Addrs, ID, Purim, Zip, Descr) <> 0) and not IsLocalZip(Zip) then
+      if (PickEffectiveAddress(Addrs, ID, Purim, Zip, Descr) <> 0) and
+        not IsLocalZip(Zip) then
       begin
         if H.FieldByName('AWAYPOLICY').AsString <> '' then
           AwayAction := H.FieldByName('AWAYPOLICY').AsString[1]
@@ -537,18 +572,19 @@ function TManotData.CardNames: TStringArray;
 var
   D: TDbf;
   DOwner: specialize TOwned<TDbf>;
-  id: Integer;
+  ID: Integer;
 begin
   Result := nil;
   D := DOwner.Own(OpenReader(tbHousehold));
   SetLength(Result, MaxID(tbHousehold) + 1);
   while not D.EOF do
   begin
-    id := D.FieldByName('ID').AsInteger;
-    if (id >= 0) and (id <= High(Result)) then
+    ID := D.FieldByName('ID').AsInteger;
+    if (ID >= 0) and (ID <= High(Result)) then
     begin
-      Result[id] := Trim(D.FieldByName('DONATEDBY').AsString);
-      if Result[id] = '' then Result[id] := D.FieldByName('LEGALNAME').AsString;
+      Result[ID] := Trim(D.FieldByName('DONATEDBY').AsString);
+      if Result[ID] = '' then
+        Result[ID] := D.FieldByName('LEGALNAME').AsString;
     end;
     D.Next;
   end;
@@ -622,7 +658,8 @@ var
   n: Integer;
 begin
   H := FTables[tbHousehold];
-  if not Assigned(H) or H.PhysicalReadOnly or not Assigned(H.FindField('DIETFLAGS')) then Exit;
+  if not Assigned(H) or H.PhysicalReadOnly or not
+    Assigned(H.FindField('DIETFLAGS')) then Exit;
   n := 0;
   H.DisableControls;
   try
@@ -651,8 +688,8 @@ begin
   finally
     H.EnableControls;
   end;
-  if n > 0 then
-    LogInfo(Format('Diet changed to codes (GF, LF, DF, NF) for %d household(s).', [n]));
+  if n > 0 then LogInfo(Format(
+      'Diet changed to codes (GF, LF, DF, NF) for %d household(s).', [n]));
 end;
 
 function TManotData.CurrencySymbol: String;
@@ -668,8 +705,7 @@ var
 begin
   t := TableOf(DataSet);
   FSnapshot[t].Clear;
-  for k := 0 to DataSet.FieldCount - 1 do
-    if DataSet.State = dsInsert then
+  for k := 0 to DataSet.FieldCount - 1 do if DataSet.State = dsInsert then
       FSnapshot[t].Add('')
     else
       FSnapshot[t].Add(DataSet.Fields[k].AsString);
@@ -683,7 +719,8 @@ begin
   if FSuspendLog > 0 then Exit;
   case t of
     tbHousehold: RebuildNameKeys(DataSet.FieldByName('ID').AsInteger);
-    tbPeople, tbAddresses: RebuildNameKeys(DataSet.FieldByName('HHID').AsInteger);
+    tbPeople, tbAddresses: RebuildNameKeys(DataSet.FieldByName(
+        'HHID').AsInteger);
   end;
   if Assigned(FOnChanged) then FOnChanged(DataSet);
 end;
@@ -695,8 +732,8 @@ var
   RecID: Integer;
 begin
   t := TableOf(DataSet);
-  if (FSuspendLog > 0) or (t in [tbChangeLog, tbNameKeys, tbSettings, tbImports, tbCardLog]) then
-    Exit;
+  if (FSuspendLog > 0) or (t in [tbChangeLog, tbNameKeys,
+    tbSettings, tbImports, tbCardLog]) then Exit;
   IDField := DataSet.FindField('ID');
   if Assigned(IDField) then RecID := IDField.AsInteger else RecID := 0;
   LogChange(t, RecID, 'deleted');
@@ -736,20 +773,27 @@ begin
 
   // A location typed into the Addresses grid by hand counts as located,
   // for this address as it now reads.
-  if (t = tbAddresses) and (FSuspendLog = 0) and (FSnapshot[t].Count = DataSet.FieldCount) then
-    if ((DataSet.FieldByName('LAT').AsString <> FSnapshot[t][DataSet.FieldByName('LAT').Index]) or
-      (DataSet.FieldByName('LON').AsString <> FSnapshot[t][DataSet.FieldByName('LON').Index])) and
-      (DataSet.FieldByName('GEOSTAT').AsString = FSnapshot[t][DataSet.FieldByName('GEOSTAT').Index]) then
+  if (t = tbAddresses) and (FSuspendLog = 0) and
+    (FSnapshot[t].Count = DataSet.FieldCount) then
+    if ((DataSet.FieldByName('LAT').AsString <>
+      FSnapshot[t][DataSet.FieldByName('LAT').Index]) or
+      (DataSet.FieldByName('LON').AsString <>
+      FSnapshot[t][DataSet.FieldByName('LON').Index])) and
+      (DataSet.FieldByName('GEOSTAT').AsString =
+      FSnapshot[t][DataSet.FieldByName('GEOSTAT').Index]) then
     begin
       DataSet.FieldByName('GEOSTAT').AsString := 'H';
-      DataSet.FieldByName('GEOKEY').AsString := AddressGeoKey(DataSet.FieldByName('ADDR1').AsString,
-        DataSet.FieldByName('ADDR2').AsString, DataSet.FieldByName('CITY').AsString,
-        DataSet.FieldByName('STATE').AsString, DataSet.FieldByName('ZIP').AsString,
+      DataSet.FieldByName('GEOKEY').AsString :=
+        AddressGeoKey(DataSet.FieldByName('ADDR1').AsString,
+        DataSet.FieldByName('ADDR2').AsString,
+        DataSet.FieldByName('CITY').AsString,
+        DataSet.FieldByName('STATE').AsString,
+        DataSet.FieldByName('ZIP').AsString,
         DataSet.FieldByName('COUNTRY').AsString);
     end;
 
-  if (FSuspendLog > 0) or (t in [tbChangeLog, tbNameKeys, tbSettings, tbImports, tbCardLog]) then
-    Exit;
+  if (FSuspendLog > 0) or (t in [tbChangeLog, tbNameKeys,
+    tbSettings, tbImports, tbCardLog]) then Exit;
   Change := '';
   for k := 0 to DataSet.FieldCount - 1 do
   begin
@@ -775,8 +819,8 @@ begin
   Sender.AsString := TruncateUTF8Bytes(AText, Sender.Size);
 end;
 
-function TManotData.EffectiveAddressID(AHHID: Integer; const ADate: TDateTime;
-  out AZip, ADescr: String): Integer;
+function TManotData.EffectiveAddressID(AHHID: Integer;
+  const ADate: TDateTime; out AZip, ADescr: String): Integer;
 begin
   Result := PickEffectiveAddress(LoadAddresses, AHHID, ADate, AZip, ADescr);
 end;
@@ -786,8 +830,7 @@ var
   t: TTable;
 begin
   if FSuspendLog > 0 then Dec(FSuspendLog);
-  if FSuspendLog = 0 then
-    for t := Low(TTable) to High(TTable) do
+  if FSuspendLog = 0 then for t := Low(TTable) to High(TTable) do
     begin
       if FIDCache[t] > 0 then SetIDCounter(t, FIDCache[t] + 1);
       FIDCache[t] := 0;
@@ -807,7 +850,8 @@ begin
     H.First;
     while not H.EOF do
     begin
-      if (H.FieldByName('STATUS').AsString = 'L') and not H.FieldByName('MOURNTO').IsNull and
+      if (H.FieldByName('STATUS').AsString = 'L') and not
+        H.FieldByName('MOURNTO').IsNull and
         (H.FieldByName('MOURNTO').AsDateTime < Date) then
       begin
         H.Edit;
@@ -823,8 +867,8 @@ begin
   finally
     H.EnableControls;
   end;
-  if Ended <> '' then
-    LogInfo('Mourning dates passed; back to Active: ' + Ended);
+  if Ended <> '' then LogInfo('Mourning dates passed; back to Active: '
+      + Ended);
 end;
 
 procedure TManotData.EnsureIndexes(ATable: TTable);
@@ -843,12 +887,11 @@ begin
     Found := False;
     for k := 0 to High(Spec.Indexes) do
       if SameText(D.IndexDefs[n].Name, Spec.Indexes[k].Name) then Found := True;
-    if not Found then
-      try
-        D.DeleteIndex(D.IndexDefs[n].Name);
-      except
-        on E: Exception do LogError('Removing index ' + D.IndexDefs[n].Name, E);
-      end;
+    if not Found then try
+      D.DeleteIndex(D.IndexDefs[n].Name);
+    except
+      on E: Exception do LogError('Removing index ' + D.IndexDefs[n].Name, E);
+    end;
   end;
   D.IndexDefs.Update;
   for k := 0 to High(Spec.Indexes) do
@@ -856,12 +899,11 @@ begin
     Found := False;
     for n := 0 to D.IndexDefs.Count - 1 do
       if SameText(D.IndexDefs[n].Name, Spec.Indexes[k].Name) then Found := True;
-    if not Found then
-      try
-        D.AddIndex(Spec.Indexes[k].Name, Spec.Indexes[k].Expr, []);
-      except
-        on E: Exception do LogError('Adding index ' + Spec.Indexes[k].Name, E);
-      end;
+    if not Found then try
+      D.AddIndex(Spec.Indexes[k].Name, Spec.Indexes[k].Expr, []);
+    except
+      on E: Exception do LogError('Adding index ' + Spec.Indexes[k].Name, E);
+    end;
   end;
 end;
 
@@ -871,7 +913,8 @@ var
 begin
   ForceDirectories(ADir);
   for t := Low(TTable) to High(TTable) do
-    ExportTableCSV(t, CombinePath(ADir, ChangeFileExt(TableSpec(t).FileName, '.csv')));
+    ExportTableCSV(t, CombinePath(ADir,
+      ChangeFileExt(TableSpec(t).FileName, '.csv')));
 end;
 
 function TManotData.GetBool(const AKey: String): Boolean;
@@ -882,14 +925,14 @@ begin
   Result := (s <> '') and (s[1] in ['Y', 'T', '1']);
 end;
 
-function TManotData.GetMoney(const AKey: String): Currency;
+function TManotData.GetMoney(const AKey: String): currency;
 begin
   Result := ParseMoney(GetSetting(AKey), ParseMoney(SettingDef(AKey).Default));
 end;
 
 function TManotData.GetSetting(const AKey: String; AYear: Integer): String;
 var
-  S: TAccessDbf;
+  s: TAccessDbf;
   Def: TSettingDef;
   Bm: TBookmark;
   Want: Integer;
@@ -902,26 +945,26 @@ begin
   end
   else
     Want := AYear;
-  S := FTables[tbSettings];
-  if not Assigned(S) then Exit;
-  Bm := S.GetBookmark;
-  S.DisableControls;
+  s := FTables[tbSettings];
+  if not Assigned(s) then Exit;
+  Bm := s.GetBookmark;
+  s.DisableControls;
   try
-    S.First;
-    while not S.EOF do
+    s.First;
+    while not s.EOF do
     begin
-      if (S.FieldByName('YEAR').AsInteger = Want) and
-        SameText(S.FieldByName('SKEY').AsString, AKey) then
+      if (s.FieldByName('YEAR').AsInteger = Want) and
+        SameText(s.FieldByName('SKEY').AsString, AKey) then
       begin
-        Result := S.FieldByName('SVALUE').AsString;
+        Result := s.FieldByName('SVALUE').AsString;
         Break;
       end;
-      S.Next;
+      s.Next;
     end;
   finally
-    if S.BookmarkValid(Bm) then S.GotoBookmark(Bm);
-    S.FreeBookmark(Bm);
-    S.EnableControls;
+    if s.BookmarkValid(Bm) then s.GotoBookmark(Bm);
+    s.FreeBookmark(Bm);
+    s.EnableControls;
   end;
 end;
 
@@ -952,8 +995,7 @@ begin
     case F.DataType of
       ftString: F.OnSetText := @DoStringSetText;
       ftFloat:
-        if F.FieldName = 'QTY' then
-          TFloatField(F).DisplayFormat := '0.##'
+        if F.FieldName = 'QTY' then TFloatField(F).DisplayFormat := '0.##'
         else if (F.FieldName = 'LAT') or (F.FieldName = 'LON') then
           TFloatField(F).DisplayFormat := '0.000000'
         else
@@ -990,16 +1032,16 @@ function TManotData.HouseholdNames: TStringArray;
 var
   D: TDbf;
   DOwner: specialize TOwned<TDbf>;
-  id: Integer;
+  ID: Integer;
 begin
   Result := nil;
   D := DOwner.Own(OpenReader(tbHousehold));
   SetLength(Result, MaxID(tbHousehold) + 1);
   while not D.EOF do
   begin
-    id := D.FieldByName('ID').AsInteger;
-    if (id >= 0) and (id <= High(Result)) then
-      Result[id] := D.FieldByName('LEGALNAME').AsString;
+    ID := D.FieldByName('ID').AsInteger;
+    if (ID >= 0) and (ID <= High(Result)) then
+      Result[ID] := D.FieldByName('LEGALNAME').AsString;
     D.Next;
   end;
 end;
@@ -1076,7 +1118,8 @@ begin
   Result := FTables[ATable].Locate('ID', AID, []);
 end;
 
-procedure TManotData.LogChange(ATable: TTable; ARecID: Integer; const AChange: String);
+procedure TManotData.LogChange(ATable: TTable; ARecID: Integer;
+  const AChange: String);
 var
   L: TAccessDbf;
 begin
@@ -1086,7 +1129,8 @@ begin
     L.Append;
     L.FieldByName('WHEN').AsDateTime := Now;
     SetStr(L.FieldByName('WHO'), FUser);
-    SetStr(L.FieldByName('TBL'), ExtractFileNameOnly(TableSpec(ATable).FileName));
+    SetStr(L.FieldByName('TBL'),
+      ExtractFileNameOnly(TableSpec(ATable).FileName));
     L.FieldByName('RECID').AsInteger := ARecID;
     SetStr(L.FieldByName('CHANGE'), AChange);
     L.Post;
@@ -1153,14 +1197,14 @@ begin
   OldFields := OldFieldsOwner.Own(DbfHeaderFieldNames(AFileName));
   OldName := '';
   // Move the table and its companions (.MDX, .DBT) aside.
-  if FindFirst(CombinePath(FDir, '*'), faAnyFile, SR) = 0 then
-  try
+  if FindFirst(CombinePath(FDir, '*'), faAnyFile, SR) = 0 then try
     repeat
       if SameText(ExtractFileNameOnly(SR.Name), BaseName) then
       begin
         Src := CombinePath(FDir, SR.Name);
-        if not RenameFile(Src, CombinePath(BackupDir, Stamp + '-' + SR.Name)) then
-          raise Exception.CreateFmt('Cannot move %s aside to upgrade it.', [SR.Name]);
+        if not RenameFile(Src, CombinePath(BackupDir, Stamp + '-' + SR.Name))
+        then raise Exception.CreateFmt('Cannot move %s aside to upgrade it.',
+            [SR.Name]);
         if SameText(ExtractFileExt(SR.Name), '.dbf') then
           OldName := Stamp + '-' + SR.Name;
       end;
@@ -1199,9 +1243,8 @@ begin
         OldD.Next;
       end;
     except
-      on E: Exception do
-        LogError('Copying rows from the old ' + Spec.FileName +
-          ' (the original is kept in the backup folder)', E);
+      on E: Exception do LogError('Copying rows from the old ' +
+          Spec.FileName + ' (the original is kept in the backup folder)', E);
     end;
   finally
     OldD.Free;
@@ -1226,8 +1269,7 @@ begin
     raise Exception.CreateFmt('Cannot create the data folder "%s".', [FDir]);
   SetLogFile(CombinePath(FDir, 'manot.log'));
   IsNew := not FileExists(CombinePath(FDir, TableSpec(tbHousehold).FileName));
-  for t := Low(TTable) to High(TTable) do
-    OpenTable(t);
+  for t := Low(TTable) to High(TTable) do OpenTable(t);
   FYear := StrToIntDef(GetSetting('CURYEAR', 0), 0);
   if FYear = 0 then
   begin
@@ -1282,12 +1324,13 @@ begin
   else
     case CheckDbfFileAccess(FileName, Reason) of
       dfaReadOnly:
-        begin
-          D.MarkPhysicalReadOnly(Reason);
-          D.ReadOnly := True;
-        end;
+      begin
+        D.MarkPhysicalReadOnly(Reason);
+        D.ReadOnly := True;
+      end;
       dfaUnopenable:
-        raise Exception.CreateFmt('Cannot open %s: %s.', [Spec.FileName, Reason]);
+        raise Exception.CreateFmt('Cannot open %s: %s.',
+          [Spec.FileName, Reason]);
     end;
   // Index upkeep needs the table to ourselves. If another volunteer already
   // has it open, skip it this time; the table works either way.
@@ -1300,7 +1343,8 @@ begin
       // Many deleted rows slow TDbf down (see SaveComputed): pack them away
       // while we have the table to ourselves.
       if (D.PhysicalRecordCount > 500) and
-        (D.PhysicalRecordCount - D.ExactRecordCount > D.PhysicalRecordCount div 5) then
+        (D.PhysicalRecordCount - D.ExactRecordCount >
+        D.PhysicalRecordCount div 5) then
       begin
         D.PackTable;
         LogInfo(Spec.FileName + ': deleted rows packed away on opening.');
@@ -1310,7 +1354,8 @@ begin
       on E: Exception do
       begin
         if D.Active then D.Close;
-        DebugLog('Index upkeep skipped for ' + Spec.FileName + ': ' + E.Message);
+        DebugLog('Index upkeep skipped for ' + Spec.FileName +
+          ': ' + E.Message);
       end;
     end;
     D.Exclusive := False;
@@ -1337,8 +1382,7 @@ var
   t: TTable;
 begin
   for t := Low(TTable) to High(TTable) do
-    if not FTables[t].PhysicalReadOnly then
-    try
+    if not FTables[t].PhysicalReadOnly then try
       FTables[t].Close;
       FTables[t].Exclusive := True;
       FTables[t].Open;
@@ -1357,7 +1401,7 @@ begin
     end;
 end;
 
-function TManotData.PaidBy(AHHID: Integer): Currency;
+function TManotData.PaidBy(AHHID: Integer): currency;
 var
   P: TDbf;
   POwner: specialize TOwned<TDbf>;
@@ -1377,7 +1421,7 @@ function TManotData.PaymentsByHousehold: TCurrencyArray;
 var
   D: TDbf;
   DOwner: specialize TOwned<TDbf>;
-  id, k: Integer;
+  ID, k: Integer;
 begin
   Result := nil;
   SetLength(Result, MaxID(tbHousehold) + 1);
@@ -1385,9 +1429,10 @@ begin
   D := DOwner.Own(OpenReader(tbPayments));
   while not D.EOF do
   begin
-    id := D.FieldByName('HHID').AsInteger;
-    if (D.FieldByName('YEAR').AsInteger = FYear) and (id >= 0) and (id <= High(Result)) then
-      Result[id] := Result[id] + RoundCents(D.FieldByName('AMOUNT').AsFloat);
+    ID := D.FieldByName('HHID').AsInteger;
+    if (D.FieldByName('YEAR').AsInteger = FYear) and (ID >= 0) and
+      (ID <= High(Result)) then Result[ID] :=
+        Result[ID] + RoundCents(D.FieldByName('AMOUNT').AsFloat);
     D.Next;
   end;
 end;
@@ -1398,35 +1443,36 @@ begin
   if Result = 0 then Result := PurimDate(FYear);
 end;
 
-procedure TManotData.PutKey(AHHID: Integer; const AType, AKey: String; Seen: TStringList);
+procedure TManotData.PutKey(AHHID: Integer; const AType, AKey: String;
+  Seen: TStringList);
 var
-  K: TAccessDbf;
+  k: TAccessDbf;
   Key: String;
 begin
   Key := TruncateUTF8Bytes(AKey, 40);
   if (Key = '') or (Seen.IndexOf(AType + ':' + Key) >= 0) then Exit;
   Seen.Add(AType + ':' + Key);
-  K := FTables[tbNameKeys];
+  k := FTables[tbNameKeys];
   if FKeySlotPos <= High(FKeySlots) then
   begin
-    K.PhysicalRecNo := FKeySlots[FKeySlotPos];
+    k.PhysicalRecNo := FKeySlots[FKeySlotPos];
     Inc(FKeySlotPos);
-    K.Edit;
+    k.Edit;
   end
   else
-    K.Append;
-  K.FieldByName('HHID').AsInteger := AHHID;
-  K.FieldByName('KEYTYPE').AsString := AType;
-  K.FieldByName('NAMEKEY').AsString := Key;
-  K.Post;
+    k.Append;
+  k.FieldByName('HHID').AsInteger := AHHID;
+  k.FieldByName('KEYTYPE').AsString := AType;
+  k.FieldByName('NAMEKEY').AsString := Key;
+  k.Post;
 end;
 
 procedure TManotData.RebuildAllNameKeys;
 var
   H, P: TDbf;
-  K: TAccessDbf;
+  k: TAccessDbf;
   Texts: TStringArray;
-  i, id: Integer;
+  i, ID: Integer;
 begin
   Texts := nil;
   SetLength(Texts, MaxID(tbHousehold) + 1);
@@ -1434,9 +1480,9 @@ begin
   try
     while not H.EOF do
     begin
-      id := H.FieldByName('ID').AsInteger;
-      if (id > 0) and (id <= High(Texts)) then
-        Texts[id] := H.FieldByName('LEGALNAME').AsString + ' ' +
+      ID := H.FieldByName('ID').AsInteger;
+      if (ID > 0) and (ID <= High(Texts)) then
+        Texts[ID] := H.FieldByName('LEGALNAME').AsString + ' ' +
           H.FieldByName('DONATEDBY').AsString + ' ';
       H.Next;
     end;
@@ -1447,46 +1493,47 @@ begin
   try
     while not P.EOF do
     begin
-      id := P.FieldByName('HHID').AsInteger;
-      if (id > 0) and (id <= High(Texts)) and (Texts[id] <> '') then
-        Texts[id] := Texts[id] + ' ' + P.FieldByName('FIRSTNAME').AsString + ' ' +
-          P.FieldByName('LASTNAME').AsString + ' ' + P.FieldByName('HEBNAME').AsString;
+      ID := P.FieldByName('HHID').AsInteger;
+      if (ID > 0) and (ID <= High(Texts)) and (Texts[ID] <> '') then
+        Texts[ID] := Texts[ID] + ' ' + P.FieldByName('FIRSTNAME').AsString +
+          ' ' + P.FieldByName('LASTNAME').AsString + ' ' +
+          P.FieldByName('HEBNAME').AsString;
       P.Next;
     end;
   finally
     P.Free;
   end;
-  K := FTables[tbNameKeys];
+  k := FTables[tbNameKeys];
   BeginBulk;
-  K.DisableControls;
+  k.DisableControls;
   try
     // Every existing row is a slot to overwrite.
     FKeySlots := nil;
     FKeySlotPos := 0;
-    K.First;
-    while not K.EOF do
+    k.First;
+    while not k.EOF do
     begin
-      IntArrayAdd(FKeySlots, K.PhysicalRecNo);
-      K.Next;
+      IntArrayAdd(FKeySlots, k.PhysicalRecNo);
+      k.Next;
     end;
-    for i := 1 to High(Texts) do
-      if Texts[i] <> '' then WriteNameKeys(i, Texts[i]);
+    for i := 1 to High(Texts) do if Texts[i] <> '' then
+        WriteNameKeys(i, Texts[i]);
     BlankUnusedKeySlots;
   finally
-    K.EnableControls;
+    k.EnableControls;
     EndBulk;
   end;
 end;
 
 procedure TManotData.RebuildNameKeys(AHHID: Integer; AKeepOld: Boolean);
 var
-  K: TAccessDbf;
+  k: TAccessDbf;
   H, P: TDbf;
   Text: String;
 begin
   if AHHID = 0 then Exit;
-  K := FTables[tbNameKeys];
-  if K.PhysicalReadOnly then Exit;
+  k := FTables[tbNameKeys];
+  if k.PhysicalReadOnly then Exit;
   Text := '';
   H := OpenReader(tbHousehold);
   try
@@ -1501,8 +1548,9 @@ begin
     while not P.EOF do
     begin
       if P.FieldByName('HHID').AsInteger = AHHID then
-        Text := Text + ' ' + P.FieldByName('FIRSTNAME').AsString + ' ' +
-          P.FieldByName('LASTNAME').AsString + ' ' + P.FieldByName('HEBNAME').AsString;
+        Text := Text + ' ' + P.FieldByName('FIRSTNAME').AsString +
+          ' ' + P.FieldByName('LASTNAME').AsString + ' ' +
+          P.FieldByName('HEBNAME').AsString;
       P.Next;
     end;
   finally
@@ -1512,20 +1560,20 @@ begin
   // see SaveComputed for why).
   FKeySlots := nil;
   FKeySlotPos := 0;
-  K.DisableControls;
+  k.DisableControls;
   try
-    K.First;
-    while not K.EOF do
+    k.First;
+    while not k.EOF do
     begin
-      if (K.FieldByName('HHID').AsInteger = 0) or
-        (not AKeepOld and (K.FieldByName('HHID').AsInteger = AHHID)) then
-        IntArrayAdd(FKeySlots, K.PhysicalRecNo);
-      K.Next;
+      if (k.FieldByName('HHID').AsInteger = 0) or
+        (not AKeepOld and (k.FieldByName('HHID').AsInteger = AHHID)) then
+        IntArrayAdd(FKeySlots, k.PhysicalRecNo);
+      k.Next;
     end;
     WriteNameKeys(AHHID, Text);
     BlankUnusedKeySlots;
   finally
-    K.EnableControls;
+    k.EnableControls;
   end;
 end;
 
@@ -1612,7 +1660,8 @@ begin
     O.EnableControls;
     EndBulk;
   end;
-  LogChange(tbOrders, 0, Format('Compute %d: %d reciprocal/group orders written',
+  LogChange(tbOrders, 0, Format(
+    'Compute %d: %d reciprocal/group orders written',
     [FYear, Length(R.Computed)]));
 end;
 
@@ -1621,21 +1670,21 @@ end;
 procedure TManotData.SeedNewData;
 var
   Pairs: TStringArray;
-  k, p: Integer;
-  N: TAccessDbf;
+  k, P: Integer;
+  n: TAccessDbf;
   G: TAccessDbf;
 begin
   BeginBulk;
   try
-    N := FTables[tbNickname];
+    n := FTables[tbNickname];
     Pairs := DefaultNicknames;
     for k := 0 to High(Pairs) do
     begin
-      p := Pos('=', Pairs[k]);
-      N.Append;
-      N.FieldByName('NAME').AsString := Copy(Pairs[k], 1, p - 1);
-      N.FieldByName('EQUIV').AsString := Copy(Pairs[k], p + 1, MaxInt);
-      N.Post;
+      P := Pos('=', Pairs[k]);
+      n.Append;
+      n.FieldByName('NAME').AsString := Copy(Pairs[k], 1, P - 1);
+      n.FieldByName('EQUIV').AsString := Copy(Pairs[k], P + 1, MaxInt);
+      n.Post;
     end;
     G := FTables[tbGroups];
     G.Append;
@@ -1659,7 +1708,7 @@ end;
 
 procedure TManotData.SetSetting(const AKey, AValue: String; AYear: Integer);
 var
-  S: TAccessDbf;
+  s: TAccessDbf;
   Def: TSettingDef;
   Want: Integer;
   Found: Boolean;
@@ -1671,36 +1720,36 @@ begin
   end
   else
     Want := AYear;
-  S := FTables[tbSettings];
-  S.DisableControls;
+  s := FTables[tbSettings];
+  s.DisableControls;
   try
     Found := False;
-    S.First;
-    while not S.EOF do
+    s.First;
+    while not s.EOF do
     begin
-      if (S.FieldByName('YEAR').AsInteger = Want) and
-        SameText(S.FieldByName('SKEY').AsString, AKey) then
+      if (s.FieldByName('YEAR').AsInteger = Want) and
+        SameText(s.FieldByName('SKEY').AsString, AKey) then
       begin
         Found := True;
         Break;
       end;
-      S.Next;
+      s.Next;
     end;
     if Found then
     begin
-      if S.FieldByName('SVALUE').AsString = AValue then Exit;
-      S.Edit;
+      if s.FieldByName('SVALUE').AsString = AValue then Exit;
+      s.Edit;
     end
     else
     begin
-      S.Append;
-      S.FieldByName('YEAR').AsInteger := Want;
-      S.FieldByName('SKEY').AsString := UpperCase(AKey);
+      s.Append;
+      s.FieldByName('YEAR').AsInteger := Want;
+      s.FieldByName('SKEY').AsString := UpperCase(AKey);
     end;
-    SetStr(S.FieldByName('SVALUE'), AValue);
-    S.Post;
+    SetStr(s.FieldByName('SVALUE'), AValue);
+    s.Post;
   finally
-    S.EnableControls;
+    s.EnableControls;
   end;
   if AKey <> 'IMPORTMAP' then
     LogChange(tbSettings, Want, AKey + ' = ' + AValue);
@@ -1749,21 +1798,20 @@ function TManotData.TableOf(DataSet: TDataSet): TTable;
 var
   t: TTable;
 begin
-  for t := Low(TTable) to High(TTable) do
-    if FTables[t] = DataSet then Exit(t);
+  for t := Low(TTable) to High(TTable) do if FTables[t] = DataSet then Exit(t);
   raise Exception.Create('Unknown table');
 end;
 
 procedure TManotData.WriteNameKeys(AHHID: Integer; const AText: String);
 var
-  K: TAccessDbf;
+  k: TAccessDbf;
   Words, Codes: TStringArray;
   w, c: Integer;
   Seen: TStringList;
 begin
-  K := FTables[tbNameKeys];
+  k := FTables[tbNameKeys];
   Seen := TStringList.Create;
-  K.DisableControls;
+  k.DisableControls;
   try
     Words := NameWords(AText);
     for w := 0 to High(Words) do
@@ -1787,7 +1835,7 @@ begin
       end;
     end;
   finally
-    K.EnableControls;
+    k.EnableControls;
     Seen.Free;
   end;
 end;
@@ -1797,8 +1845,7 @@ var
   t: TTable;
 begin
   Close;
-  for t := Low(TTable) to High(TTable) do
-    FSnapshot[t].Free;
+  for t := Low(TTable) to High(TTable) do FSnapshot[t].Free;
   inherited Destroy;
 end;
 
@@ -1806,32 +1853,30 @@ end;
 
 function CSVQuote(const s: String): String;
 begin
-  if (Pos(',', s) > 0) or (Pos('"', s) > 0) or (Pos(#10, s) > 0) or (Pos(#13, s) > 0) then
-    Result := '"' + StringReplace(s, '"', '""', [rfReplaceAll]) + '"'
+  if (Pos(',', s) > 0) or (Pos('"', s) > 0) or (Pos(#10, s) > 0) or
+    (Pos(#13, s) > 0) then Result :=
+      '"' + StringReplace(s, '"', '""', [rfReplaceAll]) + '"'
   else
     Result := s;
 end;
 
-function PickEffectiveAddress(const AAddrs: TAddrArray; AHHID: Integer;
-  const ADate: TDateTime; out AZip, ADescr: String): Integer;
+function PickEffectiveAddress(const AAddrs: TAddrArray;
+  AHHID: Integer; const ADate: TDateTime; out AZip, ADescr: String): Integer;
 var
   k, Seasonal, Home, Other: Integer;
 begin
   Seasonal := -1;
   Home := -1;
   Other := -1;
-  for k := 0 to High(AAddrs) do
-    if AAddrs[k].HHID = AHHID then
+  for k := 0 to High(AAddrs) do if AAddrs[k].HHID = AHHID then
     begin
       if AAddrs[k].FromMMDD <> '' then
       begin
         if MMDDRangeContains(AAddrs[k].FromMMDD, AAddrs[k].ToMMDD, ADate) then
           Seasonal := k;
       end
-      else if AAddrs[k].AddrType = 'H' then
-        Home := k
-      else if (Other < 0) and (AAddrs[k].AddrType <> 'C') then
-        Other := k;
+      else if AAddrs[k].AddrType = 'H' then Home := k
+      else if (Other < 0) and (AAddrs[k].AddrType <> 'C') then Other := k;
     end;
   if Seasonal < 0 then Seasonal := Home;
   if Seasonal < 0 then Seasonal := Other;
@@ -1863,7 +1908,8 @@ begin
   D.ReadOnly := True;
   D.OnTranslate := FTables[ATable].OnTranslate;
   D.Open;
-  Line := #$EF#$BB#$BF; // UTF-8 BOM so spreadsheet programs read Hebrew correctly
+  Line := #$EF#$BB#$BF;
+  // UTF-8 BOM so spreadsheet programs read Hebrew correctly
   for k := 0 to D.FieldCount - 1 do
   begin
     if k > 0 then sb(Line, ',');
@@ -1881,7 +1927,8 @@ begin
         ftDate: V := DateToISO(D.Fields[k].AsDateTime);
         ftDateTime:
           if D.Fields[k].IsNull then V := ''
-          else V := FormatDateTime('yyyy"-"mm"-"dd" "hh":"nn":"ss', D.Fields[k].AsDateTime);
+          else V := FormatDateTime('yyyy"-"mm"-"dd" "hh":"nn":"ss',
+              D.Fields[k].AsDateTime);
         ftFloat:
           if D.Fields[k].IsNull then V := ''
           else V := FormatFloat('0.00', D.Fields[k].AsFloat);

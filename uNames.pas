@@ -58,11 +58,13 @@ function FoldToASCII(const s: String): String;
 // Daitch-Mokotoff codes for one name (several when the name is ambiguous),
 // each six digits. AVowelsSeparate = False gives the shorter "skeleton"
 // codes described above (not padded). '' input gives an empty array.
-function DaitchMokotoff(const AName: String; AVowelsSeparate: Boolean = True): TStringArray;
+function DaitchMokotoff(const AName: String;
+  AVowelsSeparate: Boolean = True): TStringArray;
 function DaitchMokotoffStr(const AName: String): String; // codes joined by '|'
 
 function ContainsHebrew(const s: String): Boolean;
-function NormalizeHebrew(const s: String; ADropVavYud: Boolean = False): String;
+function NormalizeHebrew(const s: String;
+  ADropVavYud: Boolean = False): String;
 function HebrewToLatinSkeleton(const s: String; AKeepVav: Boolean): String;
 // True when the Latin word is a plausible spelling of the Hebrew word, letter
 // by letter: Cohen, Kohn = כהן; Levi = לוי; Hannah, Chana = חנה; but not
@@ -87,7 +89,8 @@ uses
 type
   TDMRule = record
     Pat: String;
-    AtStart, BeforeVowel, Other: String; // '|' separates alternatives; '' = not coded
+    AtStart, BeforeVowel, Other: String;
+    // '|' separates alternatives; '' = not coded
   end;
 
 const
@@ -212,18 +215,18 @@ const
     (Pat: 'ZH'; AtStart: '4'; BeforeVowel: '4'; Other: '4'),
     (Pat: 'ZS'; AtStart: '4'; BeforeVowel: '4'; Other: '4'),
     (Pat: 'Z'; AtStart: '4'; BeforeVowel: '4'; Other: '4')
-  );
+    );
 
   DM_MAX_BRANCHES = 32;
   DM_CODE_LEN = 6;
 
-{ ---- ASCII folding ---- }
+  { ---- ASCII folding ---- }
 
-function FoldChar(c: UnicodeChar): String;
+function FoldChar(c: unicodechar): String;
 begin
   case c of
-    'A'..'Z', '0'..'9': Result := String(c);
-    'a'..'z': Result := UpCase(Char(c));
+    'A'..'Z', '0'..'9': Result := string(c);
+    'a'..'z': Result := UpCase(char(c));
     #$00C0..#$00C5, #$00E0..#$00E5, #$0100..#$0105: Result := 'A';
     #$00C6, #$00E6: Result := 'AE';
     #$00C7, #$00E7, #$0106..#$010D: Result := 'C';
@@ -236,7 +239,8 @@ begin
     #$0136, #$0137: Result := 'K';
     #$0139..#$0142: Result := 'L';
     #$00D1, #$00F1, #$0143..#$0148: Result := 'N';
-    #$00D2..#$00D6, #$00D8, #$00F2..#$00F6, #$00F8, #$014C..#$0151: Result := 'O';
+    #$00D2..#$00D6, #$00D8, #$00F2..#$00F6, #$00F8,
+    #$014C..#$0151: Result := 'O';
     #$0152, #$0153: Result := 'OE';
     #$0154..#$0159: Result := 'R';
     #$015A..#$0161: Result := 'S';
@@ -253,7 +257,7 @@ end;
 
 function FoldToASCII(const s: String): String;
 var
-  u: UnicodeString;
+  u: unicodestring;
   i: Integer;
   piece: String;
 begin
@@ -295,12 +299,12 @@ end;
 
 function ContainsHebrew(const s: String): Boolean;
 var
-  u: UnicodeString;
+  u: unicodestring;
   i: Integer;
 begin
   u := UTF8Decode(s);
-  for i := 1 to Length(u) do
-    if (u[i] >= #$05D0) and (u[i] <= #$05EA) then Exit(True);
+  for i := 1 to Length(u) do if (u[i] >= #$05D0) and (u[i] <= #$05EA) then
+      Exit(True);
   Result := False;
 end;
 
@@ -378,7 +382,7 @@ type
 
 function EditDistance(const A, B: String): Integer;
 var
-  ua, ub: UnicodeString;
+  ua, ub: unicodestring;
   d: array of array of Integer;
   i, j, cost, la, lb: Integer;
 begin
@@ -391,15 +395,15 @@ begin
   SetLength(d, la + 1, lb + 1);
   for i := 0 to la do d[i, 0] := i;
   for j := 0 to lb do d[0, j] := j;
-  for i := 1 to la do
-    for j := 1 to lb do
+  for i := 1 to la do for j := 1 to lb do
     begin
       if ua[i] = ub[j] then cost := 0 else cost := 1;
       d[i, j] := d[i - 1, j] + 1;
       if d[i, j - 1] + 1 < d[i, j] then d[i, j] := d[i, j - 1] + 1;
-      if d[i - 1, j - 1] + cost < d[i, j] then d[i, j] := d[i - 1, j - 1] + cost;
-      if (i > 1) and (j > 1) and (ua[i] = ub[j - 1]) and (ua[i - 1] = ub[j]) and
-        (d[i - 2, j - 2] + cost < d[i, j]) then
+      if d[i - 1, j - 1] + cost < d[i, j] then
+        d[i, j] := d[i - 1, j - 1] + cost;
+      if (i > 1) and (j > 1) and (ua[i] = ub[j - 1]) and
+        (ua[i - 1] = ub[j]) and (d[i - 2, j - 2] + cost < d[i, j]) then
         d[i, j] := d[i - 2, j - 2] + cost;
     end;
   Result := d[la, lb];
@@ -407,9 +411,9 @@ end;
 
 function HebrewToLatinSkeleton(const s: String; AKeepVav: Boolean): String;
 var
-  u: UnicodeString;
+  u: unicodestring;
   i: Integer;
-  c, nextc: UnicodeChar;
+  c, nextc: unicodechar;
 begin
   u := UTF8Decode(NormalizeHebrew(s, False));
   Result := '';
@@ -421,7 +425,8 @@ begin
       #$05D1: Result := Result + 'B';
       #$05D2: Result := Result + 'G';
       #$05D3: Result := Result + 'D';
-      #$05D4: if not ((nextc = ' ') or (i = Length(u))) then Result := Result + 'H'; // word-final he is a vowel
+      #$05D4: if not ((nextc = ' ') or (i = Length(u))) then
+          Result := Result + 'H'; // word-final he is a vowel
       #$05D5: if AKeepVav then Result := Result + 'V';
       #$05D6: Result := Result + 'Z';
       #$05D7: Result := Result + 'KH';
@@ -446,21 +451,21 @@ end;
 
 // Does Hebrew letter C (final forms already folded) spell token T? At the
 // start of a word kaf and bet have a dagesh: K and B, never CH or V.
-function HLAccepts(C: UnicodeChar; const T: String; AInitial: Boolean): Boolean;
+function HLAccepts(c: unicodechar; const T: String;
+  AInitial: Boolean): Boolean;
 
   function OneOf(const AList: array of String): Boolean;
   var
     k: Integer;
   begin
-    for k := 0 to High(AList) do
-      if AList[k] = T then Exit(True);
+    for k := 0 to High(AList) do if AList[k] = T then Exit(True);
     Result := False;
   end;
 
 begin
-  if AInitial and (C = #$05D1) then Exit(T = 'B');
-  if AInitial and (C = #$05DB) then Exit(OneOf(['K', 'C', 'CK', 'Q']));
-  case C of
+  if AInitial and (c = #$05D1) then Exit(T = 'B');
+  if AInitial and (c = #$05DB) then Exit(OneOf(['K', 'C', 'CK', 'Q']));
+  case c of
     #$05D1: Result := OneOf(['B', 'V', 'W']);                    // bet
     #$05D2: Result := OneOf(['G', 'J']);                         // gimel
     #$05D3: Result := OneOf(['D']);                              // dalet
@@ -481,8 +486,8 @@ begin
     #$05E8: Result := OneOf(['R']);                              // resh
     #$05E9: Result := OneOf(['SH', 'S', 'SCH', 'SZ']);           // shin
     #$05EA: Result := OneOf(['T', 'TH', 'S']);                   // tav
-  else
-    Result := False;
+    else
+      Result := False;
   end;
 end;
 
@@ -491,15 +496,14 @@ const
   DIGRAPHS: array[0..11] of String = ('TSCH', 'SCH', 'CH', 'KH', 'SH', 'PH',
     'TH', 'TZ', 'TS', 'CK', 'SZ', 'ZH');
 var
-  f, s, t: String;
+  f, s, T: String;
   i, k, n: Integer;
   AfterVowel: Boolean;
 begin
   Result := nil;
   f := FoldToASCII(ALatin);
   s := '';
-  for i := 1 to Length(f) do
-    if f[i] in ['A'..'Z'] then s := s + f[i];
+  for i := 1 to Length(f) do if f[i] in ['A'..'Z'] then s := s + f[i];
   i := 1;
   AfterVowel := False;
   while i <= Length(s) do
@@ -510,31 +514,31 @@ begin
       Inc(i);
       Continue;
     end;
-    t := s[i];
+    T := s[i];
     // A soft C (Cecil, Lucy) is an S.
-    if (t = 'C') and (i < Length(s)) and (s[i + 1] in ['E', 'I', 'Y']) then
-      t := 'S'
+    if (T = 'C') and (i < Length(s)) and (s[i + 1] in ['E', 'I', 'Y']) then
+      T := 'S'
     else
-    for k := 0 to High(DIGRAPHS) do
-      if Copy(s, i, Length(DIGRAPHS[k])) = DIGRAPHS[k] then
-      begin
-        t := DIGRAPHS[k];
-        Break;
-      end;
+      for k := 0 to High(DIGRAPHS) do
+        if Copy(s, i, Length(DIGRAPHS[k])) = DIGRAPHS[k] then
+        begin
+          T := DIGRAPHS[k];
+          Break;
+        end;
     n := Length(Result);
     // Doubled letters (Hannah, Rossi) are one sound.
-    if (n > 0) and not AfterVowel and (Result[n - 1].T = t) then
+    if (n > 0) and not AfterVowel and (Result[n - 1].T = T) then
     begin
-      Inc(i, Length(t));
+      Inc(i, Length(T));
       Continue;
     end;
     SetLength(Result, n + 1);
-    Result[n].T := t;
+    Result[n].T := T;
     // Y is often a vowel (Levy), but not at the start (Yael).
-    Result[n].Optional := ((t = 'Y') and (i > 1)) or
-      ((t = 'H') and AfterVowel and (i = Length(s)));
+    Result[n].Optional := ((T = 'Y') and (i > 1)) or
+      ((T = 'H') and AfterVowel and (i = Length(s)));
     AfterVowel := False;
-    Inc(i, Length(t));
+    Inc(i, Length(T));
   end;
 end;
 
@@ -542,11 +546,11 @@ function HebrewLatinMatch(const AHebrew, ALatin: String): Boolean;
 const
   NONE = 99;
 var
-  u, h: UnicodeString;
+  u, h: unicodestring;
   Tok: THLTokens;
-  Cost: array of array of Integer;
+  cost: array of array of Integer;
   i, j, m, n, Silent, Needed: Integer;
-  c: UnicodeChar;
+  c: unicodechar;
   LatinVowel: Boolean;
 begin
   Result := False;
@@ -564,66 +568,65 @@ begin
   m := Length(h);
   n := Length(Tok);
   Needed := 0;
-  for j := 0 to n - 1 do
-    if not Tok[j].Optional then Inc(Needed);
+  for j := 0 to n - 1 do if not Tok[j].Optional then Inc(Needed);
   if (m = 0) or (Needed = 0) then Exit;
   // A word that starts with a vowel (Ari, Ocean) is written with alef, ayin
   // or yud first (ארי), and one that starts with alef or ayin (אלי) is
   // spelled with a vowel first (Eli). A vav in front is "and" (ואלי).
   LatinVowel := FoldToASCII(ALatin) <> '';
-  if LatinVowel then
-    LatinVowel := FoldToASCII(ALatin)[1] in ['A', 'E', 'I', 'O', 'U'];
+  if LatinVowel then LatinVowel :=
+      FoldToASCII(ALatin)[1] in ['A', 'E', 'I', 'O', 'U'];
   i := 1;
   if (m > 1) and (h[1] = #$05D5) then i := 2;
-  if LatinVowel and not ((h[i] = #$05D0) or (h[i] = #$05E2) or (h[i] = #$05D9)) then Exit;
+  if LatinVowel and not ((h[i] = #$05D0) or (h[i] = #$05E2) or (h[i] = #$05D9))
+  then Exit;
   if not LatinVowel and ((h[i] = #$05D0) or (h[i] = #$05E2)) then Exit;
 
   // Cost[i][j]: cheapest way for the first i letters to spell the first j tokens.
-  SetLength(Cost, m + 1, n + 1);
-  for i := 0 to m do
-    for j := 0 to n do
-      Cost[i][j] := NONE;
-  Cost[0][0] := 0;
-  for i := 0 to m do
-    for j := 0 to n do
+  SetLength(cost, m + 1, n + 1);
+  for i := 0 to m do for j := 0 to n do cost[i][j] := NONE;
+  cost[0][0] := 0;
+  for i := 0 to m do for j := 0 to n do
     begin
-      if Cost[i][j] = NONE then Continue;
+      if cost[i][j] = NONE then Continue;
       // skip an optional Latin token
-      if (j < n) and Tok[j].Optional and (Cost[i][j] < Cost[i][j + 1]) then
-        Cost[i][j + 1] := Cost[i][j];
+      if (j < n) and Tok[j].Optional and (cost[i][j] < cost[i][j + 1]) then
+        cost[i][j + 1] := cost[i][j];
       if i = m then Continue;
       c := h[i + 1];
       // the letter spells the next token
-      if (j < n) and HLAccepts(c, Tok[j].T, i = 0) and (Cost[i][j] < Cost[i + 1][j + 1]) then
-        Cost[i + 1][j + 1] := Cost[i][j];
+      if (j < n) and HLAccepts(c, Tok[j].T, i = 0) and
+        (cost[i][j] < cost[i + 1][j + 1]) then
+        cost[i + 1][j + 1] := cost[i][j];
       // the letter is silent
       case c of
         #$05D0, #$05E2: Silent := 0;                    // alef, ayin
         #$05D4, #$05D5, #$05D9:                         // he, vav, yud
           // free at the end, and a vav in front ("and") is free too
-          if (i + 1 = m) or ((i = 0) and (c = #$05D5)) then Silent := 0 else Silent := 1;
-      else
-        Silent := NONE;
+          if (i + 1 = m) or ((i = 0) and (c = #$05D5)) then
+            Silent := 0 else Silent := 1;
+        else
+          Silent := NONE;
       end;
-      if (Silent < NONE) and (Cost[i][j] + Silent < Cost[i + 1][j]) then
-        Cost[i + 1][j] := Cost[i][j] + Silent;
+      if (Silent < NONE) and (cost[i][j] + Silent < cost[i + 1][j]) then
+        cost[i + 1][j] := cost[i][j] + Silent;
     end;
-  if Needed <= 1 then
-    Result := Cost[m][n] = 0
+  if Needed <= 1 then Result := cost[m][n] = 0
   else
-    Result := Cost[m][n] <= 1;
+    Result := cost[m][n] <= 1;
 end;
 
-function IsDMVowel(c: Char): Boolean; inline;
+function IsDMVowel(c: char): Boolean; inline;
 begin
   Result := c in ['A', 'E', 'I', 'O', 'U'];
 end;
 
-function DaitchMokotoff(const AName: String; AVowelsSeparate: Boolean): TStringArray;
+function DaitchMokotoff(const AName: String;
+  AVowelsSeparate: Boolean): TStringArray;
 var
   Input, Folded, Alts, Repl: String;
   Branches, NewBranches: TDMBranchArray;
-  i, r, Best, BestLen, k, b, p: Integer;
+  i, r, Best, BestLen, k, B, p: Integer;
   AltList: TStringList;
   AltListOwner: specialize TOwned<TStringList>;
   NB: TDMBranch;
@@ -633,8 +636,8 @@ begin
   // Letters only; spaces and punctuation are ignored.
   Input := '';
   Folded := FoldToASCII(AName);
-  for i := 1 to Length(Folded) do
-    if Folded[i] in ['A'..'Z'] then Input := Input + Folded[i];
+  for i := 1 to Length(Folded) do if Folded[i] in ['A'..'Z'] then
+      Input := Input + Folded[i];
   if Input = '' then Exit;
 
   SetLength(Branches, 1);
@@ -661,19 +664,17 @@ begin
       Inc(i);
       Continue;
     end;
-    if i = 1 then
-      Alts := DM_RULES[Best].AtStart
-    else if (i + BestLen <= Length(Input)) and IsDMVowel(Input[i + BestLen]) then
-      Alts := DM_RULES[Best].BeforeVowel
+    if i = 1 then Alts := DM_RULES[Best].AtStart
+    else if (i + BestLen <= Length(Input)) and IsDMVowel(Input[i + BestLen])
+    then Alts := DM_RULES[Best].BeforeVowel
     else
       Alts := DM_RULES[Best].Other;
     AltList.DelimitedText := Alts;
     if AltList.Count = 0 then AltList.Add('');
     NewBranches := nil;
-    for b := 0 to High(Branches) do
-      for k := 0 to AltList.Count - 1 do
+    for B := 0 to High(Branches) do for k := 0 to AltList.Count - 1 do
       begin
-        NB := Branches[b];
+        NB := Branches[B];
         Repl := AltList[k];
         if Repl = '' then
         begin
@@ -700,9 +701,9 @@ begin
     Inc(i, BestLen);
   end;
 
-  for b := 0 to High(Branches) do
+  for B := 0 to High(Branches) do
   begin
-    Repl := Branches[b].Code;
+    Repl := Branches[B].Code;
     if AVowelsSeparate then
     begin
       Repl := Copy(Repl, 1, DM_CODE_LEN);
@@ -710,8 +711,7 @@ begin
     end;
     if Repl = '' then Continue;
     Append := True;
-    for k := 0 to High(Result) do
-      if Result[k] = Repl then Append := False;
+    for k := 0 to High(Result) do if Result[k] = Repl then Append := False;
     if Append then
     begin
       SetLength(Result, Length(Result) + 1);
@@ -724,20 +724,20 @@ end;
 
 function NameWords(const s: String): TStringArray;
 var
-  u, w: UnicodeString;
+  u, w: unicodestring;
   i: Integer;
-  c: UnicodeChar;
+  c: unicodechar;
 
   procedure Flush;
   var
-    t: String;
+    T: String;
   begin
     if w = '' then Exit;
-    t := UTF8Encode(w);
+    T := UTF8Encode(w);
     w := '';
-    if (UTF8UpperCase(t) = 'AND') or (t = #$D7#$95) then Exit;
+    if (UTF8UpperCase(T) = 'AND') or (T = #$D7#$95) then Exit;
     SetLength(Result, Length(Result) + 1);
-    Result[High(Result)] := t;
+    Result[High(Result)] := T;
   end;
 
 begin
@@ -750,8 +750,7 @@ begin
     if ((c >= 'A') and (c <= 'Z')) or ((c >= 'a') and (c <= 'z')) or
       ((c >= '0') and (c <= '9')) or (c = '''') or
       ((Ord(c) >= $00C0) and not ((Ord(c) >= $2000) and (Ord(c) <= $206F)) and
-      (c <> #$05BE) and (c <> #$00D7) and (c <> #$00F7)) then
-      w := w + c
+      (c <> #$05BE) and (c <> #$00D7) and (c <> #$00F7)) then w := w + c
     else
       Flush;
   end;
@@ -760,9 +759,9 @@ end;
 
 function NormalizeHebrew(const s: String; ADropVavYud: Boolean): String;
 var
-  u, o: UnicodeString;
+  u, o: unicodestring;
   i: Integer;
-  c: UnicodeChar;
+  c: unicodechar;
 begin
   u := UTF8Decode(s);
   o := '';
@@ -779,8 +778,8 @@ begin
       #$05E3: c := #$05E4;       // final pe
       #$05E5: c := #$05E6;       // final tsadi
     end;
-    if ADropVavYud and ((c = #$05D5) or (c = #$05D9)) and (o <> '') and
-      (o[Length(o)] <> ' ') then Continue;
+    if ADropVavYud and ((c = #$05D5) or (c = #$05D9)) and
+      (o <> '') and (o[Length(o)] <> ' ') then Continue;
     o := o + c;
   end;
   Result := Trim(UTF8Encode(o));

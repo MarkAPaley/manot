@@ -35,8 +35,7 @@ type
   { TFilePath (from filey's uManagedUtils, trimmed to what manot needs).
     Joins a directory and a file name with exactly one correct separator. }
   TFilePath = record
-    Value: String;
-    class operator := (const s: String): TFilePath;
+    Value: String; class operator := (const s: String): TFilePath;
     class operator := (const f: TFilePath): String;
     class function Combine(const APath, AFileName: String): TFilePath; static;
   end;
@@ -79,13 +78,13 @@ procedure sb(var Accum: String; const Args: array of const); overload;
 procedure sb(var Accum: String; const s: String); overload;
 
 function ns(const AValue: Integer): String; inline; overload;
-function ns(const AValue: Int64): String; inline; overload;
+function ns(const AValue: int64): String; inline; overload;
 
 // Money is held as Currency in memory and rounded to cents when stored.
-function RoundCents(const AValue: Double): Currency;
-function MoneyStr(const AValue: Currency; const ASymbol: String = '$'): String;
+function RoundCents(const AValue: double): currency;
+function MoneyStr(const AValue: currency; const ASymbol: String = '$'): String;
 // Accepts "$1,234.50", "1234.5", "18" etc.; '' or junk gives ADefault.
-function ParseMoney(const s: String; const ADefault: Currency = 0): Currency;
+function ParseMoney(const s: String; const ADefault: currency = 0): currency;
 
 // UTF-8 helpers. Byte limits matter because DBF character fields are sized
 // in bytes and a Hebrew letter takes two.
@@ -101,7 +100,8 @@ function DateToISO(const ADate: TDateTime): String;
 function ISOToDate(const s: String; const ADefault: TDateTime = 0): TDateTime;
 // "MMDD" (as stored in ADDRESSES.FROMMMDD/TOMMDD) contains ADate's month
 // and day? A range that wraps the new year (1215 to 0415) is handled.
-function MMDDRangeContains(const AFrom, ATo: String; const ADate: TDateTime): Boolean;
+function MMDDRangeContains(const AFrom, ATo: String;
+  const ADate: TDateTime): Boolean;
 
 // Very small log next to the data. Never raises.
 procedure SetLogFile(const AFileName: String);
@@ -113,7 +113,7 @@ function IntArrayContains(const A: TIntArray; AValue: Integer): Boolean;
 procedure IntArrayAdd(var A: TIntArray; AValue: Integer);
 
 // Size of a file in bytes, -1 if it does not exist.
-function FileBytes(const AFileName: String): Int64;
+function FileBytes(const AFileName: String): int64;
 // "1 card", "3 cards"
 function Plural(N: Integer; const AOne, AMany: String): String;
 
@@ -122,7 +122,7 @@ implementation
 uses
   LazUTF8, Variants;
 
-{ TFilePath }
+  { TFilePath }
 
 class operator TFilePath.:=(const s: String): TFilePath;
 begin
@@ -136,8 +136,7 @@ end;
 
 class function TFilePath.Combine(const APath, AFileName: String): TFilePath;
 begin
-  if APath = '' then
-    Result.Value := AFileName
+  if APath = '' then Result.Value := AFileName
   else
     Result.Value := IncludeTrailingPathDelimiter(APath) + AFileName;
 end;
@@ -210,31 +209,31 @@ begin
   Result := '(#' + Format('%.4d', [AID]) + ')';
 end;
 
-function MMDDRangeContains(const AFrom, ATo: String; const ADate: TDateTime): Boolean;
+function MMDDRangeContains(const AFrom, ATo: String;
+  const ADate: TDateTime): Boolean;
 var
-  y, m, d: Word;
-  f, t, x: Integer;
+  y, m, d: word;
+  f, T, x: Integer;
 begin
   Result := False;
   if (Length(AFrom) <> 4) or (Length(ATo) <> 4) then Exit;
-  if not (TryStrToInt(AFrom, f) and TryStrToInt(ATo, t)) then Exit;
+  if not (TryStrToInt(AFrom, f) and TryStrToInt(ATo, T)) then Exit;
   DecodeDate(ADate, y, m, d);
   x := m * 100 + d;
-  if f <= t then
-    Result := (x >= f) and (x <= t)
+  if f <= T then Result := (x >= f) and (x <= T)
   else
-    Result := (x >= f) or (x <= t); // wraps the new year
+    Result := (x >= f) or (x <= T); // wraps the new year
 end;
 
-function MoneyStr(const AValue: Currency; const ASymbol: String): String;
+function MoneyStr(const AValue: currency; const ASymbol: String): String;
 var
   fs: TFormatSettings;
 begin
   fs := DefaultFormatSettings;
   fs.ThousandSeparator := ',';
   fs.DecimalSeparator := '.';
-  if AValue < 0 then
-    Result := '-' + ASymbol + FormatFloat('#,##0.00', -AValue, fs)
+  if AValue < 0 then Result :=
+      '-' + ASymbol + FormatFloat('#,##0.00', -AValue, fs)
   else
     Result := ASymbol + FormatFloat('#,##0.00', AValue, fs);
 end;
@@ -244,7 +243,7 @@ begin
   Result := IntToStr(AValue);
 end;
 
-function ns(const AValue: Int64): String;
+function ns(const AValue: int64): String;
 begin
   Result := IntToStr(AValue);
 end;
@@ -254,67 +253,66 @@ var
   i: Integer;
 begin
   Result := '';
-  for i := 1 to Length(s) do
-    if s[i] in ['0'..'9'] then Result := Result + s[i];
+  for i := 1 to Length(s) do if s[i] in ['0'..'9'] then
+      Result := Result + s[i];
 end;
 
-function ParseMoney(const s: String; const ADefault: Currency): Currency;
+function ParseMoney(const s: String; const ADefault: currency): currency;
 var
   i: Integer;
-  t: String;
-  d: Double;
+  T: String;
+  d: double;
   fs: TFormatSettings;
   Neg: Boolean;
 begin
-  t := '';
+  T := '';
   Neg := False;
-  for i := 1 to Length(s) do
-    case s[i] of
-      '0'..'9', '.': t := t + s[i];
+  for i := 1 to Length(s) do case s[i] of
+      '0'..'9', '.': T := T + s[i];
       '-': Neg := True;
     end;
   fs := DefaultFormatSettings;
   fs.DecimalSeparator := '.';
-  if (t = '') or not TryStrToFloat(t, d, fs) then Exit(ADefault);
+  if (T = '') or not TryStrToFloat(T, d, fs) then Exit(ADefault);
   Result := RoundCents(d);
   if Neg then Result := -Result;
 end;
 
-function RoundCents(const AValue: Double): Currency;
+function RoundCents(const AValue: double): currency;
 begin
   Result := Round(AValue * 100) / 100;
 end;
 
 function StripUTF8BOM(const s: String): String;
 begin
-  if (Length(s) >= 3) and (s[1] = #$EF) and (s[2] = #$BB) and (s[3] = #$BF) then
-    Result := Copy(s, 4, MaxInt)
+  if (Length(s) >= 3) and (s[1] = #$EF) and (s[2] = #$BB) and
+    (s[3] = #$BF) then Result := Copy(s, 4, MaxInt)
   else
     Result := s;
 end;
 
 function TruncateUTF8Bytes(const s: String; AMaxBytes: Integer): String;
 var
-  n: Integer;
+  N: Integer;
 begin
   if Length(s) <= AMaxBytes then Exit(s);
-  n := AMaxBytes;
+  N := AMaxBytes;
   // Step back over continuation bytes (10xxxxxx) so a character is never
   // cut in half; then drop the lead byte of the incomplete character.
-  while (n > 0) and ((Ord(s[n + 1]) and $C0) = $80) do Dec(n);
-  Result := Copy(s, 1, n);
+  while (N > 0) and ((Ord(s[N + 1]) and $C0) = $80) do Dec(N);
+  Result := Copy(s, 1, N);
 end;
 
 function VarRecToStr(const Arg: TVarRec): String;
 begin
   case Arg.VType of
-    vtAnsiString: Result := String(Arg.VAnsiString);
-    vtUnicodeString: Result := UTF8Encode(UnicodeString(Arg.VUnicodeString));
+    vtAnsiString: Result := string(Arg.VAnsiString);
+    vtUnicodeString: Result := UTF8Encode(unicodestring(Arg.VUnicodeString));
     vtWideString: Result := UTF8Encode(WideString(Arg.VWideString));
-    vtString: Result := String(Arg.VString^);
-    vtPChar: Result := String(Arg.VPChar);
+    vtString: Result := string(Arg.VString^);
+    vtPChar: Result := string(Arg.VPChar);
     vtChar: Result := Arg.VChar;
-    vtWideChar: Result := UTF8Encode(UnicodeString(Arg.VWideChar));
+    vtWideChar: Result := UTF8Encode(unicodestring(Arg.VWideChar));
     vtBoolean: Result := BoolToStr(Arg.VBoolean, True);
     vtInteger: Result := IntToStr(Arg.VInteger);
     vtInt64: Result := IntToStr(Arg.VInt64^);
@@ -350,7 +348,7 @@ end;
 var
   GLogFile: String = '';
 
-function FileBytes(const AFileName: String): Int64;
+function FileBytes(const AFileName: String): int64;
 var
   SR: TSearchRec;
 begin
@@ -372,8 +370,7 @@ function IntArrayContains(const A: TIntArray; AValue: Integer): Boolean;
 var
   i: Integer;
 begin
-  for i := 0 to High(A) do
-    if A[i] = AValue then Exit(True);
+  for i := 0 to High(A) do if A[i] = AValue then Exit(True);
   Result := False;
 end;
 
@@ -389,16 +386,16 @@ end;
 
 procedure WriteLogLine(const s: String);
 var
-  F: TextFile;
+  f: TextFile;
 begin
   if GLogFile = '' then Exit;
   try
-    AssignFile(F, GLogFile);
-    if FileExists(GLogFile) then Append(F) else Rewrite(F);
+    AssignFile(f, GLogFile);
+    if FileExists(GLogFile) then Append(f) else Rewrite(f);
     try
-      WriteLn(F, FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), '  ', s);
+      WriteLn(f, FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), '  ', s);
     finally
-      CloseFile(F);
+      CloseFile(f);
     end;
   except
     // Logging must never take the program down.
@@ -415,8 +412,8 @@ end;
 procedure LogError(const AMessage: String; AException: Exception);
 begin
   if Assigned(AException) then
-    WriteLogLine(sb(['ERROR ', AMessage, ': ', AException.ClassName, ': ',
-      AException.Message]))
+    WriteLogLine(sb(['ERROR ', AMessage, ': ', AException.ClassName,
+      ': ', AException.Message]))
   else
     WriteLogLine('ERROR ' + AMessage);
 end;

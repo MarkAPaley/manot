@@ -67,8 +67,9 @@ type
   public
     // Adds the contacts and watched-folder items to AFileMenu before the
     // item at ABeforeIndex, and starts watching AWatchDir if it exists.
-    constructor CreateWatch(AForm: TForm; AData: TManotData; AIndex: TSearchIndex;
-      AFileMenu: TMenuItem; ABeforeIndex: Integer; const AWatchDir: String);
+    constructor CreateWatch(AForm: TForm; AData: TManotData;
+      AIndex: TSearchIndex; AFileMenu: TMenuItem; ABeforeIndex: Integer;
+      const AWatchDir: String);
     // Suits the form's OnDropFiles.
     procedure DropFiles(Sender: TObject; const FileNames: array of String);
     // The contacts review and import; True when contacts were applied.
@@ -77,14 +78,19 @@ type
     procedure OpenFile(const AFileName: String);
     destructor Destroy; override;
     // After contacts were imported (the search index is already rebuilt).
-    property OnContactsChanged: TNotifyEvent read FOnContactsChanged write FOnContactsChanged;
+    property OnContactsChanged: TNotifyEvent
+      read FOnContactsChanged write FOnContactsChanged;
     // The household chosen in the Households tab (0 for none) and its name.
-    property OnCurrentHousehold: TCurrentHouseholdFunc read FOnCurrentHousehold write FOnCurrentHousehold;
+    property OnCurrentHousehold: TCurrentHouseholdFunc
+      read FOnCurrentHousehold write FOnCurrentHousehold;
     // Shows the Orders tab and runs the order-form import; True when applied.
-    property OnImportOrders: TImportFileFunc read FOnImportOrders write FOnImportOrders;
-    property OnShowHouseholds: TNotifyEvent read FOnShowHouseholds write FOnShowHouseholds;
+    property OnImportOrders: TImportFileFunc
+      read FOnImportOrders write FOnImportOrders;
+    property OnShowHouseholds: TNotifyEvent
+      read FOnShowHouseholds write FOnShowHouseholds;
     // The watched folder was chosen or dropped: save it, show it.
-    property OnWatchChanged: TNotifyEvent read FOnWatchChanged write FOnWatchChanged;
+    property OnWatchChanged: TNotifyEvent
+      read FOnWatchChanged write FOnWatchChanged;
     property WatchDir: String read FWatchDir;
   end;
 
@@ -93,8 +99,9 @@ implementation
 uses
   uMUtils, uPrint, uDialogs, uVCard;
 
-constructor TContactsWatch.CreateWatch(AForm: TForm; AData: TManotData; AIndex: TSearchIndex;
-  AFileMenu: TMenuItem; ABeforeIndex: Integer; const AWatchDir: String);
+constructor TContactsWatch.CreateWatch(AForm: TForm; AData: TManotData;
+  AIndex: TSearchIndex; AFileMenu: TMenuItem; ABeforeIndex: Integer;
+  const AWatchDir: String);
 
   procedure AddItem(const ACaption: String; AOnClick: TNotifyEvent);
   var
@@ -127,12 +134,13 @@ begin
   tmrWatch.Enabled := FWatchDir <> '';
 end;
 
-procedure TContactsWatch.DropFiles(Sender: TObject; const FileNames: array of String);
+procedure TContactsWatch.DropFiles(Sender: TObject;
+  const FileNames: array of String);
 var
   k: Integer;
 begin
-  for k := 0 to High(FileNames) do
-    if FileExists(FileNames[k]) then OpenFile(FileNames[k]);
+  for k := 0 to High(FileNames) do if FileExists(FileNames[k]) then
+      OpenFile(FileNames[k]);
 end;
 
 procedure TContactsWatch.ExportAllClick(Sender: TObject);
@@ -149,8 +157,7 @@ begin
   SD.Options := SD.Options + [ofOverwritePrompt];
   if not SD.Execute then Exit;
   n := ExportVCards(FData, nil, SD.FileName);
-  MessageDlg(Format('%d households saved as contacts in%s%s%sImport the file into Google ' +
-    'Contacts, Outlook or a phone.', [n, LineEnding, SD.FileName, LineEnding + LineEnding]),
+  MessageDlg(Format('%d households saved as contacts in%s%s%sImport the file into Google ' + 'Contacts, Outlook or a phone.', [n, LineEnding, SD.FileName, LineEnding + LineEnding]),
     mtInformation, [mbOK], 0);
 end;
 
@@ -167,7 +174,8 @@ begin
   if Assigned(FOnCurrentHousehold) then ID := FOnCurrentHousehold(HHName);
   if ID = 0 then
   begin
-    MessageDlg('Choose a household in the Households tab first.', mtInformation, [mbOK], 0);
+    MessageDlg('Choose a household in the Households tab first.',
+      mtInformation, [mbOK], 0);
     Exit;
   end;
   SD := SDOwner.Own(TSaveDialog.Create(Self));
@@ -217,8 +225,8 @@ begin
         on E: Exception do
         begin
           Screen.Cursor := crDefault;
-          MessageDlg('That file could not be read as contacts (vCard):' + LineEnding +
-            E.Message, mtError, [mbOK], 0);
+          MessageDlg('That file could not be read as contacts (vCard):' +
+            LineEnding + E.Message, mtError, [mbOK], 0);
           Exit;
         end;
       end;
@@ -257,11 +265,11 @@ begin
     ShowHouseholds;
     ImportVCardFile(AFileName);
   end
-  else if Ext = '.csv' then
-    ImportOrders(AFileName)
+  else if Ext = '.csv' then ImportOrders(AFileName)
   else
-    MessageDlg('manot can take order-form exports (.csv) and contacts (.vcf). "' +
-      ExtractFileName(AFileName) + '" is neither.', mtInformation, [mbOK], 0);
+    MessageDlg('manot can take order-form exports (.csv) and contacts (.vcf). "'
+      + ExtractFileName(AFileName) + '" is neither.',
+      mtInformation, [mbOK], 0);
 end;
 
 procedure TContactsWatch.ShowHouseholds;
@@ -279,17 +287,19 @@ var
   SD: TSelectDirectoryDialog;
 begin
   if FWatchDir <> '' then
-    case QuestionDlg('Watched folder', 'manot is watching:' + LineEnding + FWatchDir + LineEnding +
-      LineEnding + 'New order-form exports (.csv) and contacts (.vcf) saved there are offered ' +
-      'for import; imported files move into its "imported" folder.', mtInformation,
-      [mrYes, 'Choose another folder', mrNo, 'Stop watching', mrCancel, 'Close'], 0) of
+    case QuestionDlg('Watched folder', 'manot is watching:' +
+        LineEnding + FWatchDir + LineEnding + LineEnding +
+        'New order-form exports (.csv) and contacts (.vcf) saved there are offered '
+        + 'for import; imported files move into its "imported" folder.',
+        mtInformation, [mrYes, 'Choose another folder', mrNo,
+        'Stop watching', mrCancel, 'Close'], 0) of
       mrNo:
-        begin
-          FWatchDir := '';
-          tmrWatch.Enabled := False;
-          WatchChanged;
-          Exit;
-        end;
+      begin
+        FWatchDir := '';
+        tmrWatch.Enabled := False;
+        WatchChanged;
+        Exit;
+      end;
       mrCancel: Exit;
     end;
   SD := TSelectDirectoryDialog.Create(Self);
@@ -305,9 +315,10 @@ begin
   // files already there are offered too; say so
   tmrWatch.Enabled := True;
   WatchChanged;
-  MessageDlg('manot now watches' + LineEnding + FWatchDir + LineEnding + LineEnding +
-    'Every 10 seconds it looks for new .csv (order forms) and .vcf (contacts) files and ' +
-    'offers to import them. You can also drag such files onto the manot window.',
+  MessageDlg('manot now watches' + LineEnding + FWatchDir +
+    LineEnding + LineEnding +
+    'Every 10 seconds it looks for new .csv (order forms) and .vcf (contacts) files and '
+    + 'offers to import them. You can also drag such files onto the manot window.',
     mtInformation, [mbOK], 0);
 end;
 
@@ -315,7 +326,7 @@ procedure TContactsWatch.WatchTimer(Sender: TObject);
 var
   SR: TSearchRec;
   FName, Full, Done, Kind: String;
-  Size: Int64;
+  Size: int64;
   i: Integer;
   Ready: String;
   Applied: Boolean;
@@ -325,35 +336,37 @@ begin
   if Screen.ActiveForm <> FForm then Exit;
   if not DirectoryExists(FWatchDir) then Exit;
   Ready := '';
-  if FindFirst(CombinePath(FWatchDir, '*'), faAnyFile, SR) = 0 then
-    try
-      repeat
-        if (SR.Attr and faDirectory) <> 0 then Continue;
-        FName := SR.Name;
-        if not ((LowerCase(ExtractFileExt(FName)) = '.csv') or
-          (LowerCase(ExtractFileExt(FName)) = '.vcf')) then Continue;
-        if FWatchSkip.IndexOf(FName) >= 0 then Continue;
-        Size := SR.Size;
-        // a file still being written changes size between looks
-        i := FWatchSizes.IndexOfName(FName);
-        if (i >= 0) and (FWatchSizes.ValueFromIndex[i] = IntToStr(Size)) and (Size > 0) then
-        begin
-          if Ready = '' then Ready := FName;
-        end
-        else
-          FWatchSizes.Values[FName] := IntToStr(Size);
-      until FindNext(SR) <> 0;
-    finally
-      FindClose(SR);
-    end;
+  if FindFirst(CombinePath(FWatchDir, '*'), faAnyFile, SR) = 0 then try
+    repeat
+      if (SR.Attr and faDirectory) <> 0 then Continue;
+      FName := SR.Name;
+      if not ((LowerCase(ExtractFileExt(FName)) = '.csv') or
+        (LowerCase(ExtractFileExt(FName)) = '.vcf')) then Continue;
+      if FWatchSkip.IndexOf(FName) >= 0 then Continue;
+      Size := SR.Size;
+      // a file still being written changes size between looks
+      i := FWatchSizes.IndexOfName(FName);
+      if (i >= 0) and (FWatchSizes.ValueFromIndex[i] = IntToStr(Size)) and
+        (Size > 0) then
+      begin
+        if Ready = '' then Ready := FName;
+      end
+      else
+        FWatchSizes.Values[FName] := IntToStr(Size);
+    until FindNext(SR) <> 0;
+  finally
+    FindClose(SR);
+  end;
   if Ready = '' then Exit;
   FWatchBusy := True;
   try
     Full := CombinePath(FWatchDir, Ready);
-    if LowerCase(ExtractFileExt(Ready)) = '.vcf' then Kind := 'contacts' else Kind := 'order forms';
-    if MessageDlg(Format('A new file arrived in the watched folder:%s%s%s(%s)%sLook at it now?',
-      [LineEnding + LineEnding, Ready, LineEnding, Kind, LineEnding + LineEnding]),
-      mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
+    if LowerCase(ExtractFileExt(Ready)) = '.vcf' then
+      Kind := 'contacts' else Kind := 'order forms';
+    if MessageDlg(Format(
+      'A new file arrived in the watched folder:%s%s%s(%s)%sLook at it now?',
+      [LineEnding + LineEnding, Ready, LineEnding, Kind, LineEnding +
+      LineEnding]), mtConfirmation, [mbYes, mbNo], 0) <> mrYes then
     begin
       FWatchSkip.Add(Ready); // asked again after manot is restarted
       Exit;
@@ -370,7 +383,8 @@ begin
       // out of the way, so it is not offered again
       Done := CombinePath(FWatchDir, 'imported');
       ForceDirectories(Done);
-      if not RenameFile(Full, CombinePath(Done, FormatDateTime('yyyymmdd-hhnnss', Now) + '-' + Ready)) then
+      if not RenameFile(Full, CombinePath(Done,
+        FormatDateTime('yyyymmdd-hhnnss', Now) + '-' + Ready)) then
         FWatchSkip.Add(Ready);
     end
     else

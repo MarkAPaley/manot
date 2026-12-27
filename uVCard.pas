@@ -88,7 +88,7 @@ type
     Status: TVCardStatus;
     HHID: Integer;
     MatchHow: String;
-    Action: Char;            // 'U' update, 'N' new household, 'S' skip
+    Action: char;            // 'U' update, 'N' new household, 'S' skip
     Notes: String;
   end;
 
@@ -103,8 +103,8 @@ type
     function FromThisCongregation(const C: TVCard): Boolean;
     // The household C belongs to, or 0. When its email or phone belongs to
     // more than one household, returns 0 with those households in AShared.
-    function MatchCard(const C: TVCard; out AHow: String; out AUnsure: Integer;
-      out AShared: TIntArray): Integer;
+    function MatchCard(const C: TVCard; out AHow: String;
+      out AUnsure: Integer; out AShared: TIntArray): Integer;
     function NewHousehold(const C: TVCard): Integer;
     function UpdateHousehold(AHHID: Integer; const C: TVCard): String;
 
@@ -121,7 +121,8 @@ type
   end;
 
 const
-  VCARD_STATUS_CAPTIONS: array[TVCardStatus] of String = ('Matched', 'Check', 'New');
+  VCARD_STATUS_CAPTIONS: array[TVCardStatus] of String =
+    ('Matched', 'Check', 'New');
 
 // Text of a .vcf file (any of the encodings above) to UTF-8.
 function DecodeVCardFile(const ABytes: String): String;
@@ -135,7 +136,8 @@ function SplitGivenNames(const AGiven: String): TStringArray;
 function HouseholdVCard(AData: TManotData; AHHID: Integer): String;
 // Writes every current household (AIDs nil: active or in mourning, not
 // deceased or moved away) or the listed ones; returns the count.
-function ExportVCards(AData: TManotData; const AIDs: TIntArray; const AFileName: String): Integer;
+function ExportVCards(AData: TManotData; const AIDs: TIntArray;
+  const AFileName: String): Integer;
 
 implementation
 
@@ -148,7 +150,7 @@ uses
 
 function DecodeVCardFile(const ABytes: String): String;
 var
-  W: UnicodeString;
+  W: unicodestring;
   i: Integer;
 begin
   Result := ABytes;
@@ -163,20 +165,20 @@ begin
   begin
     SetLength(W, (Length(Result) - 2) div 2);
     for i := 1 to Length(W) do
-      W[i] := WideChar((Ord(Result[2 * i + 1]) shl 8) or Ord(Result[2 * i + 2]));
+      W[i] := widechar((Ord(Result[2 * i + 1]) shl 8) or Ord(Result[2 * i + 2]));
     Exit(UTF8Encode(W));
   end;
   Result := StripUTF8BOM(Result);
 end;
 
-function HexVal(c: Char): Integer;
+function HexVal(C: char): Integer;
 begin
-  case c of
-    '0'..'9': Result := Ord(c) - Ord('0');
-    'A'..'F': Result := Ord(c) - Ord('A') + 10;
-    'a'..'f': Result := Ord(c) - Ord('a') + 10;
-  else
-    Result := -1;
+  case C of
+    '0'..'9': Result := Ord(C) - Ord('0');
+    'A'..'F': Result := Ord(C) - Ord('A') + 10;
+    'a'..'f': Result := Ord(C) - Ord('a') + 10;
+    else
+      Result := -1;
   end;
 end;
 
@@ -206,7 +208,7 @@ begin
 end;
 
 // Splits a structured value on unescaped ';' (or ',' for lists).
-function SplitStructured(const s: String; ASep: Char): TStringArray;
+function SplitStructured(const s: String; ASep: char): TStringArray;
 var
   i, n: Integer;
   Cur: String;
@@ -251,17 +253,19 @@ begin
     if FindInvalidUTF8Codepoint(PChar(s), Length(s)) < 0 then Exit(s);
     High := 0;
     Heb := 0;
-    for i := 1 to Length(s) do
-      if Ord(s[i]) >= $80 then
+    for i := 1 to Length(s) do if Ord(s[i]) >= $80 then
       begin
         Inc(High);
         if Ord(s[i]) in [$E0..$FA] then Inc(Heb);
       end;
-    if (High > 0) and (Heb * 10 >= High * 7) then cs := 'cp1255' else cs := 'cp1252';
+    if (High > 0) and (Heb * 10 >= High * 7) then
+      cs := 'cp1255' else cs := 'cp1252';
   end;
-  if (cs = 'windows-1255') or (cs = 'iso-8859-8') or (cs = 'iso-8859-8-i') or (cs = 'cp1255') then
+  if (cs = 'windows-1255') or (cs = 'iso-8859-8') or
+    (cs = 'iso-8859-8-i') or (cs = 'cp1255') then
     Result := ConvertEncoding(s, 'cp1255', EncodingUTF8)
-  else if (cs = 'windows-1252') or (cs = 'iso-8859-1') or (cs = 'cp1252') or (cs = 'us-ascii') then
+  else if (cs = 'windows-1252') or (cs = 'iso-8859-1') or
+    (cs = 'cp1252') or (cs = 'us-ascii') then
     Result := ConvertEncoding(s, 'cp1252', EncodingUTF8)
   else
     Result := ConvertEncoding(s, NormalizeEncoding(cs), EncodingUTF8);
@@ -279,8 +283,8 @@ begin
     begin
       case s[i + 1] of
         'n', 'N': Result := Result + LineEnding;
-      else
-        Result := Result + s[i + 1];
+        else
+          Result := Result + s[i + 1];
       end;
       Inc(i, 2);
     end
@@ -305,7 +309,8 @@ end;
 type
   TProp = record
     Name: String;            // upper case, group removed
-    Kinds: String;           // TYPE values and bare parameters, upper case, comma separated
+    Kinds: String;
+    // TYPE values and bare parameters, upper case, comma separated
     Charset, Encoding: String;
     Value: String;           // decoded to UTF-8, still escaped
   end;
@@ -355,7 +360,8 @@ begin
   Result := StringReplace(Result, #10, '\n', [rfReplaceAll]);
 end;
 
-function ExportVCards(AData: TManotData; const AIDs: TIntArray; const AFileName: String): Integer;
+function ExportVCards(AData: TManotData; const AIDs: TIntArray;
+  const AFileName: String): Integer;
 var
   H: TDbf;
   HOwner: specialize TOwned<TDbf>;
@@ -373,7 +379,8 @@ begin
     H := HOwner.Own(AData.OpenReader(tbHousehold));
     while not H.EOF do
     begin
-      if (H.FieldByName('STATUS').AsString = 'A') or (H.FieldByName('STATUS').AsString = 'L') or
+      if (H.FieldByName('STATUS').AsString = 'A') or
+        (H.FieldByName('STATUS').AsString = 'L') or
         (H.FieldByName('STATUS').AsString = '') then
         IntArrayAdd(IDs, H.FieldByName('ID').AsInteger);
       H.Next;
@@ -398,7 +405,8 @@ end;
 function HouseholdVCard(AData: TManotData; AHHID: Integer): String;
 var
   L, Emails, Phones, Givens: TStringList;
-  LOwner, EmailsOwner, PhonesOwner, GivensOwner: specialize TOwned<TStringList>;
+  LOwner, EmailsOwner, PhonesOwner, GivensOwner: specialize
+  TOwned<TStringList>;
   H, P, A: TDbf;
   HOwner, POwner, AOwner: specialize TOwned<TDbf>;
   Family, Legal, CardName, s, Street: String;
@@ -416,14 +424,17 @@ begin
   Legal := H.FieldByName('LEGALNAME').AsString;
   CardName := Trim(H.FieldByName('DONATEDBY').AsString);
   if CardName = '' then CardName := Legal;
-  if Trim(H.FieldByName('EMAIL').AsString) <> '' then Emails.Add(Trim(H.FieldByName('EMAIL').AsString));
-  if Trim(H.FieldByName('PHONE').AsString) <> '' then Phones.Add(Trim(H.FieldByName('PHONE').AsString));
+  if Trim(H.FieldByName('EMAIL').AsString) <> '' then
+    Emails.Add(Trim(H.FieldByName('EMAIL').AsString));
+  if Trim(H.FieldByName('PHONE').AsString) <> '' then
+    Phones.Add(Trim(H.FieldByName('PHONE').AsString));
   Family := '';
   P := POwner.Own(AData.OpenReader(tbPeople));
   while not P.EOF do
   begin
     // adults' names go in the contact's name; children (role C) do not
-    if (P.FieldByName('HHID').AsInteger = AHHID) and (P.FieldByName('ROLE').AsString <> 'C') then
+    if (P.FieldByName('HHID').AsInteger = AHHID) and
+      (P.FieldByName('ROLE').AsString <> 'C') then
     begin
       if Family = '' then Family := Trim(P.FieldByName('LASTNAME').AsString);
       if Trim(P.FieldByName('FIRSTNAME').AsString) <> '' then
@@ -435,7 +446,8 @@ begin
     end;
     P.Next;
   end;
-  if (Family = '') and (Pos(',', Legal) > 0) then Family := Trim(Copy(Legal, 1, Pos(',', Legal) - 1));
+  if (Family = '') and (Pos(',', Legal) > 0) then
+    Family := Trim(Copy(Legal, 1, Pos(',', Legal) - 1));
   if (Givens.Count = 0) and (Pos(',', Legal) > 0) then
     Givens.Add(Trim(Copy(Legal, Pos(',', Legal) + 1, MaxInt)));
   AddLine(L, 'BEGIN:VCARD');
@@ -455,20 +467,24 @@ begin
   Found := False;
   while not A.EOF and not Found do
   begin
-    if (A.FieldByName('HHID').AsInteger = AHHID) and (A.FieldByName('ADDRTYPE').AsString = 'H') then
+    if (A.FieldByName('HHID').AsInteger = AHHID) and
+      (A.FieldByName('ADDRTYPE').AsString = 'H') then
     begin
       Street := Trim(A.FieldByName('ADDR1').AsString);
       if Trim(A.FieldByName('ADDR2').AsString) <> '' then
         Street := Street + LineEnding + Trim(A.FieldByName('ADDR2').AsString);
-      AddLine(L, 'ADR;TYPE=HOME:;;' + Esc(Street) + ';' + Esc(Trim(A.FieldByName('CITY').AsString)) +
-        ';' + Esc(Trim(A.FieldByName('STATE').AsString)) + ';' + Esc(Trim(A.FieldByName('ZIP').AsString)) +
-        ';' + Esc(Trim(A.FieldByName('COUNTRY').AsString)));
+      AddLine(L, 'ADR;TYPE=HOME:;;' + Esc(Street) + ';' +
+        Esc(Trim(A.FieldByName('CITY').AsString)) + ';' +
+        Esc(Trim(A.FieldByName('STATE').AsString)) + ';' +
+        Esc(Trim(A.FieldByName('ZIP').AsString)) + ';' +
+        Esc(Trim(A.FieldByName('COUNTRY').AsString)));
       Found := True;
     end;
     A.Next;
   end;
   AddLine(L, 'ORG:' + Esc(AData.GetSetting('SYNAGOGUE')));
-  AddLine(L, 'NOTE:' + Esc(sb(['manot household #', AHHID, ' (', Legal, ')'])));
+  AddLine(L, 'NOTE:' + Esc(SB(['manot household #', AHHID, ' (',
+    Legal, ')'])));
   AddLine(L, 'X-MANOT-ID:' + IntToStr(AHHID));
   AddLine(L, 'X-MANOT-CONGREGATION:' + AData.CongregationCode);
   AddLine(L, 'END:VCARD');
@@ -500,14 +516,16 @@ begin
   P.Value := Copy(ALine, Colon + 1, MaxInt);
   Params := SplitStructured(Head, ';');
   P.Name := UpperCase(Trim(Params[0]));
-  if Pos('.', P.Name) > 0 then P.Name := Copy(P.Name, LastDelimiter('.', P.Name) + 1, MaxInt);
+  if Pos('.', P.Name) > 0 then
+    P.Name := Copy(P.Name, LastDelimiter('.', P.Name) + 1, MaxInt);
   for k := 1 to High(Params) do
   begin
     Param := Trim(Params[k]);
     if Pos('=', Param) > 0 then
     begin
       PName := UpperCase(Copy(Param, 1, Pos('=', Param) - 1));
-      PVal := StringReplace(Copy(Param, Pos('=', Param) + 1, MaxInt), '"', '', [rfReplaceAll]);
+      PVal := StringReplace(Copy(Param, Pos('=', Param) + 1, MaxInt),
+        '"', '', [rfReplaceAll]);
       if PName = 'TYPE' then
       begin
         if P.Kinds <> '' then P.Kinds := P.Kinds + ',';
@@ -519,8 +537,8 @@ begin
     else
     begin
       // vCard 2.1 bare parameters: TEL;HOME;VOICE  or  NOTE;QUOTED-PRINTABLE
-      if (UpperCase(Param) = 'QUOTED-PRINTABLE') or (UpperCase(Param) = 'BASE64') then
-        P.Encoding := UpperCase(Param)
+      if (UpperCase(Param) = 'QUOTED-PRINTABLE') or
+        (UpperCase(Param) = 'BASE64') then P.Encoding := UpperCase(Param)
       else
       begin
         if P.Kinds <> '' then P.Kinds := P.Kinds + ',';
@@ -549,7 +567,8 @@ begin
   Result := nil;
   Raw := RawOwner.Own(TStringList.Create);
   Lines := LinesOwner.Own(TStringList.Create);
-  Raw.Text := StringReplace(StringReplace(AText, #13#10, #10, [rfReplaceAll]), #13, #10, [rfReplaceAll]);
+  Raw.Text := StringReplace(StringReplace(AText, #13#10, #10, [rfReplaceAll]),
+    #13, #10, [rfReplaceAll]);
   // unfold: a line starting with a space or tab continues the one before;
   // in quoted-printable values a trailing "=" joins the next line
   Cur := '';
@@ -565,7 +584,8 @@ begin
     begin
       if Cur <> '' then Lines.Add(Cur);
       Cur := s;
-      CurQP := Pos('QUOTED-PRINTABLE', UpperCase(Copy(s, 1, Max(0, Pos(':', s))))) > 0;
+      CurQP := Pos('QUOTED-PRINTABLE',
+        UpperCase(Copy(s, 1, Max(0, Pos(':', s))))) > 0;
     end;
   end;
   if Cur <> '' then Lines.Add(Cur);
@@ -590,7 +610,8 @@ begin
       InCard := False;
       Continue;
     end;
-    if (P.Encoding = 'BASE64') or (P.Encoding = 'B') then Continue; // photos, logos
+    if (P.Encoding = 'BASE64') or (P.Encoding = 'B') then
+      Continue; // photos, logos
     if P.Name = 'FN' then C.FormattedName := Unescape(P.Value)
     else if P.Name = 'N' then
     begin
@@ -602,10 +623,13 @@ begin
       C.Suffix := Part(F, 4);
     end
     else if P.Name = 'NICKNAME' then C.Nickname := Unescape(P.Value)
-    else if P.Name = 'ORG' then C.Org := Unescape(StringReplace(P.Value, ';', ' ', [rfReplaceAll]))
+    else if P.Name = 'ORG' then
+      C.Org := Unescape(StringReplace(P.Value, ';', ' ', [rfReplaceAll]))
     else if P.Name = 'NOTE' then C.Note := Unescape(P.Value)
-    else if P.Name = 'X-MANOT-ID' then C.ManotID := StrToIntDef(Trim(P.Value), 0)
-    else if P.Name = 'X-MANOT-CONGREGATION' then C.CongCode := Trim(Unescape(P.Value))
+    else if P.Name = 'X-MANOT-ID' then
+      C.ManotID := StrToIntDef(Trim(P.Value), 0)
+    else if P.Name = 'X-MANOT-CONGREGATION' then
+      C.CongCode := Trim(Unescape(P.Value))
     else if P.Name = 'EMAIL' then
     begin
       s := Trim(Unescape(P.Value));
@@ -640,7 +664,8 @@ begin
         if Adr.Street <> '' then Adr.Street := Adr.Street + LineEnding;
         Adr.Street := Adr.Street + Part(F, 1);
       end;
-      if (Adr.Street = '') and (Part(F, 0) <> '') then Adr.Street := 'PO Box ' + Part(F, 0);
+      if (Adr.Street = '') and (Part(F, 0) <> '') then
+        Adr.Street := 'PO Box ' + Part(F, 0);
       Adr.City := Part(F, 3);
       Adr.Region := Part(F, 4);
       Adr.Postal := Part(F, 5);
@@ -671,8 +696,7 @@ begin
   Result := nil;
   s := StringReplace(AGiven, ' and ', '&', [rfReplaceAll, rfIgnoreCase]);
   Parts := s.Split(['&', '+', '/']);
-  for k := 0 to High(Parts) do
-    if Trim(Parts[k]) <> '' then
+  for k := 0 to High(Parts) do if Trim(Parts[k]) <> '' then
     begin
       n := Length(Result);
       SetLength(Result, n + 1);
@@ -706,15 +730,16 @@ begin
       Who := '';
       for j := 0 to High(Shared) do
       begin
-        if j > 0 then
-          if j = High(Shared) then Who := Who + ' and ' else Who := Who + ', ';
+        if j > 0 then if j = High(Shared) then
+            Who := Who + ' and ' else Who := Who + ', ';
         Who := Who + FIndex.DisplayOf(Shared[j]);
       end;
       Rows[k].Status := vsUnsure;
       Rows[k].Action := 'S';
       Rows[k].MatchHow := 'shared ' + How;
-      Rows[k].Notes := 'this ' + How + ' belongs to ' + IntToStr(Length(Shared)) +
-        ' households: ' + Who + '. Use "Match household" or "New household".';
+      Rows[k].Notes := 'this ' + How + ' belongs to ' +
+        IntToStr(Length(Shared)) + ' households: ' + Who +
+        '. Use "Match household" or "New household".';
       Continue;
     end;
     if Rows[k].HHID > 0 then
@@ -732,7 +757,8 @@ begin
     begin
       Rows[k].Status := vsUnsure;
       Rows[k].Action := 'S';
-      Rows[k].Notes := 'perhaps ' + FIndex.DisplayOf(Unsure) + '? Use "Match household" or "New household".';
+      Rows[k].Notes := 'perhaps ' + FIndex.DisplayOf(Unsure) +
+        '? Use "Match household" or "New household".';
     end
     else
     begin
@@ -750,31 +776,32 @@ begin
   Updated := 0;
   Created := 0;
   Skipped := 0;
-  for k := 0 to High(Rows) do
-    case Rows[k].Action of
+  for k := 0 to High(Rows) do case Rows[k].Action of
       'U':
-        if (Rows[k].HHID > 0) and (UpdateHousehold(Rows[k].HHID, Rows[k].Card) <> '') then
-          Inc(Updated)
+        if (Rows[k].HHID > 0) and
+          (UpdateHousehold(Rows[k].HHID, Rows[k].Card) <> '') then Inc(Updated)
         else
           Inc(Skipped);
       'N':
-        begin
-          Rows[k].HHID := NewHousehold(Rows[k].Card);
-          Inc(Created);
-        end;
-    else
-      Inc(Skipped);
+      begin
+        Rows[k].HHID := NewHousehold(Rows[k].Card);
+        Inc(Created);
+      end;
+      else
+        Inc(Skipped);
     end;
-  Result := ExtractFileName(FFileName) + ': ' + Plural(Created, 'new household', 'new households') +
-    ', ' + Plural(Updated, 'household updated', 'households updated') + ', ' +
-    Plural(Skipped, 'contact left as it was', 'contacts left as they were') + '.';
+  Result := ExtractFileName(FFileName) + ': ' +
+    Plural(Created, 'new household', 'new households') + ', ' +
+    Plural(Updated, 'household updated', 'households updated') +
+    ', ' + Plural(Skipped, 'contact left as it was',
+    'contacts left as they were') + '.';
   FData.LogChange(tbHousehold, 0, 'Contacts imported: ' + Result);
 end;
 
 function TVCardImport.FromThisCongregation(const C: TVCard): Boolean;
 begin
-  if C.CongCode <> '' then
-    Result := SameText(C.CongCode, FData.CongregationCode)
+  if C.CongCode <> '' then Result :=
+      SameText(C.CongCode, FData.CongregationCode)
   else
     Result := (Trim(C.Org) <> '') and
       (UTF8CompareText(Trim(C.Org), Trim(FData.GetSetting('SYNAGOGUE'))) = 0);
@@ -787,7 +814,8 @@ var
   s: String;
 begin
   FFileName := AFileName;
-  FS := FSOwner.Own(TFileStream.Create(AFileName, fmOpenRead or fmShareDenyNone));
+  FS := FSOwner.Own(TFileStream.Create(AFileName, fmOpenRead or
+    fmShareDenyNone));
   SetLength(s, FS.Size);
   if FS.Size > 0 then FS.ReadBuffer(s[1], FS.Size);
   LoadText(DecodeVCardFile(s));
@@ -800,7 +828,8 @@ var
 begin
   Cards := ParseVCards(AText);
   if Length(Cards) = 0 then
-    raise Exception.Create('No contact cards (BEGIN:VCARD ... END:VCARD) were found in the file.');
+    raise Exception.Create(
+      'No contact cards (BEGIN:VCARD ... END:VCARD) were found in the file.');
   Rows := nil;
   SetLength(Rows, Length(Cards));
   for k := 0 to High(Cards) do
@@ -810,8 +839,8 @@ begin
   end;
 end;
 
-function TVCardImport.MatchCard(const C: TVCard; out AHow: String; out AUnsure: Integer;
-  out AShared: TIntArray): Integer;
+function TVCardImport.MatchCard(const C: TVCard; out AHow: String;
+  out AUnsure: Integer; out AShared: TIntArray): Integer;
 var
   H, P: TDbf;
   POwner: specialize TOwned<TDbf>;
@@ -830,11 +859,10 @@ var
     if AHHID <= 0 then Exit;
     for j := 0 to High(C.Emails) do
       if (Trim(AEmail) <> '') and SameText(Trim(AEmail), C.Emails[j]) and
-        not IntArrayContains(EmailHH, AHHID) then
-        IntArrayAdd(EmailHH, AHHID);
+        not IntArrayContains(EmailHH, AHHID) then IntArrayAdd(EmailHH, AHHID);
     Key := PhoneKey(APhone);
-    if (Key <> '') and (Phones.IndexOf(Key) >= 0) and not IntArrayContains(PhoneHH, AHHID) then
-      IntArrayAdd(PhoneHH, AHHID);
+    if (Key <> '') and (Phones.IndexOf(Key) >= 0) and not
+      IntArrayContains(PhoneHH, AHHID) then IntArrayAdd(PhoneHH, AHHID);
   end;
 
 begin
@@ -861,8 +889,8 @@ begin
   EmailHH := nil;
   PhoneHH := nil;
   Phones := PhonesOwner.Own(TStringList.Create);
-  for k := 0 to High(C.Tels) do
-    if Length(PhoneKey(C.Tels[k].Number)) >= 7 then Phones.Add(PhoneKey(C.Tels[k].Number));
+  for k := 0 to High(C.Tels) do if Length(PhoneKey(C.Tels[k].Number)) >= 7 then
+      Phones.Add(PhoneKey(C.Tels[k].Number));
   H := FData.OpenReader(tbHousehold);
   try
     while not H.EOF do
@@ -912,13 +940,13 @@ begin
   n := Length(NameWords(s));
   if n = 0 then n := 1;
   if ((Length(Hits) = 1) and (Hits[0].Score >= 80 * n)) or
-    ((Length(Hits) > 1) and (Hits[0].Score >= 80 * n) and (Hits[0].Score >= Hits[1].Score + 50)) then
+    ((Length(Hits) > 1) and (Hits[0].Score >= 80 * n) and
+    (Hits[0].Score >= Hits[1].Score + 50)) then
   begin
     Result := Hits[0].ID;
     AHow := 'name (' + Hits[0].Why + ')';
   end
-  else if Length(Hits) > 0 then
-    AUnsure := Hits[0].ID;
+  else if Length(Hits) > 0 then AUnsure := Hits[0].ID;
 end;
 
 function TVCardImport.PreviewUpdate(ARow: Integer): String;
@@ -945,7 +973,8 @@ begin
   H := HOwner.Own(FData.OpenReader(tbHousehold));
   if not H.Locate('ID', Rows[ARow].HHID, []) then Exit;
   HEmail := Trim(H.FieldByName('EMAIL').AsString);
-  HNames := UTF8LowerCase(H.FieldByName('LEGALNAME').AsString + ' ' + H.FieldByName('DONATEDBY').AsString);
+  HNames := UTF8LowerCase(H.FieldByName('LEGALNAME').AsString +
+    ' ' + H.FieldByName('DONATEDBY').AsString);
   HPhone := PhoneKey(H.FieldByName('PHONE').AsString);
   if HEmail <> '' then Have.Add(HEmail);
   if HPhone <> '' then HavePhones.Add(HPhone);
@@ -954,8 +983,10 @@ begin
   begin
     if P.FieldByName('HHID').AsInteger = Rows[ARow].HHID then
     begin
-      Have.Add('person:' + UTF8LowerCase(Trim(P.FieldByName('FIRSTNAME').AsString)));
-      if Trim(P.FieldByName('EMAIL').AsString) <> '' then Have.Add(Trim(P.FieldByName('EMAIL').AsString));
+      Have.Add('person:' + UTF8LowerCase(
+        Trim(P.FieldByName('FIRSTNAME').AsString)));
+      if Trim(P.FieldByName('EMAIL').AsString) <> '' then
+        Have.Add(Trim(P.FieldByName('EMAIL').AsString));
       if PhoneKey(P.FieldByName('PHONE').AsString) <> '' then
         HavePhones.Add(PhoneKey(P.FieldByName('PHONE').AsString));
     end;
@@ -968,27 +999,32 @@ begin
     if A.FieldByName('HHID').AsInteger = Rows[ARow].HHID then HasAddr := True;
     A.Next;
   end;
-  for k := 0 to High(C.Emails) do
-    if Have.IndexOf(C.Emails[k]) < 0 then Adds.Add('email ' + C.Emails[k]);
+  for k := 0 to High(C.Emails) do if Have.IndexOf(C.Emails[k]) < 0 then
+      Adds.Add('email ' + C.Emails[k]);
   for k := 0 to High(C.Tels) do
-    if (PhoneKey(C.Tels[k].Number) <> '') and (HavePhones.IndexOf(PhoneKey(C.Tels[k].Number)) < 0) then
+    if (PhoneKey(C.Tels[k].Number) <> '') and
+      (HavePhones.IndexOf(PhoneKey(C.Tels[k].Number)) < 0) then
       Adds.Add('phone ' + C.Tels[k].Number);
   Givens := SplitGivenNames(C.Given);
   for k := 0 to High(Givens) do
     // a name already in the household's own name counts as known
     if (Have.IndexOf('person:' + UTF8LowerCase(Givens[k])) < 0) and
-      (Pos(UTF8LowerCase(Givens[k]), HNames) = 0) then Adds.Add('person ' + Givens[k]);
+      (Pos(UTF8LowerCase(Givens[k]), HNames) = 0) then
+      Adds.Add('person ' + Givens[k]);
   if not HasAddr and (Length(C.Addrs) > 0) then
-    Adds.Add('address ' + StringReplace(C.Addrs[0].Street, LineEnding, ', ', [rfReplaceAll]));
+    Adds.Add('address ' + StringReplace(C.Addrs[0].Street, LineEnding,
+      ', ', [rfReplaceAll]));
   if Adds.Count > 0 then
   begin
     Adds.Delimiter := ';';
-    Result := 'adds ' + StringReplace(Adds.DelimitedText, ';', ', ', [rfReplaceAll]);
+    Result := 'adds ' + StringReplace(Adds.DelimitedText, ';',
+      ', ', [rfReplaceAll]);
     Result := StringReplace(Result, '"', '', [rfReplaceAll]);
   end;
 end;
 
-procedure AddAddressRow(AData: TManotData; AHHID: Integer; const Adr: TVCardAddr);
+procedure AddAddressRow(AData: TManotData; AHHID: Integer;
+  const Adr: TVCardAddr);
 var
   A: TDbf;
   Lines: TStringArray;
@@ -999,8 +1035,10 @@ begin
   A.FieldByName('ID').AsInteger := AData.NextID(tbAddresses);
   A.FieldByName('HHID').AsInteger := AHHID;
   A.FieldByName('ADDRTYPE').AsString := 'H';
-  if Length(Lines) > 0 then AData.SetStr(A.FieldByName('ADDR1'), Trim(Lines[0]));
-  if Length(Lines) > 1 then AData.SetStr(A.FieldByName('ADDR2'), Trim(Lines[1]));
+  if Length(Lines) > 0 then
+    AData.SetStr(A.FieldByName('ADDR1'), Trim(Lines[0]));
+  if Length(Lines) > 1 then
+    AData.SetStr(A.FieldByName('ADDR2'), Trim(Lines[1]));
   AData.SetStr(A.FieldByName('CITY'), Adr.City);
   AData.SetStr(A.FieldByName('STATE'), Adr.Region);
   AData.SetStr(A.FieldByName('ZIP'), Adr.Postal);
@@ -1010,7 +1048,8 @@ begin
   A.Post;
 end;
 
-procedure AddPersonRow(AData: TManotData; AHHID: Integer; const AFirst, ALast, AEmail, APhone: String);
+procedure AddPersonRow(AData: TManotData; AHHID: Integer;
+  const AFirst, ALast, AEmail, APhone: String);
 var
   P: TDbf;
 begin
@@ -1037,7 +1076,8 @@ begin
   if Trim(C.Family) <> '' then
   begin
     Legal := Trim(C.Family);
-    if Length(Givens) > 0 then Legal := Legal + ', ' + String.Join(' & ', Givens);
+    if Length(Givens) > 0 then
+      Legal := Legal + ', ' + string.Join(' & ', Givens);
   end
   else
     Legal := DisplayName(C);
@@ -1057,8 +1097,7 @@ begin
       H.Post;
     end;
   end;
-  for k := 0 to High(Givens) do
-    if (k = 1) and (Length(C.Emails) > 1) then
+  for k := 0 to High(Givens) do if (k = 1) and (Length(C.Emails) > 1) then
       AddPersonRow(FData, Result, Givens[k], C.Family, C.Emails[1], '')
     else
       AddPersonRow(FData, Result, Givens[k], C.Family, '', '');
@@ -1077,7 +1116,8 @@ begin
   // the preview says what this household is missing
   Row := -1;
   for k := 0 to High(Rows) do
-    if (Rows[k].HHID = AHHID) and (DisplayName(Rows[k].Card) = DisplayName(C)) then Row := k;
+    if (Rows[k].HHID = AHHID) and (DisplayName(Rows[k].Card) = DisplayName(C))
+    then Row := k;
   if Row < 0 then Exit('');
   Result := PreviewUpdate(Row);
   if Result = '' then Exit;
@@ -1086,22 +1126,26 @@ begin
   for k := 0 to High(C.Emails) do
     if Pos('email ' + C.Emails[k], Result) > 0 then NewEmails.Add(C.Emails[k]);
   for k := 0 to High(C.Tels) do
-    if Pos('phone ' + C.Tels[k].Number, Result) > 0 then NewPhones.Add(C.Tels[k].Number);
+    if Pos('phone ' + C.Tels[k].Number, Result) > 0 then
+      NewPhones.Add(C.Tels[k].Number);
   NextEmail := 0;
   NextPhone := 0;
   // the household's own email and phone, when blank
   H := FData.Table(tbHousehold);
   if FData.LocateID(tbHousehold, AHHID) then
     if ((Trim(H.FieldByName('EMAIL').AsString) = '') and (NewEmails.Count > 0)) or
-      ((Trim(H.FieldByName('PHONE').AsString) = '') and (NewPhones.Count > 0)) then
+      ((Trim(H.FieldByName('PHONE').AsString) = '') and
+      (NewPhones.Count > 0)) then
     begin
       H.Edit;
-      if (Trim(H.FieldByName('EMAIL').AsString) = '') and (NewEmails.Count > 0) then
+      if (Trim(H.FieldByName('EMAIL').AsString) = '') and
+        (NewEmails.Count > 0) then
       begin
         FData.SetStr(H.FieldByName('EMAIL'), NewEmails[0]);
         NextEmail := 1;
       end;
-      if (Trim(H.FieldByName('PHONE').AsString) = '') and (NewPhones.Count > 0) then
+      if (Trim(H.FieldByName('PHONE').AsString) = '') and
+        (NewPhones.Count > 0) then
       begin
         FData.SetStr(H.FieldByName('PHONE'), NewPhones[0]);
         NextPhone := 1;
@@ -1110,8 +1154,7 @@ begin
     end;
   // new people, each taking the next unused email and phone
   Givens := SplitGivenNames(C.Given);
-  for k := 0 to High(Givens) do
-    if Pos('person ' + Givens[k], Result) > 0 then
+  for k := 0 to High(Givens) do if Pos('person ' + Givens[k], Result) > 0 then
     begin
       Email := '';
       Phone := '';
@@ -1132,19 +1175,24 @@ begin
   begin
     H := FData.Table(tbPeople);
     H.First;
-    while not H.EOF and ((NextEmail < NewEmails.Count) or (NextPhone < NewPhones.Count)) do
+    while not H.EOF and ((NextEmail < NewEmails.Count) or
+        (NextPhone < NewPhones.Count)) do
     begin
       if H.FieldByName('HHID').AsInteger = AHHID then
-        if ((NextEmail < NewEmails.Count) and (Trim(H.FieldByName('EMAIL').AsString) = '')) or
-          ((NextPhone < NewPhones.Count) and (Trim(H.FieldByName('PHONE').AsString) = '')) then
+        if ((NextEmail < NewEmails.Count) and
+          (Trim(H.FieldByName('EMAIL').AsString) = '')) or
+          ((NextPhone < NewPhones.Count) and
+          (Trim(H.FieldByName('PHONE').AsString) = '')) then
         begin
           H.Edit;
-          if (NextEmail < NewEmails.Count) and (Trim(H.FieldByName('EMAIL').AsString) = '') then
+          if (NextEmail < NewEmails.Count) and
+            (Trim(H.FieldByName('EMAIL').AsString) = '') then
           begin
             FData.SetStr(H.FieldByName('EMAIL'), NewEmails[NextEmail]);
             Inc(NextEmail);
           end;
-          if (NextPhone < NewPhones.Count) and (Trim(H.FieldByName('PHONE').AsString) = '') then
+          if (NextPhone < NewPhones.Count) and
+            (Trim(H.FieldByName('PHONE').AsString) = '') then
           begin
             FData.SetStr(H.FieldByName('PHONE'), NewPhones[NextPhone]);
             Inc(NextPhone);

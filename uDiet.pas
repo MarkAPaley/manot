@@ -39,7 +39,8 @@ type
   TDietCode = record
     Code: String;     // 'GF'
     Words: String;    // 'gluten-free', for the diet note on cards
-    Badge: String;    // 'GLUTEN-FREE', for labels, packing lists and driver sheets
+    Badge: String;
+    // 'GLUTEN-FREE', for labels, packing lists and driver sheets
   end;
 
 const
@@ -77,8 +78,7 @@ function CodeIndex(const ACode: String): Integer;
 var
   k: Integer;
 begin
-  for k := 0 to High(DIET_CODES) do
-    if DIET_CODES[k].Code = ACode then Exit(k);
+  for k := 0 to High(DIET_CODES) do if DIET_CODES[k].Code = ACode then Exit(k);
   Result := -1;
 end;
 
@@ -90,7 +90,8 @@ var
 begin
   Result := '';
   for k := 0 to High(DIET_CODES) do
-    if AHave[k] and not ((DIET_CODES[k].Code = 'LF') and AHave[CodeIndex('DF')]) then
+    if AHave[k] and not ((DIET_CODES[k].Code = 'LF') and
+      AHave[CodeIndex('DF')]) then
     begin
       if Result <> '' then Result := Result + ' ';
       Result := Result + DIET_CODES[k].Code;
@@ -106,14 +107,13 @@ begin
   for k := 0 to High(Have) do Have[k] := False;
   Result := False;
   s := UpperCase(AOld);
-  for k := 1 to Length(s) do
-    case s[k] of
+  for k := 1 to Length(s) do case s[k] of
       'N': Have[CodeIndex('NF')] := True;
       'G': Have[CodeIndex('GF')] := True;
       'D': Have[CodeIndex('DF')] := True;
       ' ', ',', '-', '/', '+', '.', ';': ;
-    else
-      Result := True;
+      else
+        Result := True;
     end;
   ACodes := CodesOf(Have);
 end;
@@ -137,8 +137,7 @@ var
   k, n: Integer;
 begin
   W := nil;
-  for k := 0 to High(DIET_CODES) do
-    if DietHas(ACodes, DIET_CODES[k].Code) then
+  for k := 0 to High(DIET_CODES) do if DietHas(ACodes, DIET_CODES[k].Code) then
     begin
       n := Length(W);
       SetLength(W, n + 1);
@@ -147,10 +146,8 @@ begin
   Result := '';
   for k := 0 to High(W) do
   begin
-    if k = 0 then
-      Result := W[k]
-    else if k = High(W) then
-      Result := Result + ' and ' + W[k]
+    if k = 0 then Result := W[k]
+    else if k = High(W) then Result := Result + ' and ' + W[k]
     else
       Result := Result + ', ' + W[k];
   end;
@@ -166,9 +163,10 @@ begin
   for k := 0 to High(Have) do Have[k] := False;
   // only the letters count: spaces, commas and the like may separate codes
   s := '';
-  for k := 1 to Length(AText) do
-    if UpCase(AText[k]) in ['A'..'Z'] then s := s + UpCase(AText[k])
-    else if not (AText[k] in [' ', ',', '/', '+', '.', ';', '-']) then Exit(False);
+  for k := 1 to Length(AText) do if UpCase(AText[k]) in ['A'..'Z'] then
+      s := s + UpCase(AText[k])
+    else if not (AText[k] in [' ', ',', '/', '+', '.', ';', '-']) then
+      Exit(False);
   if Length(s) mod 2 <> 0 then Exit(False);
   k := 1;
   while k < Length(s) do

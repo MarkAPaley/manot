@@ -119,7 +119,7 @@ var
 
 // How much wider the screen font's (or, ForButtons, the button font's) text
 // is than the desktop font's: the factor for widths set in pixels.
-function FontScale(ForButtons: Boolean = False): Double;
+function FontScale(ForButtons: Boolean = False): double;
 // To call after setting a control's widths (a grid's columns) in pixels
 // for the desktop's font, once its window may already have the fonts:
 // scales them for the current ones now (see the unit header).
@@ -131,7 +131,8 @@ uses
   {$IFDEF LCLGTK2}gtk2, glib2,{$ENDIF}
   {$IFDEF LCLWIN32}LCLIntf, LCLProc,{$ENDIF}
   LCLType,
-  Math, Generics.Collections, Dialogs, StdCtrls, Grids, DBGrids, uSettings, uMUtils;
+  Math, Generics.Collections, Dialogs, StdCtrls, Grids, DBGrids,
+  uSettings, uMUtils;
 
 type
   TControlAccess = class(TControl);
@@ -141,10 +142,11 @@ type
 
   // The scale each sized control's widths are for (see "Widths" in the
   // unit header); a control leaves the table when it is freed.
-  TWidthScales = specialize TDictionary<TControl, Double>;
+  TWidthScales = specialize TDictionary<TControl, double>;
   TWidthWatch = class(TComponent)
   protected
-    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
+    procedure Notification(AComponent: TComponent;
+      Operation: TOperation); override;
   end;
 
   // Receives the Screen notifications (they must be methods) and, on
@@ -153,9 +155,10 @@ type
   public
     procedure FormAdded(Sender: TObject; Form: TCustomForm);
     procedure ActiveFormChanged(Sender: TObject; Form: TCustomForm);
-    procedure KeyDownBefore(Sender: TObject; var Key: Word; Shift: TShiftState);
-    procedure ZoomWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer;
-      MousePos: TPoint; var Handled: Boolean);
+    procedure KeyDownBefore(Sender: TObject; var Key: word;
+      Shift: TShiftState);
+    procedure ZoomWheel(Sender: TObject; Shift: TShiftState;
+      WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
     {$IFDEF LCLWIN32}
     procedure MeasureMenuItem(Sender: TObject; ACanvas: TCanvas;
       var AWidth, AHeight: Integer);
@@ -175,8 +178,8 @@ var
   FWidthScales: TWidthScales = nil;
   FWidthWatch: TWidthWatch = nil;
   FScalesValid: Boolean = False;
-  FScreenScale: Double = 1;
-  FButtonScale: Double = 1;
+  FScreenScale: double = 1;
+  FButtonScale: double = 1;
 
 function DefaultFontSpec: TFontSpec;
 begin
@@ -187,7 +190,8 @@ end;
 
 // AName at ASize points in AStyle, or the desktop's font if AName is not
 // installed.
-function InstalledSpec(const AName: String; ASize: Integer; AStyle: TFontStyles): TFontSpec;
+function InstalledSpec(const AName: String; ASize: Integer;
+  AStyle: TFontStyles): TFontSpec;
 begin
   if Screen.Fonts.IndexOf(AName) < 0 then Exit(DefaultFontSpec);
   Result.Name := AName;
@@ -215,7 +219,8 @@ end;
 
 function SameFontSpec(const A, B: TFontSpec): Boolean;
 begin
-  Result := SameText(A.Name, B.Name) and (A.Size = B.Size) and (A.Style = B.Style);
+  Result := SameText(A.Name, B.Name) and (A.Size = B.Size) and
+    (A.Style = B.Style);
 end;
 
 function IsDefaultFont(const ASpec: TFontSpec): Boolean;
@@ -233,15 +238,19 @@ begin
 end;
 
 // The font saved under APrefix, or AStandard if none has been chosen yet.
-function ReadSpec(const APrefix: String; const AStandard: TFontSpec): TFontSpec;
+function ReadSpec(const APrefix: String;
+  const AStandard: TFontSpec): TFontSpec;
 begin
-  if not Settings.ValueExists(INI_FONTS, APrefix + 'Name') then Exit(AStandard);
+  if not Settings.ValueExists(INI_FONTS, APrefix + 'Name') then
+    Exit(AStandard);
   Result.Name := Trim(Settings.ReadString(INI_FONTS, APrefix + 'Name', ''));
   Result.Size := Settings.ReadInteger(INI_FONTS, APrefix + 'Size', 0);
   if (Result.Size < 0) or (Result.Size > 72) then Result.Size := 0;
   Result.Style := [];
-  if Settings.ReadBool(INI_FONTS, APrefix + 'Bold', False) then Include(Result.Style, fsBold);
-  if Settings.ReadBool(INI_FONTS, APrefix + 'Italic', False) then Include(Result.Style, fsItalic);
+  if Settings.ReadBool(INI_FONTS, APrefix + 'Bold', False) then
+    Include(Result.Style, fsBold);
+  if Settings.ReadBool(INI_FONTS, APrefix + 'Italic', False) then
+    Include(Result.Style, fsItalic);
 end;
 
 procedure WriteSpec(const APrefix: String; const ASpec: TFontSpec);
@@ -268,7 +277,8 @@ end;
 
 procedure SpecToFont(const ASpec: TFontSpec; AFont: TFont);
 begin
-  if ASpec.Name = '' then AFont.Name := 'default' else AFont.Name := ASpec.Name;
+  if ASpec.Name = '' then AFont.Name := 'default' else AFont.Name :=
+      ASpec.Name;
   AFont.Size := ASpec.Size;
   AFont.Style := ASpec.Style;
 end;
@@ -287,8 +297,8 @@ var
   s: String;
 begin
   s := LowerCase(AName);
-  Result := (s = 'consolas') or (s = 'monospace') or (Pos('mono', s) > 0) or
-    (Pos('courier', s) > 0) or (s = 'fixed');
+  Result := (s = 'consolas') or (s = 'monospace') or
+    (Pos('mono', s) > 0) or (Pos('courier', s) > 0) or (s = 'fixed');
 end;
 
 function ChooseFontSpec(const ATitle: String; var ASpec: TFontSpec): Boolean;
@@ -338,7 +348,7 @@ begin
   Result := B.Canvas.TextWidth(SAMPLE);
 end;
 
-function FontScale(ForButtons: Boolean): Double;
+function FontScale(ForButtons: Boolean): double;
 var
   Base: Integer;
   BtnSpec: TFontSpec;
@@ -352,7 +362,8 @@ begin
     if Base > 0 then
     begin
       FScreenScale := SampleWidth(ScreenFont) / Base;
-      if IsDefaultFont(ButtonFont) then BtnSpec := ScreenFont else BtnSpec := ButtonFont;
+      if IsDefaultFont(ButtonFont) then
+        BtnSpec := ScreenFont else BtnSpec := ButtonFont;
       FButtonScale := SampleWidth(BtnSpec) / Base;
     end;
     // never wildly off, whatever a font reports
@@ -363,11 +374,12 @@ begin
   if ForButtons then Result := FButtonScale else Result := FScreenScale;
 end;
 
-procedure TWidthWatch.Notification(AComponent: TComponent; Operation: TOperation);
+procedure TWidthWatch.Notification(AComponent: TComponent;
+  Operation: TOperation);
 begin
   inherited Notification(AComponent, Operation);
-  if (Operation = opRemove) and (FWidthScales <> nil) and (AComponent is TControl) then
-    FWidthScales.Remove(TControl(AComponent));
+  if (Operation = opRemove) and (FWidthScales <> nil) and
+    (AComponent is TControl) then FWidthScales.Remove(TControl(AComponent));
 end;
 
 // True for the controls whose widths are scaled: grids, and fixed-width
@@ -377,22 +389,25 @@ function HasOwnWidth(AControl: TControl): Boolean;
 begin
   if AControl is TCustomGrid then Exit(True);
   // a column of controls docked at one side (the Print tab's)
-  if (AControl is TScrollBox) and (AControl.Align in [alLeft, alRight]) then Exit(True);
+  if (AControl is TScrollBox) and (AControl.Align in [alLeft, alRight]) then
+    Exit(True);
   if not ((AControl is TCustomButton) or (AControl is TCustomEdit) or
-    (AControl is TCustomComboBox) or (AControl is TCustomLabel)) then Exit(False);
+    (AControl is TCustomComboBox) or (AControl is TCustomLabel)) then
+    Exit(False);
   // a button or label that sizes itself already fits its font (for edits
   // and combo boxes AutoSize is only their height)
   if ((AControl is TCustomButton) or (AControl is TCustomLabel)) and
     TControlAccess(AControl).AutoSize then Exit(False);
   if AControl.Align in [alTop, alBottom, alClient] then Exit(False);
-  Result := not ([akLeft, akRight] <= AControl.Anchors) or (AControl.Align in [alLeft, alRight]);
+  Result := not ([akLeft, akRight] <= AControl.Anchors) or
+    (AControl.Align in [alLeft, alRight]);
 end;
 
 // Scales AControl's widths from the scale they were set for (the desktop
 // font's, 1, when it has none on record) to the current one.
 procedure ScaleWidths(AControl: TControl);
 var
-  Want, Have, R: Double;
+  Want, Have, R: double;
   k, Need: Integer;
   G: TGridAccess;
   DG: TDBGridAccess;
@@ -400,7 +415,8 @@ var
 begin
   if not HasOwnWidth(AControl) then Exit;
   Want := FontScale(AControl is TCustomButton);
-  if (FWidthScales = nil) or not FWidthScales.TryGetValue(AControl, Have) then Have := 1;
+  if (FWidthScales = nil) or not FWidthScales.TryGetValue(AControl, Have) then
+    Have := 1;
   R := Want / Have;
   if Abs(R - 1) >= 0.02 then
   begin
@@ -425,11 +441,13 @@ begin
   end;
   // a pick-only combo box at least as wide as its longest choice, with room
   // for the arrow
-  if (AControl is TCustomComboBox) and (TComboAccess(AControl).Style = csDropDownList) then
+  if (AControl is TCustomComboBox) and
+    (TComboAccess(AControl).Style = csDropDownList) then
   begin
     Need := 0;
     for k := 0 to TComboAccess(AControl).Items.Count - 1 do
-      Need := Max(Need, TextWidthIn(AControl.Font, TComboAccess(AControl).Items[k]));
+      Need := Max(Need, TextWidthIn(AControl.Font,
+        TComboAccess(AControl).Items[k]));
     if Need > 0 then
     begin
       Need := Need + AControl.Scale96ToFont(40);
@@ -449,7 +467,8 @@ begin
     FWidthScales := TWidthScales.Create;
     FWidthWatch := TWidthWatch.Create(nil);
   end;
-  if not FWidthScales.ContainsKey(AControl) then AControl.FreeNotification(FWidthWatch);
+  if not FWidthScales.ContainsKey(AControl) then
+    AControl.FreeNotification(FWidthWatch);
   FWidthScales.AddOrSetValue(AControl, Want);
 end;
 
@@ -472,18 +491,19 @@ begin
   end
   else if not C.ParentFont then
   begin
-    if IsFixedWidth(C.Font.Name) then
-      C.Font.Size := ScreenFont.Size
+    if IsFixedWidth(C.Font.Name) then C.Font.Size := ScreenFont.Size
     else
     begin
-      if ScreenFont.Name = '' then C.Font.Name := 'default' else C.Font.Name := ScreenFont.Name;
+      if ScreenFont.Name = '' then
+        C.Font.Name := 'default' else C.Font.Name := ScreenFont.Name;
       C.Font.Size := ScreenFont.Size;
     end;
   end;
   ScaleWidths(AControl);
   // Ctrl+wheel zooms wherever the mouse is (before a grid scrolls with it);
   // adding it again moves it, never doubles it
-  if FHooks <> nil then AControl.AddHandlerOnMouseWheel(@FHooks.ZoomWheel, False);
+  if FHooks <> nil then AControl.AddHandlerOnMouseWheel(
+      @FHooks.ZoomWheel, False);
   if AControl is TWinControl then
     for k := 0 to TWinControl(AControl).ControlCount - 1 do
       ApplyToControl(TWinControl(AControl).Controls[k]);
@@ -509,8 +529,7 @@ begin
   AForm.DisableAutoSizing;
   try
     SpecToFont(ScreenFont, AForm.Font);
-    for k := 0 to AForm.ControlCount - 1 do
-      ApplyToControl(AForm.Controls[k]);
+    for k := 0 to AForm.ControlCount - 1 do ApplyToControl(AForm.Controls[k]);
   finally
     AForm.EnableAutoSizing;
   end;
@@ -762,22 +781,24 @@ begin
   if (M = nil) or (M.Tag <> FGeneration) then ApplyFonts(Form);
 end;
 
-procedure TFontHooks.KeyDownBefore(Sender: TObject; var Key: Word; Shift: TShiftState);
+procedure TFontHooks.KeyDownBefore(Sender: TObject; var Key: word;
+  Shift: TShiftState);
 begin
   if Shift * [ssCtrl, ssAlt, ssShift] <> [ssCtrl] then Exit;
   case Key of
     VK_ADD, VK_OEM_PLUS: ZoomFonts(1);
     VK_SUBTRACT, VK_OEM_MINUS: ZoomFonts(-1);
-  else
-    Exit;
+    else
+      Exit;
   end;
   Key := 0;
 end;
 
-procedure TFontHooks.ZoomWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer;
-  MousePos: TPoint; var Handled: Boolean);
+procedure TFontHooks.ZoomWheel(Sender: TObject; Shift: TShiftState;
+  WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
 begin
-  if Handled or (Shift * [ssCtrl, ssAlt, ssShift] <> [ssCtrl]) or (WheelDelta = 0) then Exit;
+  if Handled or (Shift * [ssCtrl, ssAlt, ssShift] <> [ssCtrl]) or
+    (WheelDelta = 0) then Exit;
   if WheelDelta > 0 then ZoomFonts(1) else ZoomFonts(-1);
   Handled := True;
 end;
@@ -794,7 +815,8 @@ begin
   if ADelta = 0 then Exit;
   ScreenFont := ZoomedSpec(ScreenFont, ADelta);
   // a button font that follows the screen font follows it here too
-  if not IsDefaultFont(ButtonFont) then ButtonFont := ZoomedSpec(ButtonFont, ADelta);
+  if not IsDefaultFont(ButtonFont) then
+    ButtonFont := ZoomedSpec(ButtonFont, ADelta);
   SaveFontSettings;
   ApplyFontsEverywhere(ZoomMenu);
   if Assigned(OnFontsZoomed) then OnFontsZoomed(nil);
@@ -817,7 +839,8 @@ finalization
   begin
     Screen.RemoveHandlerFormAdded(@FHooks.FormAdded);
     Screen.RemoveHandlerActiveFormChanged(@FHooks.ActiveFormChanged);
-    if Application <> nil then Application.RemoveOnKeyDownBeforeHandler(@FHooks.KeyDownBefore);
+    if Application <> nil then
+      Application.RemoveOnKeyDownBeforeHandler(@FHooks.KeyDownBefore);
     FreeAndNil(FHooks);
   end;
   FreeAndNil(FWidthScales);

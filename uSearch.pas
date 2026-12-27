@@ -56,7 +56,7 @@ type
   TSearchEntry = record
     ID: Integer;
     Display: String;
-    Status: Char;
+    Status: char;
     Email: String;       // upper-cased, all emails of the household
     Phones: String;      // digits only, all phones
     Words: array of TSearchWord;
@@ -135,12 +135,11 @@ begin
   // Read through private read-only cursors so the program's grids do not move.
   Map := MapOwner.Own(TStringList.Create);
   Map.Sorted := True;
-  with AData.OpenReader(tbNickname) do
-  try
+  with AData.OpenReader(tbNickname) do try
     while not EOF do
     begin
-      FNick.Add(FoldToASCII(FieldByName('NAME').AsString) + '=' +
-        FoldToASCII(FieldByName('EQUIV').AsString));
+      FNick.Add(FoldToASCII(FieldByName('NAME').AsString) +
+        '=' + FoldToASCII(FieldByName('EQUIV').AsString));
       FFormal.Add(FoldToASCII(FieldByName('EQUIV').AsString));
       Next;
     end;
@@ -157,8 +156,8 @@ begin
     SetLength(FEntries, n + 1);
     SetLength(Texts, n + 1);
     FEntries[n].ID := H.FieldByName('ID').AsInteger;
-    FEntries[n].Display := H.FieldByName('LEGALNAME').AsString + ' ' +
-      MemberIDTag(FEntries[n].ID);
+    FEntries[n].Display := H.FieldByName('LEGALNAME').AsString +
+      ' ' + MemberIDTag(FEntries[n].ID);
     FEntries[n].Status := (H.FieldByName('STATUS').AsString + 'A')[1];
     FEntries[n].Email := UTF8UpperCase(H.FieldByName('EMAIL').AsString);
     FEntries[n].Phones := OnlyDigits(H.FieldByName('PHONE').AsString);
@@ -172,11 +171,12 @@ begin
   P := POwner.Own(AData.OpenReader(tbPeople));
   while not P.EOF do
   begin
-    AddText(P.FieldByName('HHID').AsInteger, P.FieldByName('FIRSTNAME').AsString +
-      ' ' + P.FieldByName('LASTNAME').AsString + ' ' + P.FieldByName('HEBNAME').AsString);
+    AddText(P.FieldByName('HHID').AsInteger,
+      P.FieldByName('FIRSTNAME').AsString + ' ' +
+      P.FieldByName('LASTNAME').AsString + ' ' +
+      P.FieldByName('HEBNAME').AsString);
     idx := Map.IndexOf(IntToStr(P.FieldByName('HHID').AsInteger));
-    if idx >= 0 then
-      with FEntries[PtrInt(Map.Objects[idx])] do
+    if idx >= 0 then with FEntries[PtrInt(Map.Objects[idx])] do
       begin
         Email := Email + ' ' + UTF8UpperCase(P.FieldByName('EMAIL').AsString);
         Phones := Phones + ' ' + OnlyDigits(P.FieldByName('PHONE').AsString);
@@ -223,8 +223,8 @@ function TSearchIndex.DisplayOf(AID: Integer): String;
 var
   k: Integer;
 begin
-  for k := 0 to High(FEntries) do
-    if FEntries[k].ID = AID then Exit(FEntries[k].Display);
+  for k := 0 to High(FEntries) do if FEntries[k].ID = AID then
+      Exit(FEntries[k].Display);
   Result := '';
 end;
 
@@ -237,9 +237,10 @@ begin
     Result.Text := NormalizeHebrew(AWord, False);
     Result.Skel := DaitchMokotoff(HebrewToLatinSkeleton(AWord, True), False);
     // Also without vav, since vav is often only a vowel (כוהן / כהן).
-    if HebrewToLatinSkeleton(AWord, False) <> HebrewToLatinSkeleton(AWord, True) then
-      Result.Skel := Concat(Result.Skel,
-        DaitchMokotoff(HebrewToLatinSkeleton(AWord, False), False));
+    if HebrewToLatinSkeleton(AWord, False) <>
+      HebrewToLatinSkeleton(AWord, True) then
+      Result.Skel := Concat(Result.Skel, DaitchMokotoff(
+        HebrewToLatinSkeleton(AWord, False), False));
   end
   else
   begin
@@ -263,14 +264,13 @@ function AnyShared(const A, B: TStringArray): Boolean;
 var
   i, j: Integer;
 begin
-  for i := 0 to High(A) do
-    for j := 0 to High(B) do
+  for i := 0 to High(A) do for j := 0 to High(B) do
       if (Length(A[i]) >= 2) and (A[i] = B[j]) then Exit(True);
   Result := False;
 end;
 
-function TSearchIndex.ScoreToken(const E: TSearchEntry; const AToken: String;
-  const Q: TSearchWord; out AWhy: String): Integer;
+function TSearchIndex.ScoreToken(const E: TSearchEntry;
+  const AToken: String; const Q: TSearchWord; out AWhy: String): Integer;
 var
   w, s, d, Limit, v, QLen: Integer;
   Digits: String;
@@ -282,8 +282,9 @@ begin
   Digits := OnlyDigits(AToken);
   // Member ID: "#142", "142", "(#0142)"
   if (Digits <> '') and (Length(Digits) <= 5) and
-    (Length(Digits) >= Length(StringReplace(StringReplace(StringReplace(AToken,
-    '#', '', []), '(', '', []), ')', '', []))) then
+    (Length(Digits) >= Length(
+    StringReplace(StringReplace(StringReplace(AToken, '#', '', []),
+    '(', '', []), ')', '', []))) then
     if TryStrToInt(Digits, v) and (v = E.ID) then
     begin
       AWhy := 'member ID';
@@ -336,10 +337,9 @@ begin
       s := 50;
       if s > Result then AWhy := 'contains';
     end
-    else if Numeric then
-      // no sound-alike or spelling matches for numbers
-    else if (UTF8Length(Q.Text) >= 3) and not Q.IsHebrew and not W1.IsHebrew and
-      AnyShared(Q.DM, W1.DM) then
+    else if Numeric then // no sound-alike or spelling matches for numbers
+    else if (UTF8Length(Q.Text) >= 3) and not Q.IsHebrew and
+      not W1.IsHebrew and AnyShared(Q.DM, W1.DM) then
     begin
       s := 45;
       if s > Result then AWhy := 'sounds like';
@@ -407,18 +407,16 @@ begin
   Result := '';
   Punct := False;
   Spaced := False;
-  for i := 1 to Length(s) do
-    case s[i] of
+  for i := 1 to Length(s) do case s[i] of
       '0'..'9': ;
       '-', '.', '(', ')', '+': Punct := True;
       ' ': Spaced := True;
-    else
-      Exit;
+      else
+        Exit;
     end;
   Result := OnlyDigits(s);
   if (Length(Result) < 4) or not (Punct or Spaced) or
-    (not Punct and not (Length(Result) in [7, 10, 11])) then
-    Exit('');
+    (not Punct and not (Length(Result) in [7, 10, 11])) then Exit('');
   // A leading country code 1 ("+1 ...", "1-201-...") is not in most stored numbers.
   if (Length(Result) = 11) and (Result[1] = '1') then Delete(Result, 1, 1);
 end;
@@ -438,29 +436,26 @@ var
 begin
   Result := nil;
   Part := PhoneQueryDigits(Trim(AQuery));
-  if Part <> '' then
-    Tokens := [Part]
+  if Part <> '' then Tokens := [Part]
   else
   begin
     Raw := RawOwner.Own(TStringList.Create);
     // Keep '@', '#' and digits together; NameWords would split an email.
     Raw.Delimiter := ' ';
     Raw.StrictDelimiter := True;
-    Raw.DelimitedText := StringReplace(StringReplace(Trim(AQuery), ',', ' ',
-      [rfReplaceAll]), '&', ' ', [rfReplaceAll]);
+    Raw.DelimitedText := StringReplace(StringReplace(Trim(AQuery),
+      ',', ' ', [rfReplaceAll]), '&', ' ', [rfReplaceAll]);
     Tokens := nil;
-    for k := 0 to Raw.Count - 1 do
-      if Trim(Raw[k]) <> '' then
+    for k := 0 to Raw.Count - 1 do if Trim(Raw[k]) <> '' then
       begin
         if (UpperCase(Raw[k]) = 'AND') or (Raw[k] = #$D7#$95) then Continue;
         // "Brand-New", "בן־דוד": names are indexed as separate words, so
         // split them the same way (a phone number was caught above)
         Part := Trim(Raw[k]);
         if HasLetter(Part) then
-          Part := StringReplace(StringReplace(Part, '-', ' ', [rfReplaceAll]), #$D6#$BE, ' ',
-            [rfReplaceAll]);
-        for Piece in Part.Split([' ']) do
-          if Trim(Piece) <> '' then
+          Part := StringReplace(StringReplace(Part, '-', ' ', [rfReplaceAll]),
+            #$D6#$BE, ' ', [rfReplaceAll]);
+        for Piece in Part.Split([' ']) do if Trim(Piece) <> '' then
           begin
             SetLength(Tokens, Length(Tokens) + 1);
             Tokens[High(Tokens)] := Trim(Piece);
@@ -497,14 +492,15 @@ begin
     Hit.ID := FEntries[k].ID;
     Hit.Score := Total;
     Hit.Display := FEntries[k].Display;
-    if FEntries[k].Status = 'D' then Hit.Display := Hit.Display + ' [deceased]';
+    if FEntries[k].Status = 'D' then
+      Hit.Display := Hit.Display + ' [deceased]';
     Hit.Why := AllWhy;
     // Insert in score order (then by name).
     i := Length(Result);
     SetLength(Result, i + 1);
     while (i > 0) and ((Result[i - 1].Score < Hit.Score) or
-      ((Result[i - 1].Score = Hit.Score) and
-      (UTF8CompareText(Result[i - 1].Display, Hit.Display) > 0))) do
+        ((Result[i - 1].Score = Hit.Score) and
+        (UTF8CompareText(Result[i - 1].Display, Hit.Display) > 0))) do
     begin
       Result[i] := Result[i - 1];
       Dec(i);

@@ -74,18 +74,18 @@ type
   TEngHousehold = record
     ID: Integer;
     Name: String;
-    MemberType: Char;     // 'M' member, 'N' non-member, 'S' staff
-    Status: Char;         // 'A' active, 'D' deceased, 'M' moved, 'L' in mourning
+    MemberType: char;     // 'M' member, 'N' non-member, 'S' staff
+    Status: char;         // 'A' active, 'D' deceased, 'M' moved, 'L' in mourning
     Reciproc: Boolean;
-    RecipCap: Currency;   // 0 = no cap
-    AwayAction: Char;     // AWAY_* on Purim day
+    RecipCap: currency;   // 0 = no cap
+    AwayAction: char;     // AWAY_* on Purim day
   end;
 
   TEngGroup = record
     ID: Integer;
     Name: String;
-    Kind: Char;
-    Price: Currency;
+    Kind: char;
+    Price: currency;
     OneBasket: Boolean;
     Members: TIntArray;
   end;
@@ -96,20 +96,20 @@ type
     SendGroupID: Integer;
     RcptHHID: Integer;
     RcptGroupID: Integer;
-    Source: Char;
-    Status: Char;
-    Price: Currency;
-    ShipFee: Currency;
+    Source: char;
+    Status: char;
+    Price: currency;
+    ShipFee: currency;
     Entered: TDateTime;
   end;
   TEngOrderArray = array of TEngOrder;
 
   TEngSettings = record
-    ReciprocalPrice: Currency;
-    BasketCost: Currency;
-    ShipFee: Currency;
+    ReciprocalPrice: currency;
+    BasketCost: currency;
+    ShipFee: currency;
     GroupTriggersReciprocity: Boolean;
-    CapPolicy: Char;      // 'C' contact, 'D' drop first-come overflow
+    CapPolicy: char;      // 'C' contact, 'D' drop first-come overflow
   end;
 
   TEngineInput = record
@@ -127,17 +127,17 @@ type
     RcptHH: Integer;
     RcptGroup: Integer;
     Direct: Boolean;      // at least one direct (not group-expanded) gift
-    Source: Char;         // 'E' explicit/group, 'R' reciprocal
+    Source: char;         // 'E' explicit/group, 'R' reciprocal
     FirstEntered: TDateTime;
   end;
   TGiftEdgeArray = array of TGiftEdge;
 
   THouseholdCharge = record
     HHID: Integer;
-    Explicit: Currency;
-    Reciprocal: Currency;
-    PendingReciprocal: Currency; // held for contact, not yet charged
-    Shipping: Currency;
+    Explicit: currency;
+    Reciprocal: currency;
+    PendingReciprocal: currency; // held for contact, not yet charged
+    Shipping: currency;
     GiftsSent: Integer;
     GiftsReceived: Integer;
   end;
@@ -150,12 +150,12 @@ type
     BasketGroups: TIntArray;     // one-basket groups getting a basket
     CardOnlyHouseholds: TIntArray;
     ShippedHouseholds: TIntArray;
-    ExplicitRevenue: Currency;
-    ReciprocalRevenue: Currency;
-    PendingRevenue: Currency;
-    ShippingRevenue: Currency;
-    BasketCost: Currency;
-    ShippingCost: Currency;
+    ExplicitRevenue: currency;
+    ReciprocalRevenue: currency;
+    PendingRevenue: currency;
+    ShippingRevenue: currency;
+    BasketCost: currency;
+    ShippingCost: currency;
     ContactHouseholds: TIntArray; // over their cap, to be contacted
     Warnings: TStringList;       // caller frees
   end;
@@ -163,11 +163,12 @@ type
 function ComputeSeason(const AInput: TEngineInput): TEngineResult;
 function FindHouseholdIndex(const AInput: TEngineInput; AID: Integer): Integer;
 function ChargeIndex(const R: TEngineResult; AHHID: Integer): Integer;
-function TotalRevenue(const R: TEngineResult): Currency;
-function TotalCost(const R: TEngineResult): Currency;
+function TotalRevenue(const R: TEngineResult): currency;
+function TotalCost(const R: TEngineResult): currency;
 function BasketCount(const R: TEngineResult): Integer;
 // Sender display keys of every edge into a recipient, for cards/preview.
-function SendersOf(const R: TEngineResult; ARcptHH, ARcptGroup: Integer): TGiftEdgeArray;
+function SendersOf(const R: TEngineResult;
+  ARcptHH, ARcptGroup: Integer): TGiftEdgeArray;
 
 implementation
 
@@ -175,8 +176,7 @@ function ChargeIndex(const R: TEngineResult; AHHID: Integer): Integer;
 var
   k: Integer;
 begin
-  for k := 0 to High(R.Charges) do
-    if R.Charges[k].HHID = AHHID then Exit(k);
+  for k := 0 to High(R.Charges) do if R.Charges[k].HHID = AHHID then Exit(k);
   Result := -1;
 end;
 
@@ -194,8 +194,8 @@ function FindGroupIndex(const AInput: TEngineInput; AID: Integer): Integer;
 var
   k: Integer;
 begin
-  for k := 0 to High(AInput.Groups) do
-    if AInput.Groups[k].ID = AID then Exit(k);
+  for k := 0 to High(AInput.Groups) do if AInput.Groups[k].ID = AID then
+      Exit(k);
   Result := -1;
 end;
 
@@ -217,10 +217,11 @@ type
     Count: Integer;
   end;
 
-function EdgeKey(ASenderHH, ASenderGroup, ARcptHH, ARcptGroup: Integer): String;
+function EdgeKey(ASenderHH, ASenderGroup, ARcptHH, ARcptGroup:
+  Integer): String;
 begin
-  Result := IntToStr(ASenderHH) + '/' + IntToStr(ASenderGroup) + '>' +
-    IntToStr(ARcptHH) + '/' + IntToStr(ARcptGroup);
+  Result := IntToStr(ASenderHH) + '/' + IntToStr(ASenderGroup) +
+    '>' + IntToStr(ARcptHH) + '/' + IntToStr(ARcptGroup);
 end;
 
 // FNV-1a. The multiplication is meant to wrap around, so range and
@@ -228,13 +229,12 @@ end;
 {$PUSH}{$R-}{$Q-}
 function HashOf(const s: String; AModulo: Integer): Integer;
 var
-  h: Cardinal;
+  h: cardinal;
   k: Integer;
 begin
   h := 2166136261;
-  for k := 1 to Length(s) do
-    h := (h xor Ord(s[k])) * 16777619;
-  Result := Integer(h mod Cardinal(AModulo));
+  for k := 1 to Length(s) do h := (h xor Ord(s[k])) * 16777619;
+  Result := integer(h mod cardinal(AModulo));
 end;
 {$POP}
 
@@ -279,8 +279,8 @@ begin
     OldKeys := X.Keys;
     OldSlots := X.Slots;
     EdgeIndexInit(X, Length(OldKeys));
-    for k := 0 to High(OldKeys) do
-      if OldSlots[k] >= 0 then EdgeIndexPut(X, OldKeys[k], OldSlots[k]);
+    for k := 0 to High(OldKeys) do if OldSlots[k] >= 0 then
+        EdgeIndexPut(X, OldKeys[k], OldSlots[k]);
   end;
   p := HashOf(AKey, Length(X.Keys));
   while (X.Slots[p] >= 0) and (X.Keys[p] <> AKey) do
@@ -299,60 +299,60 @@ var
   NewO: TEngOrder;
   Grp: TEngGroup;
   Key: String;
-  Sum: Currency;
-  Cands: array of record
-    Edge: Integer;     // index of the triggering edge s -> r
+  Sum: currency;
+  Cands: array of record Edge: Integer;
+    // index of the triggering edge s -> r
     Recipient: Integer; // r, the reciprocating household
-  end;
+    end;
   Tmp: TGiftEdge;
   Swapped: Boolean;
-  RecipSum: array of record
-    HHID: Integer;
-    Total: Currency;
-  end;
+  RecipSum: array of record HHID: Integer;
+    Total: currency;
+    end;
   ViaGroupOnly: Boolean;
 
   function Valid(AHHID: Integer): Boolean;
   var
-    x: Integer;
+    X: Integer;
   begin
-    x := FindHouseholdIndex(AInput, AHHID);
-    Result := (x >= 0) and (AInput.Households[x].Status <> 'D');
+    X := FindHouseholdIndex(AInput, AHHID);
+    Result := (X >= 0) and (AInput.Households[X].Status <> 'D');
   end;
 
   procedure AddEdge(ASenderHH, ASenderGroup, ARcptHH, ARcptGroup: Integer;
-    ADirect: Boolean; ASource: Char; AEntered: TDateTime);
+    ADirect: Boolean; ASource: char; AEntered: TDateTime);
   var
-    x: Integer;
+    X: Integer;
     K2: String;
   begin
-    if (ASenderHH <> 0) and (ASenderHH = ARcptHH) then Exit; // never to yourself
+    if (ASenderHH <> 0) and (ASenderHH = ARcptHH) then Exit;
+    // never to yourself
     K2 := EdgeKey(ASenderHH, ASenderGroup, ARcptHH, ARcptGroup);
-    x := EdgeIndexFind(Index, K2);
-    if x >= 0 then
+    X := EdgeIndexFind(Index, K2);
+    if X >= 0 then
     begin
-      if ADirect then Edges[x].Direct := True;
-      if AEntered < Edges[x].FirstEntered then Edges[x].FirstEntered := AEntered;
+      if ADirect then Edges[X].Direct := True;
+      if AEntered < Edges[X].FirstEntered then
+        Edges[X].FirstEntered := AEntered;
       Exit;
     end;
     SetLength(Edges, Length(Edges) + 1);
-    x := High(Edges);
-    Edges[x].SenderHH := ASenderHH;
-    Edges[x].SenderGroup := ASenderGroup;
-    Edges[x].RcptHH := ARcptHH;
-    Edges[x].RcptGroup := ARcptGroup;
-    Edges[x].Direct := ADirect;
-    Edges[x].Source := ASource;
-    Edges[x].FirstEntered := AEntered;
-    EdgeIndexPut(Index, K2, x);
+    X := High(Edges);
+    Edges[X].SenderHH := ASenderHH;
+    Edges[X].SenderGroup := ASenderGroup;
+    Edges[X].RcptHH := ARcptHH;
+    Edges[X].RcptGroup := ARcptGroup;
+    Edges[X].Direct := ADirect;
+    Edges[X].Source := ASource;
+    Edges[X].FirstEntered := AEntered;
+    EdgeIndexPut(Index, K2, X);
   end;
 
   function RecipTotalIndex(AHHID: Integer): Integer;
   var
-    x: Integer;
+    X: Integer;
   begin
-    for x := 0 to High(RecipSum) do
-      if RecipSum[x].HHID = AHHID then Exit(x);
+    for X := 0 to High(RecipSum) do if RecipSum[X].HHID = AHHID then Exit(X);
     SetLength(RecipSum, Length(RecipSum) + 1);
     Result := High(RecipSum);
     RecipSum[Result].HHID := AHHID;
@@ -377,7 +377,8 @@ begin
         Result.Warnings.Add(Format('Order %d: sender household %d is missing ' +
           'or marked deceased.', [O.ID, O.SenderID]));
       ci := EnsureCharge(Result, O.SenderID);
-      Result.Charges[ci].Explicit := Result.Charges[ci].Explicit + O.Price + O.ShipFee;
+      Result.Charges[ci].Explicit :=
+        Result.Charges[ci].Explicit + O.Price + O.ShipFee;
       Result.ExplicitRevenue := Result.ExplicitRevenue + O.Price + O.ShipFee;
     end;
 
@@ -399,7 +400,8 @@ begin
       if AInput.Households[hi].Status = 'L' then
         Result.Warnings.Add(Format('Order %d goes to %s, marked as in ' +
           'mourning: please review.', [O.ID, AInput.Households[hi].Name]));
-      AddEdge(O.SenderID, O.SendGroupID, O.RcptHHID, 0, True, SRC_EXPLICIT, O.Entered);
+      AddEdge(O.SenderID, O.SendGroupID, O.RcptHHID, 0, True,
+        SRC_EXPLICIT, O.Entered);
     end
     else if O.RcptGroupID <> 0 then
     begin
@@ -415,12 +417,12 @@ begin
         AddEdge(O.SenderID, O.SendGroupID, 0, Grp.ID, True, SRC_EXPLICIT, O.Entered)
       else if Grp.Kind = GROUP_ALL then
       begin
-        for j := 0 to High(AInput.Households) do
-          with AInput.Households[j] do
+        for j := 0 to High(AInput.Households) do with AInput.Households[j] do
             if (MemberType = 'M') and (Status <> 'D') and (Status <> 'M') and
               (ID <> O.SenderID) then
             begin
-              AddEdge(O.SenderID, O.SendGroupID, ID, 0, False, SRC_GROUP, O.Entered);
+              AddEdge(O.SenderID, O.SendGroupID, ID, 0, False,
+                SRC_GROUP, O.Entered);
               NewO := O;
               NewO.ID := 0;
               NewO.RcptHHID := ID;
@@ -464,7 +466,8 @@ begin
     if AInput.Households[hi].Status = 'D' then Continue;
     if not Valid(Edges[e].SenderHH) then Continue;
     ViaGroupOnly := not Edges[e].Direct;
-    if ViaGroupOnly and not AInput.Settings.GroupTriggersReciprocity then Continue;
+    if ViaGroupOnly and not AInput.Settings.GroupTriggersReciprocity then
+      Continue;
     Key := EdgeKey(Edges[e].RcptHH, 0, Edges[e].SenderHH, 0);
     if EdgeIndexFind(Index, Key) >= 0 then Continue; // already sends back
     SetLength(Cands, Length(Cands) + 1);
@@ -476,7 +479,8 @@ begin
   repeat
     Swapped := False;
     for k := 0 to High(Cands) - 1 do
-      if Edges[Cands[k].Edge].FirstEntered > Edges[Cands[k + 1].Edge].FirstEntered then
+      if Edges[Cands[k].Edge].FirstEntered >
+        Edges[Cands[k + 1].Edge].FirstEntered then
       begin
         j := Cands[k].Edge;
         Cands[k].Edge := Cands[k + 1].Edge;
@@ -502,17 +506,18 @@ begin
     NewO.Entered := Tmp.FirstEntered;
     Sum := RecipSum[rIdx].Total + NewO.Price;
     ci := EnsureCharge(Result, Cands[k].Recipient);
-    if (AInput.Households[hi].RecipCap > 0) and (Sum > AInput.Households[hi].RecipCap) then
+    if (AInput.Households[hi].RecipCap > 0) and
+      (Sum > AInput.Households[hi].RecipCap) then
     begin
-      if AInput.Settings.CapPolicy = 'D' then
-        NewO.Status := ST_DROPPED
+      if AInput.Settings.CapPolicy = 'D' then NewO.Status := ST_DROPPED
       else
       begin
         NewO.Status := ST_CONTACT;
         Result.Charges[ci].PendingReciprocal :=
           Result.Charges[ci].PendingReciprocal + NewO.Price;
         Result.PendingRevenue := Result.PendingRevenue + NewO.Price;
-        if not IntArrayContains(Result.ContactHouseholds, Cands[k].Recipient) then
+        if not IntArrayContains(Result.ContactHouseholds,
+          Cands[k].Recipient) then
           IntArrayAdd(Result.ContactHouseholds, Cands[k].Recipient);
       end;
     end
@@ -520,9 +525,11 @@ begin
     begin
       NewO.Status := ST_OK;
       RecipSum[rIdx].Total := Sum;
-      Result.Charges[ci].Reciprocal := Result.Charges[ci].Reciprocal + NewO.Price;
+      Result.Charges[ci].Reciprocal :=
+        Result.Charges[ci].Reciprocal + NewO.Price;
       Result.ReciprocalRevenue := Result.ReciprocalRevenue + NewO.Price;
-      AddEdge(Cands[k].Recipient, 0, Tmp.SenderHH, 0, True, SRC_RECIPROCAL, Tmp.FirstEntered);
+      AddEdge(Cands[k].Recipient, 0, Tmp.SenderHH, 0, True,
+        SRC_RECIPROCAL, Tmp.FirstEntered);
     end;
     SetLength(Result.Computed, Length(Result.Computed) + 1);
     Result.Computed[High(Result.Computed)] := NewO;
@@ -544,30 +551,34 @@ begin
       hi := FindHouseholdIndex(AInput, Edges[e].RcptHH);
       if (hi >= 0) and (AInput.Households[hi].AwayAction = AWAY_CARDONLY) then
       begin
-        if not IntArrayContains(Result.CardOnlyHouseholds, Edges[e].RcptHH) then
+        if not IntArrayContains(Result.CardOnlyHouseholds,
+          Edges[e].RcptHH) then
           IntArrayAdd(Result.CardOnlyHouseholds, Edges[e].RcptHH);
       end
-      else if not IntArrayContains(Result.BasketHouseholds, Edges[e].RcptHH) then
+      else if not IntArrayContains(Result.BasketHouseholds,
+        Edges[e].RcptHH) then
       begin
         IntArrayAdd(Result.BasketHouseholds, Edges[e].RcptHH);
         if (hi >= 0) and (AInput.Households[hi].AwayAction = AWAY_SHIP) then
         begin
           IntArrayAdd(Result.ShippedHouseholds, Edges[e].RcptHH);
-          Result.Charges[ci].Shipping := Result.Charges[ci].Shipping +
-            AInput.Settings.ShipFee;
-          Result.ShippingRevenue := Result.ShippingRevenue + AInput.Settings.ShipFee;
+          Result.Charges[ci].Shipping :=
+            Result.Charges[ci].Shipping + AInput.Settings.ShipFee;
+          Result.ShippingRevenue :=
+            Result.ShippingRevenue + AInput.Settings.ShipFee;
           Result.ShippingCost := Result.ShippingCost + AInput.Settings.ShipFee;
         end;
       end;
     end
-    else if (Edges[e].RcptGroup <> 0) and
-      not IntArrayContains(Result.BasketGroups, Edges[e].RcptGroup) then
+    else if (Edges[e].RcptGroup <> 0) and not
+      IntArrayContains(Result.BasketGroups, Edges[e].RcptGroup) then
       IntArrayAdd(Result.BasketGroups, Edges[e].RcptGroup);
   end;
   Result.BasketCost := BasketCount(Result) * AInput.Settings.BasketCost;
 end;
 
-function SendersOf(const R: TEngineResult; ARcptHH, ARcptGroup: Integer): TGiftEdgeArray;
+function SendersOf(const R: TEngineResult;
+  ARcptHH, ARcptGroup: Integer): TGiftEdgeArray;
 var
   e: Integer;
 begin
@@ -580,12 +591,12 @@ begin
     end;
 end;
 
-function TotalCost(const R: TEngineResult): Currency;
+function TotalCost(const R: TEngineResult): currency;
 begin
   Result := R.BasketCost + R.ShippingCost;
 end;
 
-function TotalRevenue(const R: TEngineResult): Currency;
+function TotalRevenue(const R: TEngineResult): currency;
 begin
   Result := R.ExplicitRevenue + R.ReciprocalRevenue + R.ShippingRevenue;
 end;

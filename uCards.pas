@@ -56,7 +56,8 @@ uses
   Classes, SysUtils, uData, uSeason, uPrint, uMUtils;
 
 type
-  TCardRenderMode = (crmPrint, crmPreview, crmSingle, crmArchive, crmCalibration);
+  TCardRenderMode = (crmPrint, crmPreview, crmSingle, crmArchive,
+    crmCalibration);
 
   TCardDesign = record
     Name: String;
@@ -66,26 +67,28 @@ type
     BgFit: String;            // cover, contain or fill
     BgColor, InkColor, AccentColor: String;
     Border: String;           // none, line, double, frame, stripes
-    WinTop, WinRight, WinBottom, WinLeft: Double; // inches from the card's edges
+    WinTop, WinRight, WinBottom, WinLeft: double;
+    // inches from the card's edges
     Headline: String;         // may hold several lines
     HeadFont: String;
-    HeadSize: Double;         // points
+    HeadSize: double;         // points
     HeadColor: String;
     ShowTo: Boolean;
     ToLabel: String;
     RcptFont: String;
-    RcptSize: Double;
+    RcptSize: double;
     RcptColor: String;
     Intro: String;
     BodyFont: String;
-    BodySize: Double;
+    BodySize: double;
     NamesFont: String;
-    NamesMax, NamesMin: Double;
+    NamesMax, NamesMin: double;
     NamesColor: String;
     NamesFlow: Boolean;       // names run on in a paragraph instead of a list
     MaxCols: Integer;
-    NameOrder: Char;          // ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS
-    Overflow: Char;           // 'C' continue on another card, 'M' "...and N more"
+    NameOrder: char;          // ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS
+    Overflow: char;
+    // 'C' continue on another card, 'M' "...and N more"
     MoreText: String;
     ContText: String;
     ContFrom: String;
@@ -98,7 +101,7 @@ type
   TFitResult = record
     Key: String;
     Names: Integer;
-    Size: Double;
+    Size: double;
     Cols: Integer;
     Parts: Integer;           // cards used (2+ when continued)
     Hidden: Integer;          // names left off ("...and N more")
@@ -108,15 +111,18 @@ type
 const
   FONT_CHOICES: array[0..7] of String = ('Frank Ruhl Libre', 'Heebo', 'Rubik',
     'Suez One', 'Amatic SC', 'Noto Serif Hebrew', 'serif', 'sans-serif');
-  BORDER_CHOICES: array[0..4] of String = ('none', 'line', 'double', 'frame', 'stripes');
-  BUILTIN_DESIGNS: array[0..3] of String = ('Classic', 'Modern', 'Festive', 'Pre-printed stock');
+  BORDER_CHOICES: array[0..4] of String =
+    ('none', 'line', 'double', 'frame', 'stripes');
+  BUILTIN_DESIGNS: array[0..3] of String =
+    ('Classic', 'Modern', 'Festive', 'Pre-printed stock');
 
 function DesignsDir(AData: TManotData): String;
 function BuiltInDesign(const AName: String): TCardDesign;
 function IsBuiltInName(const AName: String): Boolean;
 // Writes the built-in designs into designs/ if that folder has none yet.
 procedure EnsureDesigns(AData: TManotData);
-function ListDesigns(AData: TManotData): TStringList; // caller frees; sorted names
+function ListDesigns(AData: TManotData): TStringList;
+// caller frees; sorted names
 function LoadDesign(AData: TManotData; const AName: String): TCardDesign;
 procedure SaveDesign(AData: TManotData; const D: TCardDesign);
 procedure DeleteDesign(AData: TManotData; const AName: String);
@@ -130,26 +136,30 @@ function ImportBackground(AData: TManotData; const AFile: String): String;
 
 function CardsAcross(const D: TCardDesign): Integer;
 function CardsDown(const D: TCardDesign): Integer;
-function CardWidthIn(const D: TCardDesign): Double;
-function CardHeightIn(const D: TCardDesign): Double;
+function CardWidthIn(const D: TCardDesign): double;
+function CardHeightIn(const D: TCardDesign): double;
 
 // {SYNAGOGUE}, {YEAR}, {HEBYEAR}, {HEBYEARH}, {RECIPIENT}, {ROUTE}, {COUNT}, {ID},
 // {DIET} (the recipient's diets: "gluten-free and nut-free")
-function ExpandCardText(const AText: String; ASeason: TSeason; const C: TSeasonCard): String;
+function ExpandCardText(const AText: String; ASeason: TSeason;
+  const C: TSeasonCard): String;
 function HebrewNumeral(N: Integer): String; // 787 -> תשפ״ז
 
 // The whole HTML document for ACards in AMode, ready to save in AOutDir
 // (background images are copied into AOutDir/images). DXmm/DYmm are the
 // printer offsets.
-function CardDocumentHTML(AData: TManotData; ASeason: TSeason; const D: TCardDesign;
-  const ACards: TSeasonCardArray; AMode: TCardRenderMode; const AOutDir: String;
-  DXmm: Double = 0; DYmm: Double = 0): String;
+function CardDocumentHTML(AData: TManotData; ASeason: TSeason;
+  const D: TCardDesign; const ACards: TSeasonCardArray;
+  AMode: TCardRenderMode; const AOutDir: String; DXmm: double = 0;
+  DYmm: double = 0): String;
 // The parts uArchive embeds in the master document.
-function CardsCSS(AData: TManotData; const D: TCardDesign; AMode: TCardRenderMode;
-  DXmm, DYmm: Double): String;
-procedure AddCardsMarkup(H: THtmlOut; AData: TManotData; ASeason: TSeason;
-  const D: TCardDesign; const ACards: TSeasonCardArray; const AOutDir: String);
-function CardsScriptConfig(const D: TCardDesign; AMode: TCardRenderMode): String;
+function CardsCSS(AData: TManotData; const D: TCardDesign;
+  AMode: TCardRenderMode; DXmm, DYmm: double): String;
+procedure AddCardsMarkup(H: THtmlOut; AData: TManotData;
+  ASeason: TSeason; const D: TCardDesign; const ACards: TSeasonCardArray;
+  const AOutDir: String);
+function CardsScriptConfig(const D: TCardDesign;
+  AMode: TCardRenderMode): String;
 
 // Reads the fit report out of a --dump-dom file.
 function ParseFitReport(const ADomFile: String): TFitResultArray;
@@ -158,10 +168,11 @@ function FitSummary(const AFits: TFitResultArray; const D: TCardDesign;
 
 // CARDLOG
 function NextPrintBatch(AData: TManotData): Integer;
-procedure RecordCardsPrinted(AData: TManotData; const ACards: TSeasonCardArray;
-  ABatch: Integer);
+procedure RecordCardsPrinted(AData: TManotData;
+  const ACards: TSeasonCardArray; ABatch: Integer);
 // Cards whose contents differ from the last final print (or never printed).
-function ChangedCards(AData: TManotData; const ACards: TSeasonCardArray): TSeasonCardArray;
+function ChangedCards(AData: TManotData;
+  const ACards: TSeasonCardArray): TSeasonCardArray;
 
 implementation
 
@@ -326,23 +337,23 @@ begin
   Result := CombinePath(DesignsDir(AData), SafeFileName(AName) + '.css');
 end;
 
-function DecodeLines(const s: String): String;
+function DecodeLines(const S: String): String;
 var
   i: Integer;
 begin
   Result := '';
   i := 1;
-  while i <= Length(s) do
+  while i <= Length(S) do
   begin
-    if (s[i] = '\') and (i < Length(s)) then
+    if (S[i] = '\') and (i < Length(S)) then
     begin
-      if s[i + 1] = 'n' then Result := Result + LineEnding
-      else Result := Result + s[i + 1];
+      if S[i + 1] = 'n' then Result := Result + LineEnding
+      else Result := Result + S[i + 1];
       Inc(i, 2);
     end
     else
     begin
-      Result := Result + s[i];
+      Result := Result + S[i];
       Inc(i);
     end;
   end;
@@ -350,8 +361,10 @@ end;
 
 procedure DeleteDesign(AData: TManotData; const AName: String);
 begin
-  if FileExists(DesignFileName(AData, AName)) then DeleteFile(DesignFileName(AData, AName));
-  if FileExists(CustomCSSFileName(AData, AName)) then DeleteFile(CustomCSSFileName(AData, AName));
+  if FileExists(DesignFileName(AData, AName)) then
+    DeleteFile(DesignFileName(AData, AName));
+  if FileExists(CustomCSSFileName(AData, AName)) then
+    DeleteFile(CustomCSSFileName(AData, AName));
 end;
 
 function DesignFileName(AData: TManotData; const AName: String): String;
@@ -368,9 +381,9 @@ begin
   Result := CombinePath(AData.Dir, 'designs');
 end;
 
-function EncodeLines(const s: String): String;
+function EncodeLines(const S: String): String;
 begin
-  Result := StringReplace(s, '\', '\\', [rfReplaceAll]);
+  Result := StringReplace(S, '\', '\\', [rfReplaceAll]);
   Result := StringReplace(Result, #13#10, '\n', [rfReplaceAll]);
   Result := StringReplace(Result, #10, '\n', [rfReplaceAll]);
   Result := StringReplace(Result, #13, '\n', [rfReplaceAll]);
@@ -380,31 +393,43 @@ procedure EnsureDesigns(AData: TManotData);
 var
   SR: TSearchRec;
   Found: Boolean;
-  s: String;
+  S: String;
 begin
   ForceDirectories(DesignsDir(AData));
-  Found := FindFirst(CombinePath(DesignsDir(AData), '*.design'), faAnyFile, SR) = 0;
+  Found := FindFirst(CombinePath(DesignsDir(AData), '*.design'),
+    faAnyFile, SR) = 0;
   if Found then FindClose(SR);
   if Found then Exit;
-  for s in BUILTIN_DESIGNS do SaveDesign(AData, BuiltInDesign(s));
+  for S in BUILTIN_DESIGNS do SaveDesign(AData, BuiltInDesign(S));
 end;
 
-function ExpandCardText(const AText: String; ASeason: TSeason; const C: TSeasonCard): String;
+function ExpandCardText(const AText: String; ASeason: TSeason;
+  const C: TSeasonCard): String;
 begin
   Result := AText;
   if Pos('{', Result) = 0 then Exit;
-  Result := StringReplace(Result, '{SYNAGOGUE}', ASeason.Synagogue, [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{YEAR}', IntToStr(ASeason.Year), [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{HEBYEARH}', HebrewNumeral(ASeason.HebYear), [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{HEBYEAR}', IntToStr(ASeason.HebYear), [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{RECIPIENT}', C.Recipient, [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{ROUTE}', C.RouteCode, [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{COUNT}', IntToStr(Length(C.Senders)), [rfReplaceAll, rfIgnoreCase]);
-  Result := StringReplace(Result, '{DIET}', DietWords(C.Diet), [rfReplaceAll, rfIgnoreCase]);
-  if C.RcptHH > 0 then
-    Result := StringReplace(Result, '{ID}', IntToStr(C.RcptHH), [rfReplaceAll, rfIgnoreCase])
+  Result := StringReplace(Result, '{SYNAGOGUE}', ASeason.Synagogue,
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{YEAR}', IntToStr(ASeason.Year),
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{HEBYEARH}',
+    HebrewNumeral(ASeason.HebYear), [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{HEBYEAR}', IntToStr(ASeason.HebYear),
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{RECIPIENT}', C.Recipient,
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{ROUTE}', C.RouteCode,
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{COUNT}', IntToStr(Length(C.Senders)),
+    [rfReplaceAll, rfIgnoreCase]);
+  Result := StringReplace(Result, '{DIET}', DietWords(C.Diet),
+    [rfReplaceAll, rfIgnoreCase]);
+  if C.RcptHH > 0 then Result :=
+      StringReplace(Result, '{ID}', IntToStr(C.RcptHH),
+      [rfReplaceAll, rfIgnoreCase])
   else
-    Result := StringReplace(Result, '{ID}', 'G' + IntToStr(C.RcptGroup), [rfReplaceAll, rfIgnoreCase]);
+    Result := StringReplace(Result, '{ID}', 'G' + IntToStr(C.RcptGroup),
+      [rfReplaceAll, rfIgnoreCase]);
 end;
 
 { ---------------------------------------------------------------------------
@@ -413,8 +438,10 @@ end;
 
 function HebrewNumeral(N: Integer): String;
 const
-  ONES: array[1..9] of String = ('א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט');
-  TENS: array[1..9] of String = ('י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ');
+  ONES: array[1..9] of String =
+    ('א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ז', 'ח', 'ט');
+  TENS: array[1..9] of String =
+    ('י', 'כ', 'ל', 'מ', 'נ', 'ס', 'ע', 'פ', 'צ');
   HUNDREDS: array[1..4] of String = ('ק', 'ר', 'ש', 'ת');
 var
   Letters: TStringList;
@@ -453,8 +480,7 @@ begin
     N := N mod 10;
   end;
   if N > 0 then Letters.Add(ONES[N]);
-  if Letters.Count = 1 then
-    Result := Letters[0] + '׳'
+  if Letters.Count = 1 then Result := Letters[0] + '׳'
   else
   begin
     for k := 0 to Letters.Count - 2 do Result := Result + Letters[k];
@@ -464,10 +490,9 @@ end;
 
 function IsBuiltInName(const AName: String): Boolean;
 var
-  s: String;
+  S: String;
 begin
-  for s in BUILTIN_DESIGNS do
-    if UTF8CompareText(s, AName) = 0 then Exit(True);
+  for S in BUILTIN_DESIGNS do if UTF8CompareText(S, AName) = 0 then Exit(True);
   Result := False;
 end;
 
@@ -479,21 +504,21 @@ begin
   Result := TStringList.Create;
   Result.Sorted := True;
   Result.Duplicates := dupIgnore;
-  if FindFirst(CombinePath(DesignsDir(AData), '*.design'), faAnyFile, SR) = 0 then
+  if FindFirst(CombinePath(DesignsDir(AData), '*.design'), faAnyFile, SR) =
+    0 then try
+    repeat
+      L := TStringList.Create;
     try
-      repeat
-        L := TStringList.Create;
-        try
-          L.LoadFromFile(CombinePath(DesignsDir(AData), SR.Name));
-          if L.Values['Name'] <> '' then Result.Add(L.Values['Name'])
-          else Result.Add(ChangeFileExt(SR.Name, ''));
-        finally
-          L.Free;
-        end;
-      until FindNext(SR) <> 0;
+      L.LoadFromFile(CombinePath(DesignsDir(AData), SR.Name));
+      if L.Values['Name'] <> '' then Result.Add(L.Values['Name'])
+      else Result.Add(ChangeFileExt(SR.Name, ''));
     finally
-      FindClose(SR);
+      L.Free;
     end;
+    until FindNext(SR) <> 0;
+  finally
+    FindClose(SR);
+  end;
 end;
 
 function LoadCustomCSS(AData: TManotData; const AName: String): String;
@@ -508,20 +533,20 @@ begin
   Result := StripUTF8BOM(L.Text);
 end;
 
-function NumOf(const s: String; ADefault: Double): Double;
+function NumOf(const S: String; ADefault: double): double;
 var
   FS: TFormatSettings;
 begin
   FS := DefaultFormatSettings;
   FS.DecimalSeparator := '.';
-  Result := StrToFloatDef(StringReplace(Trim(s), ',', '.', []), ADefault, FS);
+  Result := StrToFloatDef(StringReplace(Trim(S), ',', '.', []), ADefault, FS);
 end;
 
 function LoadDesign(AData: TManotData; const AName: String): TCardDesign;
 var
   L: TStringList;
   LOwner: specialize TOwned<TStringList>;
-  F, s: String;
+  F, S: String;
 begin
   Result := BuiltInDesign(AName);
   F := DesignFileName(AData, AName);
@@ -537,50 +562,63 @@ begin
   begin
     Name := AName;
     if L.Values['Name'] <> '' then Name := L.Values['Name'];
-    if UpperCase(L.Values['Paper']) = 'A4' then Paper := ppA4 else Paper := ppLetter;
+    if UpperCase(L.Values['Paper']) = 'A4' then
+      Paper := ppA4 else Paper := ppLetter;
     Layout := StrToIntDef(L.Values['Layout'], Layout);
     if not (Layout in [1, 2, 4]) then Layout := 4;
     BgImage := L.Values['BgImage'];
     if L.Values['BgFit'] <> '' then BgFit := L.Values['BgFit'];
     if L.Values['BgColor'] <> '' then BgColor := L.Values['BgColor'];
     if L.Values['InkColor'] <> '' then InkColor := L.Values['InkColor'];
-    if L.Values['AccentColor'] <> '' then AccentColor := L.Values['AccentColor'];
+    if L.Values['AccentColor'] <> '' then
+      AccentColor := L.Values['AccentColor'];
     if L.Values['Border'] <> '' then Border := L.Values['Border'];
     WinTop := NumOf(L.Values['WinTop'], WinTop);
     WinRight := NumOf(L.Values['WinRight'], WinRight);
     WinBottom := NumOf(L.Values['WinBottom'], WinBottom);
     WinLeft := NumOf(L.Values['WinLeft'], WinLeft);
-    if L.IndexOfName('Headline') >= 0 then Headline := DecodeLines(L.Values['Headline']);
+    if L.IndexOfName('Headline') >= 0 then
+      Headline := DecodeLines(L.Values['Headline']);
     if L.Values['HeadFont'] <> '' then HeadFont := L.Values['HeadFont'];
     HeadSize := NumOf(L.Values['HeadSize'], HeadSize);
     if L.Values['HeadColor'] <> '' then HeadColor := L.Values['HeadColor'];
     if L.Values['ShowTo'] <> '' then ShowTo := L.Values['ShowTo'] = 'Y';
-    if L.IndexOfName('ToLabel') >= 0 then ToLabel := DecodeLines(L.Values['ToLabel']);
+    if L.IndexOfName('ToLabel') >= 0 then
+      ToLabel := DecodeLines(L.Values['ToLabel']);
     if L.Values['RcptFont'] <> '' then RcptFont := L.Values['RcptFont'];
     RcptSize := NumOf(L.Values['RcptSize'], RcptSize);
     if L.Values['RcptColor'] <> '' then RcptColor := L.Values['RcptColor'];
-    if L.IndexOfName('Intro') >= 0 then Intro := DecodeLines(L.Values['Intro']);
+    if L.IndexOfName('Intro') >= 0 then
+      Intro := DecodeLines(L.Values['Intro']);
     if L.Values['BodyFont'] <> '' then BodyFont := L.Values['BodyFont'];
     BodySize := NumOf(L.Values['BodySize'], BodySize);
     if L.Values['NamesFont'] <> '' then NamesFont := L.Values['NamesFont'];
     NamesMax := NumOf(L.Values['NamesMax'], NamesMax);
     NamesMin := NumOf(L.Values['NamesMin'], NamesMin);
     if L.Values['NamesColor'] <> '' then NamesColor := L.Values['NamesColor'];
-    if L.Values['NamesFlow'] <> '' then NamesFlow := L.Values['NamesFlow'] = 'Y';
+    if L.Values['NamesFlow'] <> '' then
+      NamesFlow := L.Values['NamesFlow'] = 'Y';
     MaxCols := StrToIntDef(L.Values['MaxCols'], MaxCols);
-    s := L.Values['NameOrder'];
-    if (s <> '') and (s[1] in [ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS]) then NameOrder := s[1];
-    s := L.Values['Overflow'];
-    if (s <> '') and (s[1] in ['C', 'M']) then Overflow := s[1];
-    if L.IndexOfName('MoreText') >= 0 then MoreText := DecodeLines(L.Values['MoreText']);
-    if L.IndexOfName('ContText') >= 0 then ContText := DecodeLines(L.Values['ContText']);
-    if L.IndexOfName('ContFrom') >= 0 then ContFrom := DecodeLines(L.Values['ContFrom']);
-    if L.IndexOfName('Footer') >= 0 then Footer := DecodeLines(L.Values['Footer']);
+    S := L.Values['NameOrder'];
+    if (S <> '') and (S[1] in [ORDER_ALPHA, ORDER_RECEIVED, ORDER_GROUPS]) then
+      NameOrder := S[1];
+    S := L.Values['Overflow'];
+    if (S <> '') and (S[1] in ['C', 'M']) then Overflow := S[1];
+    if L.IndexOfName('MoreText') >= 0 then
+      MoreText := DecodeLines(L.Values['MoreText']);
+    if L.IndexOfName('ContText') >= 0 then
+      ContText := DecodeLines(L.Values['ContText']);
+    if L.IndexOfName('ContFrom') >= 0 then
+      ContFrom := DecodeLines(L.Values['ContFrom']);
+    if L.IndexOfName('Footer') >= 0 then
+      Footer := DecodeLines(L.Values['Footer']);
     if L.Values['Align'] <> '' then Align := L.Values['Align'];
-    if L.Values['ShowRoute'] <> '' then ShowRoute := L.Values['ShowRoute'] = 'Y';
+    if L.Values['ShowRoute'] <> '' then
+      ShowRoute := L.Values['ShowRoute'] = 'Y';
     if L.Values['ShowQR'] <> '' then ShowQR := L.Values['ShowQR'] = 'Y';
     if L.Values['CutLines'] <> '' then CutLines := L.Values['CutLines'] = 'Y';
-    if L.IndexOfName('QRText') >= 0 then QRText := DecodeLines(L.Values['QRText']);
+    if L.IndexOfName('QRText') >= 0 then
+      QRText := DecodeLines(L.Values['QRText']);
   end;
   if Result.MaxCols < 1 then Result.MaxCols := 1;
   if Result.MaxCols > 4 then Result.MaxCols := 4;
@@ -588,40 +626,40 @@ begin
   if Result.NamesMax < Result.NamesMin then Result.NamesMax := Result.NamesMin;
 end;
 
-function SameFileContents(const A, B: String): Boolean;
+function SameFileContents(const A, b: String): Boolean;
 var
   FA, FB: TFileStream;
   FAOwner, FBOwner: specialize TOwned<TFileStream>;
-  BufA, BufB: array[0..8191] of Byte;
-  n, m: Integer;
+  BufA, BufB: array[0..8191] of byte;
+  N, m: Integer;
 begin
   Result := False;
-  if FileBytes(A) <> FileBytes(B) then Exit;
+  if FileBytes(A) <> FileBytes(b) then Exit;
   FA := FAOwner.Own(TFileStream.Create(A, fmOpenRead or fmShareDenyNone));
-  FB := FBOwner.Own(TFileStream.Create(B, fmOpenRead or fmShareDenyNone));
+  FB := FBOwner.Own(TFileStream.Create(b, fmOpenRead or fmShareDenyNone));
   repeat
-    n := FA.Read(BufA, SizeOf(BufA));
+    N := FA.Read(BufA, SizeOf(BufA));
     m := FB.Read(BufB, SizeOf(BufB));
-    if (n <> m) or not CompareMem(@BufA, @BufB, n) then Exit;
-  until n = 0;
+    if (N <> m) or not CompareMem(@BufA, @BufB, N) then Exit;
+  until N = 0;
   Result := True;
 end;
 
 function ImportBackground(AData: TManotData; const AFile: String): String;
 var
   Base, Ext, Dest: String;
-  n: Integer;
+  N: Integer;
 begin
   ForceDirectories(DesignsDir(AData));
   Ext := LowerCase(ExtractFileExt(AFile));
   Base := SafeFileName(ChangeFileExt(ExtractFileName(AFile), ''));
   Result := Base + Ext;
   Dest := CombinePath(DesignsDir(AData), Result);
-  n := 1;
+  N := 1;
   while FileExists(Dest) and not SameFileContents(AFile, Dest) do
   begin
-    Inc(n);
-    Result := Base + '-' + IntToStr(n) + Ext;
+    Inc(N);
+    Result := Base + '-' + IntToStr(N) + Ext;
     Dest := CombinePath(DesignsDir(AData), Result);
   end;
   if not FileExists(Dest) then CopyAFile(AFile, Dest);
@@ -697,12 +735,12 @@ begin
   L.SaveToFile(DesignFileName(AData, D.Name));
 end;
 
-function SheetHeightIn(const D: TCardDesign): Double;
+function SheetHeightIn(const D: TCardDesign): double;
 begin
   Result := PaperHeightMM(D.Paper) / 25.4;
 end;
 
-function CardHeightIn(const D: TCardDesign): Double;
+function CardHeightIn(const D: TCardDesign): double;
 begin
   Result := SheetHeightIn(D) / CardsDown(D);
 end;
@@ -711,12 +749,12 @@ end;
   Geometry
   --------------------------------------------------------------------------- }
 
-function SheetWidthIn(const D: TCardDesign): Double;
+function SheetWidthIn(const D: TCardDesign): double;
 begin
   Result := PaperWidthMM(D.Paper) / 25.4;
 end;
 
-function CardWidthIn(const D: TCardDesign): Double;
+function CardWidthIn(const D: TCardDesign): double;
 begin
   Result := SheetWidthIn(D) / CardsAcross(D);
 end;
@@ -745,33 +783,39 @@ begin
   end;
 end;
 
-procedure AddCardsMarkup(H: THtmlOut; AData: TManotData; ASeason: TSeason;
-  const D: TCardDesign; const ACards: TSeasonCardArray; const AOutDir: String);
+procedure AddCardsMarkup(H: THtmlOut; AData: TManotData;
+  ASeason: TSeason; const D: TCardDesign; const ACards: TSeasonCardArray;
+  const AOutDir: String);
 var
-  k, s: Integer;
+  k, S: Integer;
   C: TSeasonCard;
   Names: TCardSenderArray;
   BgSrc, ImgDir: String;
 begin
   BgSrc := '';
-  if (D.BgImage <> '') and FileExists(CombinePath(DesignsDir(AData), D.BgImage)) then
+  if (D.BgImage <> '') and FileExists(CombinePath(DesignsDir(AData),
+    D.BgImage)) then
   begin
     ImgDir := CombinePath(AOutDir, 'images');
     ForceDirectories(ImgDir);
-    if not FileExists(CombinePath(ImgDir, D.BgImage)) or
-      not SameFileContents(CombinePath(DesignsDir(AData), D.BgImage), CombinePath(ImgDir, D.BgImage)) then
-      CopyAFile(CombinePath(DesignsDir(AData), D.BgImage), CombinePath(ImgDir, D.BgImage));
+    if not FileExists(CombinePath(ImgDir, D.BgImage)) or not
+      SameFileContents(CombinePath(DesignsDir(AData), D.BgImage),
+      CombinePath(ImgDir, D.BgImage)) then
+      CopyAFile(CombinePath(DesignsDir(AData), D.BgImage),
+        CombinePath(ImgDir, D.BgImage));
     BgSrc := 'images/' + D.BgImage;
   end;
   for k := 0 to High(ACards) do
   begin
     C := ACards[k];
-    H.Add('<div class="card" id="card-' + C.Key + '" data-k="' + C.Key + '" data-route="' +
-      HtmlEsc(C.RouteCode) + '" data-rcpt="' + HtmlEsc(C.Recipient) + '"');
+    H.Add('<div class="card" id="card-' + C.Key + '" data-k="' +
+      C.Key + '" data-route="' + HtmlEsc(C.RouteCode) +
+      '" data-rcpt="' + HtmlEsc(C.Recipient) + '"');
     if D.ShowQR and (Trim(D.QRText) <> '') then
       H.Add(' data-qr="' + HtmlEsc(ExpandCardText(D.QRText, ASeason, C)) + '"');
     H.Line('>');
-    if BgSrc <> '' then H.Line('<img class="bgimg" src="' + HtmlEsc(BgSrc) + '" alt="">');
+    if BgSrc <> '' then H.Line('<img class="bgimg" src="' +
+        HtmlEsc(BgSrc) + '" alt="">');
     H.Line('<div class="frame"></div><div class="win">');
     if Trim(D.Headline) <> '' then
     begin
@@ -798,18 +842,19 @@ begin
       H.Esc(ExpandCardText(D.Intro, ASeason, C));
       H.Line('</div>');
     end;
-    if D.NamesFlow then H.Add('<div class="names flow"><ul>') else H.Add('<div class="names"><ul>');
+    if D.NamesFlow then H.Add('<div class="names flow"><ul>')
+    else H.Add('<div class="names"><ul>');
     Names := ASeason.SortedSenders(C, D.NameOrder);
-    if Length(Names) = 0 then
-      H.Add('<li dir="auto">Anonymous</li>');
-    for s := 0 to High(Names) do
+    if Length(Names) = 0 then H.Add('<li dir="auto">Anonymous</li>');
+    for S := 0 to High(Names) do
     begin
-      if Names[s].GroupID > 0 then H.Add('<li class="grp" dir="auto">') else H.Add('<li dir="auto">');
-      H.Esc(Names[s].Name);
-      if Names[s].InMemory <> '' then
+      if Names[S].GroupID > 0 then
+        H.Add('<li class="grp" dir="auto">') else H.Add('<li dir="auto">');
+      H.Esc(Names[S].Name);
+      if Names[S].InMemory <> '' then
       begin
         H.Add('<span class="mem" dir="auto">');
-        H.Esc(Names[s].InMemory);
+        H.Esc(Names[S].InMemory);
         H.Add('</span>');
       end;
       H.Add('</li>');
@@ -817,8 +862,8 @@ begin
     H.Line('</ul></div>');
     // the diet note, when a basket goes with the card to a household with a
     // diet code (not a card by email, nor a basket donated in its name)
-    if (ASeason.DietNote <> '') and (C.Diet <> '') and
-      not (C.Delivery in [DLV_EMAIL, DLV_DONATE]) then
+    if (ASeason.DietNote <> '') and (C.Diet <> '') and not
+      (C.Delivery in [DLV_EMAIL, DLV_DONATE]) then
     begin
       H.Add('<div class="dietnote" dir="auto">');
       H.Esc(ExpandCardText(ASeason.DietNote, ASeason, C));
@@ -831,30 +876,32 @@ begin
       H.Line('</div>');
     end;
     H.Line('</div>');
-    if D.ShowRoute then
-      H.Line('<div class="route">' + HtmlEsc(C.RouteCode) + '</div>');
-    if D.ShowQR and (Trim(D.QRText) <> '') then H.Line('<div class="qr"></div>');
+    if D.ShowRoute then H.Line('<div class="route">' +
+        HtmlEsc(C.RouteCode) + '</div>');
+    if D.ShowQR and (Trim(D.QRText) <> '') then
+      H.Line('<div class="qr"></div>');
     H.Line('</div>');
   end;
 end;
 
-function CardDocumentHTML(AData: TManotData; ASeason: TSeason; const D: TCardDesign;
-  const ACards: TSeasonCardArray; AMode: TCardRenderMode; const AOutDir: String;
-  DXmm, DYmm: Double): String;
+function CardDocumentHTML(AData: TManotData; ASeason: TSeason;
+  const D: TCardDesign; const ACards: TSeasonCardArray;
+  AMode: TCardRenderMode; const AOutDir: String; DXmm, DYmm: double): String;
 const
-  BODYCLASS: array[TCardRenderMode] of String = ('m-print', 'm-preview', 'm-single',
-    'm-archive', 'm-calibration');
+  BODYCLASS: array[TCardRenderMode] of String =
+    ('m-print', 'm-preview', 'm-single', 'm-archive', 'm-calibration');
 var
   H: THtmlOut;
   HOwner: specialize TOwned<THtmlOut>;
-  W, Hh: Double;
+  W, Hh: double;
   x, y: Integer;
 begin
   H := HOwner.Own(THtmlOut.Create);
   H.Line('<!DOCTYPE html>');
   H.Line('<html lang="en"><head><meta charset="utf-8">');
   H.Add('<title>');
-  H.Esc(sb(['manot cards · ', ASeason.Synagogue, ' · Purim ', ASeason.Year, ' · ', D.Name]));
+  H.Esc(sb(['manot cards · ', ASeason.Synagogue, ' · Purim ',
+    ASeason.Year, ' · ', D.Name]));
   H.Line('</title>');
   H.Line('<link rel="stylesheet" href="fonts/manot-fonts.css">');
   H.Line('<style>');
@@ -875,34 +922,31 @@ begin
     Hh := SheetHeightIn(D);
     H.Line('<div class="sheet"><div class="calib">');
     // lines exactly 1 inch in from each edge
-    H.Line('<div class="v" style="left:1in"></div><div class="lbl" style="left:1.05in;top:1.6in">' +
-      'This line should be exactly 1 in (25.4 mm) from the LEFT edge of the paper</div>');
+    H.Line('<div class="v" style="left:1in"></div><div class="lbl" style="left:1.05in;top:1.6in">' + 'This line should be exactly 1 in (25.4 mm) from the LEFT edge of the paper</div>');
     H.Line('<div class="v" style="left:' + CssNum(W - 1) + 'in"></div>');
-    H.Line('<div class="h" style="top:1in"></div><div class="lbl" style="top:1.05in;left:2.2in">' +
-      'This line should be exactly 1 in (25.4 mm) from the TOP edge of the paper</div>');
+    H.Line('<div class="h" style="top:1in"></div><div class="lbl" style="top:1.05in;left:2.2in">' + 'This line should be exactly 1 in (25.4 mm) from the TOP edge of the paper</div>');
     H.Line('<div class="h" style="top:' + CssNum(Hh - 1) + 'in"></div>');
     // card outlines
-    for y := 0 to CardsDown(D) - 1 do
-      for x := 0 to CardsAcross(D) - 1 do
-        H.Line('<div class="box" style="left:' + CssNum(x * CardWidthIn(D)) + 'in;top:' +
-          CssNum(y * CardHeightIn(D)) + 'in;width:' + CssNum(CardWidthIn(D)) + 'in;height:' +
-          CssNum(CardHeightIn(D)) + 'in"></div>');
-    H.Line('<div class="cross" style="left:' + CssNum(W / 2 - 0.25) + 'in;top:' +
-      CssNum(Hh / 2 - 0.25) + 'in"></div>');
+    for y := 0 to CardsDown(D) - 1 do for x := 0 to CardsAcross(D) - 1 do
+        H.Line('<div class="box" style="left:' + CssNum(x * CardWidthIn(D)) +
+          'in;top:' + CssNum(y * CardHeightIn(D)) + 'in;width:' +
+          CssNum(CardWidthIn(D)) + 'in;height:' + CssNum(CardHeightIn(D)) +
+          'in"></div>');
+    H.Line('<div class="cross" style="left:' + CssNum(W / 2 - 0.25) +
+      'in;top:' + CssNum(Hh / 2 - 0.25) + 'in"></div>');
     H.Add('<div class="note"><h2>Printer calibration</h2>');
-    H.Add('<div>Print this page at <b>Actual size / 100%</b> on plain paper. ' +
-      'Measure from the <b>left</b> edge of the paper to the vertical line, and from the ' +
-      '<b>top</b> edge to the horizontal line. Each should be 25.4 mm (1 inch).</div>');
-    H.Add('<div style="margin-top:6pt">If the left line measures 26.5 mm, enter <b>-1.1</b> mm ' +
-      'across; if the top line measures 24.0 mm, enter <b>+1.4</b> mm down. Enter the ' +
-      'numbers in manot (Print tab, Calibration), print this page again, and check.</div>');
-    H.Add('<div style="margin-top:6pt">The thin boxes are where the cards are cut. ' +
-      'Most printers cannot print in the outer 4-5 mm of the paper, so keep text and ' +
-      'important artwork away from the outer edges. Page 2 is the biggest and smallest ' +
-      'card of the season, printed as they will be.</div>');
+    H.Add('<div>Print this page at <b>Actual size / 100%</b> on plain paper. '
+      + 'Measure from the <b>left</b> edge of the paper to the vertical line, and from the '
+      + '<b>top</b> edge to the horizontal line. Each should be 25.4 mm (1 inch).</div>');
+    H.Add('<div style="margin-top:6pt">If the left line measures 26.5 mm, enter <b>-1.1</b> mm ' + 'across; if the top line measures 24.0 mm, enter <b>+1.4</b> mm down. Enter the ' + 'numbers in manot (Print tab, Calibration), print this page again, and check.</div>');
+    H.Add('<div style="margin-top:6pt">The thin boxes are where the cards are cut. '
+      + 'Most printers cannot print in the outer 4-5 mm of the paper, so keep text and '
+      + 'important artwork away from the outer edges. Page 2 is the biggest and smallest '
+      + 'card of the season, printed as they will be.</div>');
     H.Add('<div style="margin-top:6pt;font-size:8pt;color:#555">');
-    H.Esc(sb(['Current offsets: ', CssNum(DXmm), ' mm across, ', CssNum(DYmm),
-      ' mm down · design "', D.Name, '" · ', IntToStr(D.Layout), ' per sheet']));
+    H.Esc(sb(['Current offsets: ', CssNum(DXmm), ' mm across, ',
+      CssNum(DYmm), ' mm down · design "', D.Name, '" · ',
+      IntToStr(D.Layout), ' per sheet']));
     H.Line('</div></div>');
     H.Line('</div></div>');
   end;
@@ -919,7 +963,7 @@ function FitSummary(const AFits: TFitResultArray; const D: TCardDesign;
   ASeason: TSeason): TStringList;
 var
   k, Full, Smaller, Continued, Truncated, Sheets, Cards, ci: Integer;
-  Smallest: Double;
+  Smallest: double;
   SmallKey, Name: String;
 begin
   Result := TStringList.Create;
@@ -939,32 +983,36 @@ begin
     end;
   end;
   Sheets := (Cards + D.Layout - 1) div D.Layout;
-  Result.Add(sb([Length(AFits), ' recipients, ', Cards, ' cards on ', Sheets, ' sheets (',
-    D.Layout, ' per sheet).']));
-  Result.Add(sb([Full, ' cards have names at full size (', CssNum(D.NamesMax), ' pt); ',
-    Smaller, ' needed more columns or smaller type.']));
+  Result.Add(sb([Length(AFits), ' recipients, ', Cards,
+    ' cards on ', Sheets, ' sheets (', D.Layout, ' per sheet).']));
+  Result.Add(sb([Full, ' cards have names at full size (',
+    CssNum(D.NamesMax), ' pt); ', Smaller,
+    ' needed more columns or smaller type.']));
   if SmallKey <> '' then
   begin
     ci := ASeason.CardIndex(SmallKey);
     if ci >= 0 then Name := ASeason.Cards[ci].Recipient else Name := SmallKey;
-    Result.Add(sb(['Smallest type: ', CssNum(Smallest), ' pt, on the card for ', Name,
-      ' (', Length(ASeason.Cards[Max(ci, 0)].Senders), ' names).']));
+    Result.Add(sb(['Smallest type: ', CssNum(Smallest),
+      ' pt, on the card for ', Name, ' (',
+      Length(ASeason.Cards[Max(ci, 0)].Senders), ' names).']));
   end;
-  if Continued > 0 then
-    Result.Add(sb([Continued, ' recipients need a second card ("continued").']));
-  if Truncated > 0 then
-    Result.Add(sb([Truncated, ' cards end with "and N more" because the names do not fit.']));
+  if Continued > 0 then Result.Add(
+      sb([Continued, ' recipients need a second card ("continued").']));
+  if Truncated > 0 then Result.Add(
+      sb([Truncated, ' cards end with "and N more" because the names do not fit.']));
   for k := 0 to High(AFits) do
     if (AFits[k].Parts > 1) or (AFits[k].Hidden > 0) then
     begin
       ci := ASeason.CardIndex(AFits[k].Key);
       if ci < 0 then Continue;
       if AFits[k].Parts > 1 then
-        Result.Add(sb(['  ', ASeason.Cards[ci].RouteCode, '  ', ASeason.Cards[ci].Recipient,
-          ': ', AFits[k].Names, ' names on ', AFits[k].Parts, ' cards']))
+        Result.Add(sb(['  ', ASeason.Cards[ci].RouteCode, '  ',
+          ASeason.Cards[ci].Recipient, ': ', AFits[k].Names,
+          ' names on ', AFits[k].Parts, ' cards']))
       else
-        Result.Add(sb(['  ', ASeason.Cards[ci].RouteCode, '  ', ASeason.Cards[ci].Recipient,
-          ': ', AFits[k].Hidden, ' of ', AFits[k].Names, ' names left off']));
+        Result.Add(sb(['  ', ASeason.Cards[ci].RouteCode, '  ',
+          ASeason.Cards[ci].Recipient, ': ', AFits[k].Hidden,
+          ' of ', AFits[k].Names, ' names left off']));
     end;
 end;
 
@@ -972,44 +1020,46 @@ function FontStack(const AFont: String): String;
 begin
   if (AFont = '') or (AFont = 'serif') then
     Result := '"Frank Ruhl Libre", "Noto Serif Hebrew", serif'
-  else if AFont = 'sans-serif' then
-    Result := '"Heebo", "Rubik", sans-serif'
+  else if AFont = 'sans-serif' then Result := '"Heebo", "Rubik", sans-serif'
   else
     Result := CssStr(AFont) + ', "Heebo", "Frank Ruhl Libre", sans-serif';
 end;
 
-function JsStr(const s: String): String;
+function JsStr(const S: String): String;
 var
   i: Integer;
 begin
   Result := '"';
-  for i := 1 to Length(s) do
-    case s[i] of
+  for i := 1 to Length(S) do case S[i] of
       '"': Result := Result + '\"';
       '\': Result := Result + '\\';
       '<': Result := Result + '<';
       #10: Result := Result + '\n';
       #13: ;
-    else
-      Result := Result + s[i];
+      else
+        Result := Result + S[i];
     end;
   Result := Result + '"';
 end;
 
-function CardsScriptConfig(const D: TCardDesign; AMode: TCardRenderMode): String;
+function CardsScriptConfig(const D: TCardDesign;
+  AMode: TCardRenderMode): String;
 const
-  MODES: array[TCardRenderMode] of String = ('print', 'preview', 'single', 'archive', 'calibration');
+  MODES: array[TCardRenderMode] of String =
+    ('print', 'preview', 'single', 'archive', 'calibration');
 var
   MaxCols: Integer;
 begin
   if D.NamesFlow then MaxCols := 1 else MaxCols := D.MaxCols;
   Result := 'window.MANOT_CFG = {mode: ' + JsStr(MODES[AMode]) +
-    ', across: ' + IntToStr(CardsAcross(D)) + ', down: ' + IntToStr(CardsDown(D)) +
-    ', cardW: ' + CssNum(CardWidthIn(D)) + ', cardH: ' + CssNum(CardHeightIn(D)) +
-    ', namesMax: ' + CssNum(D.NamesMax) + ', namesMin: ' + CssNum(D.NamesMin) +
-    ', step: 0.5, maxCols: ' + IntToStr(MaxCols) +
-    ', overflow: ' + JsStr(D.Overflow) + ', moreText: ' + JsStr(D.MoreText) +
-    ', contText: ' + JsStr(D.ContText) + ', contFrom: ' + JsStr(D.ContFrom) + '};';
+    ', across: ' + IntToStr(CardsAcross(D)) + ', down: ' +
+    IntToStr(CardsDown(D)) + ', cardW: ' + CssNum(CardWidthIn(D)) +
+    ', cardH: ' + CssNum(CardHeightIn(D)) + ', namesMax: ' +
+    CssNum(D.NamesMax) + ', namesMin: ' + CssNum(D.NamesMin) +
+    ', step: 0.5, maxCols: ' + IntToStr(MaxCols) + ', overflow: ' +
+    JsStr(D.Overflow) + ', moreText: ' + JsStr(D.MoreText) +
+    ', contText: ' + JsStr(D.ContText) + ', contFrom: ' +
+    JsStr(D.ContFrom) + '};';
 end;
 
 { ---------------------------------------------------------------------------
@@ -1020,7 +1070,7 @@ function ParseFitReport(const ADomFile: String): TFitResultArray;
 var
   L: TStringList;
   LOwner: specialize TOwned<TStringList>;
-  s, js: String;
+  S, js: String;
   p1, p2, k: Integer;
   J: TJSONData;
   JOwner: specialize TOwned<TJSONData>;
@@ -1030,13 +1080,13 @@ begin
   Result := nil;
   L := LOwner.Own(TStringList.Create);
   L.LoadFromFile(ADomFile);
-  s := L.Text;
-  p1 := Pos('<pre id="fitreport">', s);
+  S := L.Text;
+  p1 := Pos('<pre id="fitreport">', S);
   if p1 = 0 then Exit;
   Inc(p1, Length('<pre id="fitreport">'));
-  p2 := Pos('</pre>', s, p1);
+  p2 := Pos('</pre>', S, p1);
   if p2 = 0 then Exit;
-  js := Copy(s, p1, p2 - p1);
+  js := Copy(S, p1, p2 - p1);
   js := StringReplace(js, '&quot;', '"', [rfReplaceAll]);
   js := StringReplace(js, '&lt;', '<', [rfReplaceAll]);
   js := StringReplace(js, '&gt;', '>', [rfReplaceAll]);
@@ -1058,19 +1108,19 @@ begin
   end;
 end;
 
-function SafeColor(const s, ADefault: String): String;
+function SafeColor(const S, ADefault: String): String;
 var
   i: Integer;
 begin
   // Only colour names, #hex and "transparent" get through to the CSS.
-  Result := Trim(s);
+  Result := Trim(S);
   if Result = '' then Exit(ADefault);
   for i := 1 to Length(Result) do
     if not (Result[i] in ['#', '0'..'9', 'a'..'z', 'A'..'Z']) then Exit(ADefault);
 end;
 
-function CardsCSS(AData: TManotData; const D: TCardDesign; AMode: TCardRenderMode;
-  DXmm, DYmm: Double): String;
+function CardsCSS(AData: TManotData; const D: TCardDesign;
+  AMode: TCardRenderMode; DXmm, DYmm: double): String;
 var
   H: THtmlOut;
   HOwner: specialize TOwned<THtmlOut>;
@@ -1079,8 +1129,10 @@ begin
   Accent := SafeColor(D.AccentColor, '#b08d3c');
   H := HOwner.Own(THtmlOut.Create);
   H.Line(':root {');
-  H.Line('  --cw: ' + CssNum(CardWidthIn(D)) + 'in; --ch: ' + CssNum(CardHeightIn(D)) + 'in;');
-  H.Line('  --sw: ' + CssNum(SheetWidthIn(D)) + 'in; --sh: ' + CssNum(SheetHeightIn(D)) + 'in;');
+  H.Line('  --cw: ' + CssNum(CardWidthIn(D)) + 'in; --ch: ' +
+    CssNum(CardHeightIn(D)) + 'in;');
+  H.Line('  --sw: ' + CssNum(SheetWidthIn(D)) + 'in; --sh: ' +
+    CssNum(SheetHeightIn(D)) + 'in;');
   H.Line('  --dx: ' + CssNum(DXmm) + 'mm; --dy: ' + CssNum(DYmm) + 'mm;');
   H.Line('  --accent: ' + Accent + ';');
   H.Line('}');
@@ -1090,8 +1142,8 @@ begin
     crmPrint, crmCalibration:
       H.Line('@page { size: ' + PaperCSSName(D.Paper) + '; margin: 0; }');
     crmSingle, crmPreview:
-      H.Line('@page { size: ' + CssNum(CardWidthIn(D)) + 'in ' + CssNum(CardHeightIn(D)) +
-        'in; margin: 0; }');
+      H.Line('@page { size: ' + CssNum(CardWidthIn(D)) + 'in ' +
+        CssNum(CardHeightIn(D)) + 'in; margin: 0; }');
     crmArchive: ; // the archive's own @page rules apply
   end;
   // Sheets (print and calibration)
@@ -1099,17 +1151,18 @@ begin
   H.Line('  break-after: page; page-break-after: always; background: white; }');
   H.Line('.sheet:last-child { break-after: auto; page-break-after: auto; }');
   H.Line('.sheet .grid { position: absolute; left: 0; top: 0; display: grid;');
-  H.Line('  grid-template-columns: repeat(' + IntToStr(CardsAcross(D)) + ', var(--cw));');
-  H.Line('  grid-template-rows: repeat(' + IntToStr(CardsDown(D)) + ', var(--ch));');
+  H.Line('  grid-template-columns: repeat(' + IntToStr(CardsAcross(D)) +
+    ', var(--cw));');
+  H.Line('  grid-template-rows: repeat(' + IntToStr(CardsDown(D)) +
+    ', var(--ch));');
   H.Line('  transform: translate(var(--dx), var(--dy)); }');
-  if D.CutLines then
-    H.Line('.sheet .slot { outline: 0.3pt dashed #b8b8b8; outline-offset: -0.15pt; }');
+  if D.CutLines then H.Line(
+      '.sheet .slot { outline: 0.3pt dashed #b8b8b8; outline-offset: -0.15pt; }');
   // The card
   H.Line('.card { position: relative; width: var(--cw); height: var(--ch); overflow: hidden;');
-  H.Line('  contain: strict; background: ' + SafeColor(D.BgColor, 'white') + '; color: ' +
-    SafeColor(D.InkColor, '#222') + '; }');
-  H.Line('.card .bgimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: ' +
-    StringReplace(D.BgFit, 'stretch', 'fill', []) + '; }');
+  H.Line('  contain: strict; background: ' + SafeColor(D.BgColor, 'white') +
+    '; color: ' + SafeColor(D.InkColor, '#222') + '; }');
+  H.Line('.card .bgimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: ' + StringReplace(D.BgFit, 'stretch', 'fill', []) + '; }');
   if D.Border = 'line' then
     H.Line('.card .frame { position: absolute; inset: 0.3in; border: 1.5pt solid var(--accent); border-radius: 8pt; }')
   else if D.Border = 'double' then
@@ -1120,28 +1173,31 @@ begin
     H.Line('.card .frame::after { content: ""; position: absolute; inset: 3.5pt; border: 0.6pt solid var(--accent); }');
   end
   else if D.Border = 'stripes' then
-    H.Line('.card .frame { position: absolute; inset: 0.26in; border: 0.12in solid transparent;' +
-      ' border-image: repeating-linear-gradient(45deg, var(--accent) 0 6pt, #f2b705 6pt 12pt,' +
-      ' #2a9d8f 12pt 18pt, #e76f51 18pt 24pt) 12; }')
+    H.Line('.card .frame { position: absolute; inset: 0.26in; border: 0.12in solid transparent;' + ' border-image: repeating-linear-gradient(45deg, var(--accent) 0 6pt, #f2b705 6pt 12pt,' + ' #2a9d8f 12pt 18pt, #e76f51 18pt 24pt) 12; }')
   else
     H.Line('.card .frame { display: none; }');
-  H.Line('.card .win { position: absolute; top: ' + CssNum(D.WinTop) + 'in; right: ' +
-    CssNum(D.WinRight) + 'in; bottom: ' + CssNum(D.WinBottom) + 'in; left: ' +
-    CssNum(D.WinLeft) + 'in;');
-  H.Line('  display: flex; flex-direction: column; text-align: ' + D.Align + '; }');
-  H.Line('.card .headline { font-family: ' + FontStack(D.HeadFont) + '; font-size: ' +
-    CssNum(D.HeadSize) + 'pt; color: ' + SafeColor(D.HeadColor, 'inherit') +
+  H.Line('.card .win { position: absolute; top: ' + CssNum(D.WinTop) +
+    'in; right: ' + CssNum(D.WinRight) + 'in; bottom: ' +
+    CssNum(D.WinBottom) + 'in; left: ' + CssNum(D.WinLeft) + 'in;');
+  H.Line('  display: flex; flex-direction: column; text-align: ' +
+    D.Align + '; }');
+  H.Line('.card .headline { font-family: ' + FontStack(D.HeadFont) +
+    '; font-size: ' + CssNum(D.HeadSize) + 'pt; color: ' +
+    SafeColor(D.HeadColor, 'inherit') +
     '; line-height: 1.12; font-weight: 700; margin-bottom: 0.06in; }');
-  H.Line('.card .to { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-    CssNum(D.BodySize) + 'pt; margin-top: 0.04in; }');
-  H.Line('.card .rcpt { font-family: ' + FontStack(D.RcptFont) + '; font-size: ' +
-    CssNum(D.RcptSize) + 'pt; color: ' + SafeColor(D.RcptColor, 'inherit') + '; font-weight: 700; }');
-  H.Line('.card .intro { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-    CssNum(D.BodySize) + 'pt; margin: 0.08in 0 0.05in; opacity: 0.9; }');
+  H.Line('.card .to { font-family: ' + FontStack(D.BodyFont) +
+    '; font-size: ' + CssNum(D.BodySize) + 'pt; margin-top: 0.04in; }');
+  H.Line('.card .rcpt { font-family: ' + FontStack(D.RcptFont) +
+    '; font-size: ' + CssNum(D.RcptSize) + 'pt; color: ' +
+    SafeColor(D.RcptColor, 'inherit') + '; font-weight: 700; }');
+  H.Line('.card .intro { font-family: ' + FontStack(D.BodyFont) +
+    '; font-size: ' + CssNum(D.BodySize) +
+    'pt; margin: 0.08in 0 0.05in; opacity: 0.9; }');
   H.Line('.card .names { flex: 1 1 auto; min-height: 0; overflow: hidden; position: relative; }');
   H.Line('.card .names ul { list-style: none; margin: 0; padding: 0; column-gap: 0.16in;');
-  H.Line('  font-family: ' + FontStack(D.NamesFont) + '; font-size: ' + CssNum(D.NamesMax) +
-    'pt; color: ' + SafeColor(D.NamesColor, 'inherit') + '; line-height: 1.2; }');
+  H.Line('  font-family: ' + FontStack(D.NamesFont) + '; font-size: ' +
+    CssNum(D.NamesMax) + 'pt; color: ' + SafeColor(D.NamesColor, 'inherit') +
+    '; line-height: 1.2; }');
   H.Line('.card .names li { break-inside: avoid; padding: 0.3pt 0; }');
   H.Line('.card .names ul.nowrap li { white-space: nowrap; overflow: hidden; }');
   H.Line('.card .names li.grp { font-weight: 700; }');
@@ -1153,10 +1209,12 @@ begin
   H.Line('.card .names.flow li .mem { display: inline; }');
   H.Line('.card .names.flow li .mem::before { content: " ("; }');
   H.Line('.card .names.flow li .mem::after { content: ")"; }');
-  H.Line('.card .footer { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-    CssNum(Max(6, D.BodySize - 2)) + 'pt; margin-top: 0.06in; opacity: 0.8; }');
-  H.Line('.card .dietnote { font-family: ' + FontStack(D.BodyFont) + '; font-size: ' +
-    CssNum(Max(5.5, D.BodySize - 3)) + 'pt; font-style: italic; line-height: 1.2; ' +
+  H.Line('.card .footer { font-family: ' + FontStack(D.BodyFont) +
+    '; font-size: ' + CssNum(Max(6, D.BodySize - 2)) +
+    'pt; margin-top: 0.06in; opacity: 0.8; }');
+  H.Line('.card .dietnote { font-family: ' + FontStack(D.BodyFont) +
+    '; font-size: ' + CssNum(Max(5.5, D.BodySize - 3)) +
+    'pt; font-style: italic; line-height: 1.2; ' +
     'margin-top: 0.05in; opacity: 0.85; }');
   H.Line('.card .route { position: absolute; right: 0.3in; bottom: 0.12in; font-family: "Heebo", sans-serif;');
   H.Line('  font-size: 7pt; color: #666; letter-spacing: 0.02em; }');
@@ -1197,15 +1255,17 @@ end;
   CARDLOG
   --------------------------------------------------------------------------- }
 
-function ChangedCards(AData: TManotData; const ACards: TSeasonCardArray): TSeasonCardArray;
+function ChangedCards(AData: TManotData;
+  const ACards: TSeasonCardArray): TSeasonCardArray;
 var
-  Keys: TStringList;           // sorted card keys; Objects = index into the arrays
+  Keys: TStringList;
+  // sorted card keys; Objects = index into the arrays
   KeysOwner: specialize TOwned<TStringList>;
   LastBatch: array of Integer; // the latest final print of each card...
   LastPrint: array of String;  // ...and its fingerprint
   D: TDbf;
   DOwner: specialize TOwned<TDbf>;
-  k, n, i, b: Integer;
+  k, N, i, b: Integer;
   Key: String;
 begin
   Result := nil;
@@ -1220,8 +1280,7 @@ begin
     begin
       Key := D.FieldByName('CARDKEY').AsString;
       b := D.FieldByName('BATCH').AsInteger;
-      if Keys.Find(Key, i) then
-        i := PtrInt(Keys.Objects[i])
+      if Keys.Find(Key, i) then i := PtrInt(Keys.Objects[i])
       else
       begin
         i := Length(LastBatch);
@@ -1239,15 +1298,16 @@ begin
     D.Next;
   end;
   SetLength(Result, Length(ACards));
-  n := 0;
+  N := 0;
   for k := 0 to High(ACards) do
   begin
     if Keys.Find(ACards[k].Key, i) and
-      (LastPrint[PtrInt(Keys.Objects[i])] = ACards[k].Fingerprint) then Continue;
-    Result[n] := ACards[k];
-    Inc(n);
+      (LastPrint[PtrInt(Keys.Objects[i])] = ACards[k].Fingerprint) then
+      Continue;
+    Result[N] := ACards[k];
+    Inc(N);
   end;
-  SetLength(Result, n);
+  SetLength(Result, N);
 end;
 
 function NextPrintBatch(AData: TManotData): Integer;
@@ -1266,8 +1326,8 @@ begin
   end;
 end;
 
-procedure RecordCardsPrinted(AData: TManotData; const ACards: TSeasonCardArray;
-  ABatch: Integer);
+procedure RecordCardsPrinted(AData: TManotData;
+  const ACards: TSeasonCardArray; ABatch: Integer);
 var
   T: TDbf;
   k: Integer;
@@ -1294,8 +1354,8 @@ begin
   finally
     AData.EndBulk;
   end;
-  AData.LogChange(tbCardLog, ABatch, sb(['Printed ', Length(ACards), ' cards as final (batch ',
-    ABatch, ')']));
+  AData.LogChange(tbCardLog, ABatch,
+    sb(['Printed ', Length(ACards), ' cards as final (batch ', ABatch, ')']));
 end;
 
 end.

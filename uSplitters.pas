@@ -78,12 +78,15 @@ begin
   for k := 0 to P.ControlCount - 1 do
   begin
     C := P.Controls[k];
-    if (C = ASplit) or not C.Visible or (C.Align <> ASplit.Align) then Continue;
+    if (C = ASplit) or not C.Visible or (C.Align <> ASplit.Align) then
+      Continue;
     case ASplit.Align of
       alLeft: if Abs(C.Left + C.Width - ASplit.Left) <= 2 then Result := C;
-      alRight: if Abs(ASplit.Left + ASplit.Width - C.Left) <= 2 then Result := C;
+      alRight: if Abs(ASplit.Left + ASplit.Width - C.Left) <= 2 then
+          Result := C;
       alTop: if Abs(C.Top + C.Height - ASplit.Top) <= 2 then Result := C;
-      alBottom: if Abs(ASplit.Top + ASplit.Height - C.Top) <= 2 then Result := C;
+      alBottom: if Abs(ASplit.Top + ASplit.Height - C.Top) <= 2 then
+          Result := C;
     end;
     if Result <> nil then Exit;
   end;
@@ -136,8 +139,10 @@ begin
   if Saver = nil then Saver := TSplitterSaver.Create(nil);
   for k := 0 to ARoot.ControlCount - 1 do
   begin
-    if ARoot.Controls[k] is TSplitter then Restore(TSplitter(ARoot.Controls[k]));
-    if ARoot.Controls[k] is TWinControl then RememberSplitters(TWinControl(ARoot.Controls[k]));
+    if ARoot.Controls[k] is TSplitter then
+      Restore(TSplitter(ARoot.Controls[k]));
+    if ARoot.Controls[k] is TWinControl then
+      RememberSplitters(TWinControl(ARoot.Controls[k]));
   end;
 end;
 

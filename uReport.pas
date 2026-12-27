@@ -78,12 +78,11 @@ var
   Names, CardNames: TStringArray;
   k, j, n, Explicit, MaxSenders, MinSenders, Spares: Integer;
   Senders: TGiftEdgeArray;
-  TopCards: array of record
-    HH, Count: Integer;
-  end;
+  TopCards: array of record HH, Count: Integer;
+    end;
   Purim: TDateTime;
   Addrs: TAddrArray;
-  Held: Currency;
+  Held: currency;
   Groups: TStringList;
 
   function NameOf(AHHID: Integer): String;
@@ -94,15 +93,18 @@ var
       Result := '(household ' + IntToStr(AHHID) + ')';
   end;
 
-  procedure Money(const ACaption: String; AValue: Currency; const ANote: String = '');
+  procedure Money(const ACaption: String; AValue: currency;
+  const ANote: String = '');
   begin
-    ALines.Add('  ' + PadChars(ACaption, 26) + PadLeftChars(MoneyStr(AValue, Sym), 14) +
-      ANote);
+    ALines.Add('  ' + PadChars(ACaption, 26) +
+      PadLeftChars(MoneyStr(AValue, Sym), 14) + ANote);
   end;
 
-  procedure Count(const ACaption: String; AValue: Integer; const ANote: String = '');
+  procedure Count(const ACaption: String; AValue: Integer;
+  const ANote: String = '');
   begin
-    ALines.Add('  ' + PadChars(ACaption, 36) + PadLeftChars(IntToStr(AValue), 6) + ANote);
+    ALines.Add('  ' + PadChars(ACaption, 36) +
+      PadLeftChars(IntToStr(AValue), 6) + ANote);
   end;
 
 begin
@@ -114,18 +116,19 @@ begin
     Purim := AData.PurimDay;
     Names := AData.HouseholdNames;
     CardNames := AData.CardNames;
-    with AData.OpenReader(tbGroups) do
-    try
+    with AData.OpenReader(tbGroups) do try
       while not EOF do
       begin
-        Groups.Values[FieldByName('ID').AsString] := FieldByName('NAME').AsString;
+        Groups.Values[FieldByName('ID').AsString] :=
+          FieldByName('NAME').AsString;
         Next;
       end;
     finally
       Free;
     end;
 
-    ALines.Add(Format('%s - Mishloach Manot %d', [AData.GetSetting('SYNAGOGUE'), AData.Year]));
+    ALines.Add(Format('%s - Mishloach Manot %d',
+      [AData.GetSetting('SYNAGOGUE'), AData.Year]));
     ALines.Add(Format('Purim: %s (%s).  Computed %s by %s.',
       [FormatDateTime('dddd d mmmm yyyy', Purim), HebrewDateStr(Purim),
       FormatDateTime('yyyy-mm-dd hh:nn', Now), AData.User]));
@@ -133,27 +136,27 @@ begin
       ALines.Add('NOTE: orders are still open, so these figures are provisional.');
     // manot comes without warranty (GPL v2): the people who charge members
     // should check the sums themselves (PRIVACY.md, "Accuracy of the figures").
-    ALines.Add('CHECK THE FIGURES: they are worked out from what was entered, and manot comes ' +
-      'without warranty.');
-    ALines.Add('Check each household''s total, payments and balance before charging anyone ' +
-      'or reporting the results.');
+    ALines.Add('CHECK THE FIGURES: they are worked out from what was entered, and manot comes ' + 'without warranty.');
+    ALines.Add('Check each household''s total, payments and balance before charging anyone ' + 'or reporting the results.');
     ALines.Add('');
 
     Explicit := 0;
-    for k := 0 to High(R.Edges) do
-      if R.Edges[k].Source <> SRC_RECIPROCAL then Inc(Explicit);
+    for k := 0 to High(R.Edges) do if R.Edges[k].Source <> SRC_RECIPROCAL then
+        Inc(Explicit);
     ALines.Add('GIFTS (card lines: one per sender per recipient)');
     Count('From orders and groups', Explicit);
     Count('Reciprocal, accepted', Length(R.Edges) - Explicit);
     Count('Total card lines', Length(R.Edges));
-    Money('Reciprocal held over caps', R.PendingRevenue, '  (not yet charged)');
+    Money('Reciprocal held over caps', R.PendingRevenue,
+      '  (not yet charged)');
     ALines.Add('');
 
     Spares := StrToIntDef(AData.GetSetting('SPAREPCT'), 0);
     ALines.Add('BASKETS');
     Count('Households receiving a basket', Length(R.BasketHouseholds));
     Count('One-basket groups', Length(R.BasketGroups));
-    Count('Total baskets', BasketCount(R), Format('   + %d%% spares = %d to make',
+    Count('Total baskets', BasketCount(R),
+      Format('   + %d%% spares = %d to make',
       [Spares, BasketCount(R) + Ceil(BasketCount(R) * Spares / 100)]));
     Count('Card only (away, card by email)', Length(R.CardOnlyHouseholds));
     Count('To be shipped', Length(R.ShippedHouseholds));
@@ -177,25 +180,29 @@ begin
       begin
         j := ChargeIndex(R, R.ContactHouseholds[k]);
         if j >= 0 then Held := R.Charges[j].PendingReciprocal else Held := 0;
-        ALines.Add('  ' + PadChars(NameOf(R.ContactHouseholds[k]), 50) + '  ' +
-          MoneyStr(Held, Sym) + ' more would be needed');
+        ALines.Add('  ' + PadChars(NameOf(R.ContactHouseholds[k]), 50) +
+          '  ' + MoneyStr(Held, Sym) + ' more would be needed');
       end;
       ALines.Add('');
     end;
 
-    if (Length(R.CardOnlyHouseholds) > 0) or (Length(R.ShippedHouseholds) > 0) then
+    if (Length(R.CardOnlyHouseholds) > 0) or
+      (Length(R.ShippedHouseholds) > 0) then
     begin
       Addrs := AData.LoadAddresses;
       ALines.Add('AWAY AT PURIM');
       for k := 0 to High(R.ShippedHouseholds) do
       begin
         PickEffectiveAddress(Addrs, R.ShippedHouseholds[k], Purim, Zip, Descr);
-        ALines.Add('  ship       ' + PadChars(NameOf(R.ShippedHouseholds[k]), 50) + ' ' + Descr);
+        ALines.Add('  ship       ' +
+          PadChars(NameOf(R.ShippedHouseholds[k]), 50) + ' ' + Descr);
       end;
       for k := 0 to High(R.CardOnlyHouseholds) do
       begin
-        PickEffectiveAddress(Addrs, R.CardOnlyHouseholds[k], Purim, Zip, Descr);
-        ALines.Add('  card only  ' + PadChars(NameOf(R.CardOnlyHouseholds[k]), 50) + ' ' + Descr);
+        PickEffectiveAddress(Addrs, R.CardOnlyHouseholds[k],
+          Purim, Zip, Descr);
+        ALines.Add('  card only  ' +
+          PadChars(NameOf(R.CardOnlyHouseholds[k]), 50) + ' ' + Descr);
       end;
       ALines.Add('');
     end;
@@ -222,24 +229,29 @@ begin
       TopCards[j].Count := n;
       while (j > 0) and (TopCards[j - 1].Count < TopCards[j].Count) do
       begin
-        n := TopCards[j - 1].HH; TopCards[j - 1].HH := TopCards[j].HH; TopCards[j].HH := n;
-        n := TopCards[j - 1].Count; TopCards[j - 1].Count := TopCards[j].Count; TopCards[j].Count := n;
+        n := TopCards[j - 1].HH; TopCards[j - 1].HH := TopCards[j].HH;
+        TopCards[j].HH := n;
+        n := TopCards[j - 1].Count; TopCards[j - 1].Count := TopCards[j].Count;
+        TopCards[j].Count := n;
         Dec(j);
       end;
     end;
     if Length(TopCards) > 0 then
     begin
-      ALines.Add(Format('CARDS: from %d to %d names per card. The three biggest:',
+      ALines.Add(Format(
+        'CARDS: from %d to %d names per card. The three biggest:',
         [MinSenders, MaxSenders]));
       for k := 0 to Min(2, High(TopCards)) do
       begin
-        ALines.Add(Format('  For %s (%d names):', [NameOf(TopCards[k].HH), TopCards[k].Count]));
+        ALines.Add(Format('  For %s (%d names):',
+          [NameOf(TopCards[k].HH), TopCards[k].Count]));
         Senders := SendersOf(R, TopCards[k].HH, 0);
         Line := '    ';
         for j := 0 to High(Senders) do
         begin
           if j > 0 then sb(Line, ' · ');
-          if (Senders[j].SenderHH > 0) and (Senders[j].SenderHH <= High(CardNames)) then
+          if (Senders[j].SenderHH > 0) and
+            (Senders[j].SenderHH <= High(CardNames)) then
             sb(Line, Isolate(CardNames[Senders[j].SenderHH]))
           else
             sb(Line, Groups.Values[IntToStr(Senders[j].SenderGroup)]);
@@ -254,8 +266,8 @@ begin
     end;
     // A line whose first letter is Hebrew would be laid out right-to-left
     // as a whole; a LEFT-TO-RIGHT MARK at the start keeps the columns.
-    for k := 0 to ALines.Count - 1 do
-      if ContainsHebrew(ALines[k]) then ALines[k] := LRM + ALines[k];
+    for k := 0 to ALines.Count - 1 do if ContainsHebrew(ALines[k]) then
+        ALines[k] := LRM + ALines[k];
   finally
     Groups.Free;
     ALines.EndUpdate;
@@ -267,8 +279,7 @@ var
   n: Integer;
 begin
   n := VisibleLength(s);
-  if n >= AWidth then
-    Result := s
+  if n >= AWidth then Result := s
   else
     Result := s + StringOfChar(' ', AWidth - n);
 end;

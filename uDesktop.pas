@@ -68,11 +68,11 @@ uses
   {$IFDEF UNIX}BaseUnix,{$ENDIF}
   Classes, SysUtils, Types, Process, Graphics, Forms, uMUtils;
 
-{$IFDEF WINDOWS}
+  {$IFDEF WINDOWS}
 type
-  TGetCurrentPackageFullName = function(var ALength: UINT32;
-    AName: PWideChar): LONG; stdcall;
-{$ENDIF}
+  TGetCurrentPackageFullName = function(var ALength: uint32;
+    AName: pwidechar): LONG; stdcall;
+  {$ENDIF}
 
 function RunningAsStoreApp: Boolean;
 {$IFDEF WINDOWS}
@@ -80,7 +80,7 @@ const
   APPMODEL_ERROR_NO_PACKAGE = 15700;
 var
   GetName: TGetCurrentPackageFullName;
-  Len: UINT32;
+  Len: uint32;
 begin
   // A packaged process answers ERROR_INSUFFICIENT_BUFFER, any other
   // APPMODEL_ERROR_NO_PACKAGE (Wine too); Windows 7 has no such function.
@@ -101,15 +101,14 @@ end;
 // the key's own syntax.
 function DesktopExecQuote(const AArg: String): String;
 const
-  RESERVED = [' ', #9, #10, '"', '''', '\', '>', '<', '~', '|', '&', ';',
-    '$', '*', '?', '#', '(', ')', '`'];
+  RESERVED = [' ', #9, #10, '"', '''', '\', '>', '<', '~', '|',
+    '&', ';', '$', '*', '?', '#', '(', ')', '`'];
 var
-  c: Char;
+  c: char;
   Quote: Boolean;
 begin
   Quote := False;
-  for c in AArg do
-    if c in RESERVED then Quote := True;
+  for c in AArg do if c in RESERVED then Quote := True;
   if Quote then
   begin
     Result := '"';
@@ -170,7 +169,8 @@ begin
   Result := '';
   if RunCommand('xdg-user-dir', ['DESKTOP'], s, [poNoConsole]) then
     Result := ExcludeTrailingPathDelimiter(Trim(s));
-  if (Result = '') or (Result = Home) then Result := CombinePath(Home, 'Desktop');
+  if (Result = '') or (Result = Home) then
+    Result := CombinePath(Home, 'Desktop');
 end;
 
 function XdgDataHome: String;
@@ -224,21 +224,20 @@ var
 begin
   Esc := StringReplace(AExe, '\', '\\', [rfReplaceAll]);
   Result :=
-    '[Desktop Entry]' + LineEnding +
-    'Version=1.0' + LineEnding +
-    'Type=Application' + LineEnding +
-    'Name=manot' + LineEnding +
+    '[Desktop Entry]' + LineEnding + 'Version=1.0' + LineEnding +
+    'Type=Application' + LineEnding + 'Name=manot' + LineEnding +
     'GenericName=Mishloach Manot fundraiser manager' + LineEnding +
-    'Comment=Run a synagogue''s Mishloach Manot fundraiser' + LineEnding +
-    'Icon=' + StringReplace(IconFileName, '\', '\\', [rfReplaceAll]) + LineEnding +
-    'TryExec=' + Esc + LineEnding +
-    'Exec=' + DesktopExecQuote(AExe) + LineEnding +
-    'Terminal=false' + LineEnding +
-    'Categories=Office;' + LineEnding +
-    'Keywords=Purim;mishloach;manot;synagogue;fundraiser;' + LineEnding;
+    'Comment=Run a synagogue''s Mishloach Manot fundraiser' +
+    LineEnding + 'Icon=' + StringReplace(IconFileName, '\',
+    '\\', [rfReplaceAll]) + LineEnding + 'TryExec=' + Esc +
+    LineEnding + 'Exec=' + DesktopExecQuote(AExe) + LineEnding +
+    'Terminal=false' + LineEnding + 'Categories=Office;' +
+    LineEnding + 'Keywords=Purim;mishloach;manot;synagogue;fundraiser;' +
+    LineEnding;
 end;
 
-function WriteEntry(const AFileName, AExe: String; out AError: String): Boolean;
+function WriteEntry(const AFileName, AExe: String;
+  out AError: String): Boolean;
 var
   L: TStringList;
   LOwner: specialize TOwned<TStringList>;
@@ -272,8 +271,8 @@ end;
 // LocalName turns one into the Z:\... name this program can open.
 
 type
-  TWineUnixName = function(ADos: PWideChar): PAnsiChar; cdecl;
-  TWineDosName = function(AUnix: PAnsiChar): PWideChar; cdecl;
+  TWineUnixName = function(ADos: pwidechar): pansichar; cdecl;
+  TWineDosName = function(AUnix: pansichar): pwidechar; cdecl;
 
 var
   WineChecked: Boolean = False;
@@ -284,29 +283,29 @@ var
 
 procedure CheckWine;
 var
-  K: HMODULE;
+  k: HMODULE;
 begin
   if WineChecked then Exit;
   WineChecked := True;
-  K := GetModuleHandle('ntdll.dll');
-  if (K = 0) or (GetProcAddress(K, 'wine_get_version') = nil) then Exit;
-  K := GetModuleHandle('kernel32.dll');
-  Pointer(WineUnixName) := GetProcAddress(K, 'wine_get_unix_file_name');
-  Pointer(WineDosName) := GetProcAddress(K, 'wine_get_dos_file_name');
+  k := GetModuleHandle('ntdll.dll');
+  if (k = 0) or (GetProcAddress(k, 'wine_get_version') = nil) then Exit;
+  k := GetModuleHandle('kernel32.dll');
+  Pointer(WineUnixName) := GetProcAddress(k, 'wine_get_unix_file_name');
+  Pointer(WineDosName) := GetProcAddress(k, 'wine_get_dos_file_name');
   WineFound := Assigned(WineUnixName) and Assigned(WineDosName);
 end;
 
 // The Windows name of a Linux path; '' when Wine cannot map it.
 function LocalName(const AUnix: String): String;
 var
-  W: PWideChar;
+  W: pwidechar;
 begin
   Result := '';
   CheckWine;
   if not WineFound or (AUnix = '') then Exit;
-  W := WineDosName(PAnsiChar(AUnix));
+  W := WineDosName(pansichar(AUnix));
   if W = nil then Exit;
-  Result := UTF8Encode(UnicodeString(W));
+  Result := UTF8Encode(unicodestring(W));
   HeapFree(GetProcessHeap, 0, W);
 end;
 
@@ -321,8 +320,8 @@ var
   P: Integer;
 begin
   Result := AUnix;
-  if ZIsRoot < 0 then
-    if SameText(LocalName('/'), 'Z:\') then ZIsRoot := 1 else ZIsRoot := 0;
+  if ZIsRoot < 0 then if SameText(LocalName('/'), 'Z:\') then
+      ZIsRoot := 1 else ZIsRoot := 0;
   if ZIsRoot = 0 then Exit;
   P := Pos(LINK, LowerCase(AUnix));
   if P = 0 then Exit;
@@ -333,14 +332,14 @@ end;
 // The Linux name of a Windows path; '' when Wine cannot map it.
 function UnixName(const ADos: String): String;
 var
-  P: PAnsiChar;
+  P: pansichar;
 begin
   Result := '';
   CheckWine;
   if not WineFound or (ADos = '') then Exit;
-  P := WineUnixName(PWideChar(UnicodeString(UTF8Decode(ADos))));
+  P := WineUnixName(pwidechar(unicodestring(UTF8Decode(ADos))));
   if P = nil then Exit;
-  Result := PlainUnixPath(String(P));
+  Result := PlainUnixPath(string(P));
   HeapFree(GetProcessHeap, 0, P);
 end;
 
@@ -409,7 +408,8 @@ begin
 end;
 
 // Writes a launcher with LF line ends (a Linux file).
-function WriteUnixText(const AUnixFile, AText: String; out AError: String): Boolean;
+function WriteUnixText(const AUnixFile, AText: String;
+  out AError: String): Boolean;
 var
   F: TFileStream;
   Local: String;
@@ -443,12 +443,14 @@ const
 
 function WineMenuFile: String;
 begin
-  Result := UnixXdgFolder('XDG_DATA_HOME', '/.local/share') + '/applications/' + WINE_ENTRY;
+  Result := UnixXdgFolder('XDG_DATA_HOME', '/.local/share') +
+    '/applications/' + WINE_ENTRY;
 end;
 
 function WineIconFile: String;
 begin
-  Result := UnixXdgFolder('XDG_DATA_HOME', '/.local/share') + '/icons/manot.png';
+  Result := UnixXdgFolder('XDG_DATA_HOME', '/.local/share') +
+    '/icons/manot.png';
 end;
 
 // The Linux desktop folder, from XDG_DESKTOP_DIR in user-dirs.dirs (it
@@ -462,11 +464,12 @@ begin
   if Home = '' then Exit('');
   Result := Home + '/Desktop';
   for Line in StringReplace(ReadLocalText(LocalName(
-    UnixXdgFolder('XDG_CONFIG_HOME', '/.config') + '/user-dirs.dirs')),
-    #13, '', [rfReplaceAll]).Split([#10]) do
+      UnixXdgFolder('XDG_CONFIG_HOME', '/.config') + '/user-dirs.dirs')),
+      #13, '', [rfReplaceAll]).Split([#10]) do
   begin
     P := Pos('=', Line);
-    if (P = 0) or (Trim(Copy(Line, 1, P - 1)) <> 'XDG_DESKTOP_DIR') then Continue;
+    if (P = 0) or (Trim(Copy(Line, 1, P - 1)) <> 'XDG_DESKTOP_DIR') then
+      Continue;
     V := Trim(Copy(Line, P + 1, MaxInt));
     if (Length(V) >= 2) and (V[1] = '"') and (V[Length(V)] = '"') then
       V := Copy(V, 2, Length(V) - 2);
@@ -476,7 +479,8 @@ begin
     else if (V <> '') and (V[1] = '/') then Result := V;
     Break;
   end;
-  if (Result <> '') and not DirectoryExists(LocalName(Result)) then Result := '';
+  if (Result <> '') and not DirectoryExists(LocalName(Result)) then
+    Result := '';
 end;
 
 // The value of AKey in a launcher's text, with "\\" unescaped; '' if missing.
@@ -490,7 +494,8 @@ begin
   begin
     P := Pos('=', Line);
     if (P > 1) and (Trim(Copy(Line, 1, P - 1)) = AKey) then
-      Exit(StringReplace(Trim(Copy(Line, P + 1, MaxInt)), '\\', '\', [rfReplaceAll]));
+      Exit(StringReplace(Trim(Copy(Line, P + 1, MaxInt)), '\\', '\',
+        [rfReplaceAll]));
   end;
 end;
 
@@ -541,8 +546,7 @@ const
 var
   D: String;
 begin
-  for D in PLACES do
-    if FileExists(LocalName(D + AName)) then Exit(D + AName);
+  for D in PLACES do if FileExists(LocalName(D + AName)) then Exit(D + AName);
   Result := '';
 end;
 
@@ -555,12 +559,13 @@ begin
   Tool := UnixTool('chmod');
   if Tool <> '' then RunUnix(Tool, ['755', AUnixFile]);
   Tool := UnixTool('gio');
-  if Tool <> '' then RunUnix(Tool, ['set', AUnixFile, 'metadata::trusted', 'true']);
+  if Tool <> '' then RunUnix(Tool, ['set', AUnixFile,
+      'metadata::trusted', 'true']);
 end;
 
-function EntryEscape(const S: String): String;
+function EntryEscape(const s: String): String;
 begin
-  Result := StringReplace(S, '\', '\\', [rfReplaceAll]);
+  Result := StringReplace(s, '\', '\\', [rfReplaceAll]);
 end;
 
 function BuildWineEntry(const AUnixProgram, AUnixIcon: String): String;
@@ -572,25 +577,24 @@ begin
   if Loader = '' then Loader := 'wine';
   // DesktopExecQuote also escapes for the key's own syntax.
   Exec := DesktopExecQuote(Loader) + ' ' + DesktopExecQuote(AUnixProgram);
-  if Prefix <> '' then
-    Exec := 'env ' + DesktopExecQuote('WINEPREFIX=' + Prefix) + ' ' + Exec;
+  if Prefix <> '' then Exec :=
+      'env ' + DesktopExecQuote('WINEPREFIX=' + Prefix) + ' ' + Exec;
   Result :=
-    '[Desktop Entry]' + #10 +
-    'Version=1.0' + #10 +
-    'Type=Application' + #10 +
-    'Name=manot (Wine)' + #10 +
-    'GenericName=Mishloach Manot fundraiser manager (Windows build, via Wine)' + #10 +
-    'Comment=Run a synagogue''s Mishloach Manot fundraiser' + #10;
-  if AUnixIcon <> '' then Result := Result + 'Icon=' + EntryEscape(AUnixIcon) + #10;
-  Result := Result +
-    'Path=' + EntryEscape(Copy(AUnixProgram, 1, LastDelimiter('/', AUnixProgram) - 1)) + #10 +
-    'TryExec=' + EntryEscape(Loader) + #10 +
-    'Exec=' + Exec + #10 +
-    'Terminal=false' + #10 +
-    'StartupWMClass=' + LowerCase(Copy(AUnixProgram, LastDelimiter('/', AUnixProgram) + 1, MaxInt)) + #10 +
-    'Categories=Office;' + #10 +
-    'Keywords=Purim;mishloach;manot;synagogue;fundraiser;wine;' + #10 +
-    PROGRAM_KEY + '=' + EntryEscape(AUnixProgram) + #10;
+    '[Desktop Entry]' + #10 + 'Version=1.0' + #10 + 'Type=Application' +
+    #10 + 'Name=manot (Wine)' + #10 +
+    'GenericName=Mishloach Manot fundraiser manager (Windows build, via Wine)'
+    +
+    #10 + 'Comment=Run a synagogue''s Mishloach Manot fundraiser' + #10;
+  if AUnixIcon <> '' then Result :=
+      Result + 'Icon=' + EntryEscape(AUnixIcon) + #10;
+  Result := Result + 'Path=' +
+    EntryEscape(Copy(AUnixProgram, 1, LastDelimiter('/', AUnixProgram) - 1)) +
+    #10 + 'TryExec=' + EntryEscape(Loader) + #10 + 'Exec=' +
+    Exec + #10 + 'Terminal=false' + #10 + 'StartupWMClass=' +
+    LowerCase(Copy(AUnixProgram, LastDelimiter('/', AUnixProgram) +
+    1, MaxInt)) + #10 + 'Categories=Office;' + #10 +
+    'Keywords=Purim;mishloach;manot;synagogue;fundraiser;wine;' +
+    #10 + PROGRAM_KEY + '=' + EntryEscape(AUnixProgram) + #10;
 end;
 
 function CreateWineLauncher(out AWhere, AError: String): Boolean;
@@ -613,8 +617,8 @@ begin
   end;
   Icon := WineIconFile;
   // MakeFolder first: SavePngIcon's ForceDirectories can fail under Wine.
-  if not (MakeFolder(ExtractFileDir(LocalName(Icon))) and SavePngIcon(LocalName(Icon))) then
-    Icon := '';
+  if not (MakeFolder(ExtractFileDir(LocalName(Icon))) and
+    SavePngIcon(LocalName(Icon))) then Icon := '';
   Text := BuildWineEntry(Prog, Icon);
   Desk := WineDesktopFolder;
   if Desk <> '' then
@@ -632,8 +636,7 @@ begin
       Result := True;
     end;
   end
-  else if Desk = '' then
-    AError := MenuError
+  else if Desk = '' then AError := MenuError
   else
     LogError('Writing the applications-menu entry: ' + MenuError);
   if Result then LogInfo('Desktop icon (Wine): ' + AWhere + ' -> ' + Prog)
@@ -643,11 +646,11 @@ end;
 // manot.lnk in the desktop folder ACSIDL; '' if there is no such folder.
 function ShortcutIn(ACSIDL: LongInt): String;
 var
-  Buf: array[0..MAX_PATH] of WideChar;
+  Buf: array[0..MAX_PATH] of widechar;
 begin
   Buf[0] := #0;
   SHGetSpecialFolderPathW(0, @Buf[0], ACSIDL, False);
-  Result := UTF8Encode(UnicodeString(PWideChar(@Buf[0])));
+  Result := UTF8Encode(unicodestring(pwidechar(@Buf[0])));
   if Result <> '' then Result := CombinePath(Result, 'manot.lnk');
 end;
 
@@ -665,21 +668,23 @@ begin
   if (Shared <> '') and FileExists(Shared) then Result := Shared;
 end;
 
-function SaveShortcut(const ALink, ATarget: String; out AError: String): Boolean;
+function SaveShortcut(const ALink, ATarget: String;
+  out AError: String): Boolean;
 const
   LOCAL_RPC_E_CHANGED_MODE = HResult($80010106);
 var
   HR: HResult;
   Owned: Boolean;
   Obj: IUnknown;
-  Link: IShellLinkW;
+  LINK: IShellLinkW;
   F: IPersistFile;
 begin
   Result := False;
   AError := '';
   // COM must be initialized on this thread first; Wine in particular does
   // not forgive a missing CoInitialize.
-  HR := CoInitializeEx(nil, COINIT_APARTMENTTHREADED or COINIT_DISABLE_OLE1DDE);
+  HR := CoInitializeEx(nil, COINIT_APARTMENTTHREADED or
+    COINIT_DISABLE_OLE1DDE);
   Owned := (HR = S_OK) or (HR = S_FALSE);
   if not (Owned or (HR = LOCAL_RPC_E_CHANGED_MODE)) then
   begin
@@ -689,19 +694,21 @@ begin
   try
     try
       Obj := CreateComObject(CLSID_ShellLink);
-      Link := Obj as IShellLinkW;
+      LINK := Obj as IShellLinkW;
       F := Obj as IPersistFile;
-      Link.SetPath(PWideChar(UnicodeString(UTF8Decode(ATarget))));
-      Link.SetWorkingDirectory(PWideChar(UnicodeString(UTF8Decode(ExtractFileDir(ATarget)))));
-      Link.SetDescription('Mishloach Manot fundraiser manager');
-      Result := Succeeded(F.Save(PWideChar(UnicodeString(UTF8Decode(ALink))), True));
+      LINK.SetPath(pwidechar(unicodestring(UTF8Decode(ATarget))));
+      LINK.SetWorkingDirectory(
+        pwidechar(unicodestring(UTF8Decode(ExtractFileDir(ATarget)))));
+      LINK.SetDescription('Mishloach Manot fundraiser manager');
+      Result := Succeeded(F.Save(
+        pwidechar(unicodestring(UTF8Decode(ALink))), True));
       if not Result then AError := 'the shortcut could not be saved';
     except
       on E: Exception do AError := E.Message;
     end;
   finally
     F := nil;
-    Link := nil;
+    LINK := nil;
     Obj := nil;
     if Owned then CoUninitialize;
   end;
@@ -749,8 +756,8 @@ begin
   if DirectoryExists(ExtractFileDir(DesktopFile)) then
     Result := LauncherWorks(DesktopFile)
   else
-    Result := LauncherWorks(CombinePath(CombinePath(XdgDataHome, 'applications'),
-      'manot.desktop'));
+    Result := LauncherWorks(CombinePath(CombinePath(XdgDataHome,
+      'applications'), 'manot.desktop'));
   {$ELSE}
   {$IFDEF WINDOWS}
   if RunningUnderWine then Result := WineLauncherExists
@@ -783,7 +790,8 @@ begin
       // Desktop icons, unlike menu entries, must be executable, and GNOME
       // (and others using gio) only starts one marked trusted.
       FpChmod(AWhere, &755);
-      RunCommand('gio', ['set', AWhere, 'metadata::trusted', 'true'], s, [poNoConsole]);
+      RunCommand('gio', ['set', AWhere, 'metadata::trusted', 'true'],
+        s, [poNoConsole]);
     end;
   end;
   // The applications-menu entry, under the same name (its desktop file ID).

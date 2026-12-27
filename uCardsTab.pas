@@ -80,7 +80,8 @@ type
     seNamesMax, seNamesMin: TFloatSpinEdit;
     seTop, seRight, seBottom, seLeft: TFloatSpinEdit;
     tmrAuto: TTimer;
-    procedure AddRow(AForm: TScrollBox; const ACaption: String; AControl: TControl);
+    procedure AddRow(AForm: TScrollBox; const ACaption: String;
+      AControl: TControl);
     procedure AutoTimer(Sender: TObject);
     procedure BgChooseClick(Sender: TObject);
     procedure BgClearClick(Sender: TObject);
@@ -96,22 +97,27 @@ type
     procedure LoadDesignList;
     function NewCheck(AForm: TScrollBox; const ACaption: String): TCheckBox;
     function NewColor(AForm: TScrollBox; const ACaption: String): TEdit;
-    function NewCombo(AForm: TScrollBox; const ACaption: String; const AItems: array of String): TComboBox;
+    function NewCombo(AForm: TScrollBox; const ACaption: String;
+      const AItems: array of String): TComboBox;
     procedure NewDesignClick(Sender: TObject);
     function NewEdit(AForm: TScrollBox; const ACaption: String): TEdit;
-    function NewFloat(AForm: TScrollBox; const ACaption: String; AMin, AMax, AInc: Double): TFloatSpinEdit;
+    function NewFloat(AForm: TScrollBox; const ACaption: String;
+      AMin, AMax, AInc: double): TFloatSpinEdit;
     function NewForm(AParent: TWinControl): TScrollBox;
     procedure OpenHtmlClick(Sender: TObject);
     function PreviewCards(ASeason: TSeason): TSeasonCardArray;
-    procedure PreviewMouseDown(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
-    procedure PreviewMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
-    procedure PreviewMouseUp(Sender: TObject; Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+    procedure PreviewMouseDown(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
+    procedure PreviewMouseMove(Sender: TObject; Shift: TShiftState;
+      X, Y: Integer);
+    procedure PreviewMouseUp(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
     procedure PreviewPaint(Sender: TObject);
     function PreviewRect: TRect;
     procedure PreviewSelect(Sender: TObject);
     procedure PrintAllClick(Sender: TObject);
-    procedure PrintCards(const ACards: TSeasonCardArray; ASeason: TSeason; const ABase: String;
-      AFinal: Boolean);
+    procedure PrintCards(const ACards: TSeasonCardArray;
+      ASeason: TSeason; const ABase: String; AFinal: Boolean);
     procedure PrintChangedClick(Sender: TObject);
     procedure PrintOneClick(Sender: TObject);
     procedure RefreshClick(Sender: TObject);
@@ -135,18 +141,21 @@ uses
 
 const
   LAYOUT_ITEMS: array[0..2] of String = ('1 card per sheet (8.5 x 11)',
-    '2 cards per sheet (8.5 x 5.5 each)', '4 cards per sheet (4.25 x 5.5 each)');
-  ORDER_ITEMS: array[0..2] of String = ('Sending groups first, then by surname',
-    'By surname', 'In the order the gifts were ordered');
-  OVERFLOW_ITEMS: array[0..1] of String = ('Continue on another card', 'End with "...and N more"');
+    '2 cards per sheet (8.5 x 5.5 each)',
+    '4 cards per sheet (4.25 x 5.5 each)');
+  ORDER_ITEMS: array[0..2] of String =
+    ('Sending groups first, then by surname', 'By surname',
+    'In the order the gifts were ordered');
+  OVERFLOW_ITEMS: array[0..1] of String =
+    ('Continue on another card', 'End with "...and N more"');
 
 function LayoutIndex(ALayout: Integer): Integer;
 begin
   case ALayout of
     1: Result := 0;
     2: Result := 1;
-  else
-    Result := 2;
+    else
+      Result := 2;
   end;
 end;
 
@@ -187,8 +196,8 @@ begin
   begin
     edBgImage.Text := ImportBackground(FEnv.Data, Dlg.FileName);
     if (cbBorder.Text <> 'none') and
-      (MessageDlg('Turn the drawn border off, so only your image shows?', mtConfirmation,
-        [mbYes, mbNo], 0) = mrYes) then
+      (MessageDlg('Turn the drawn border off, so only your image shows?',
+      mtConfirmation, [mbYes, mbNo], 0) = mrYes) then
       SetCombo(cbBorder, 'none');
     Changed(nil);
   end;
@@ -212,7 +221,7 @@ var
   E: TEdit;
   Dlg: TColorDialog;
   DlgOwner: specialize TOwned<TColorDialog>;
-  c: TColor;
+  C: TColor;
   s: String;
 begin
   E := TEdit(PtrInt((Sender as TButton).Tag));
@@ -220,11 +229,13 @@ begin
   s := Trim(E.Text);
   if (Length(s) = 7) and (s[1] = '#') then
     Dlg.Color := RGBToColor(StrToIntDef('$' + Copy(s, 2, 2), 0),
-      StrToIntDef('$' + Copy(s, 4, 2), 0), StrToIntDef('$' + Copy(s, 6, 2), 0));
+      StrToIntDef('$' + Copy(s, 4, 2), 0), StrToIntDef('$' +
+      Copy(s, 6, 2), 0));
   if Dlg.Execute then
   begin
-    c := ColorToRGB(Dlg.Color);
-    E.Text := '#' + LowerCase(IntToHex(Red(c), 2) + IntToHex(Green(c), 2) + IntToHex(Blue(c), 2));
+    C := ColorToRGB(Dlg.Color);
+    E.Text := '#' + LowerCase(IntToHex(Red(C), 2) + IntToHex(Green(C), 2) +
+      IntToHex(Blue(C), 2));
   end;
 end;
 
@@ -237,8 +248,8 @@ begin
   case cbLayout.ItemIndex of
     0: D.Layout := 1;
     1: D.Layout := 2;
-  else
-    D.Layout := 4;
+    else
+      D.Layout := 4;
   end;
   D.BgImage := edBgImage.Text;
   D.BgFit := cbBgFit.Text;
@@ -273,8 +284,8 @@ begin
   case cbOrder.ItemIndex of
     1: D.NameOrder := ORDER_ALPHA;
     2: D.NameOrder := ORDER_RECEIVED;
-  else
-    D.NameOrder := ORDER_GROUPS;
+    else
+      D.NameOrder := ORDER_GROUPS;
   end;
   if cbOverflow.ItemIndex = 1 then D.Overflow := 'M' else D.Overflow := 'C';
   D.ContText := edCont.Text;
@@ -295,8 +306,9 @@ begin
       mtInformation, [mbOK], 0);
     Exit;
   end;
-  if MessageDlg('Delete the design "' + FDesign.Name + '"? Its background image stays in ' +
-    'the designs folder.', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  if MessageDlg('Delete the design "' + FDesign.Name +
+    '"? Its background image stays in ' + 'the designs folder.',
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   tmrAuto.Enabled := False;
   DeleteDesign(FEnv.Data, FDesign.Name);
   cbDesign.Items.Delete(cbDesign.ItemIndex);
@@ -355,15 +367,17 @@ begin
     seNamesMax.Value := D.NamesMax;
     seNamesMin.Value := D.NamesMin;
     edNamesColor.Text := D.NamesColor;
-    if D.NamesFlow then cbNamesStyle.ItemIndex := 1 else cbNamesStyle.ItemIndex := 0;
+    if D.NamesFlow then cbNamesStyle.ItemIndex :=
+        1 else cbNamesStyle.ItemIndex := 0;
     seMaxCols.Value := D.MaxCols;
     case D.NameOrder of
       ORDER_ALPHA: cbOrder.ItemIndex := 1;
       ORDER_RECEIVED: cbOrder.ItemIndex := 2;
-    else
-      cbOrder.ItemIndex := 0;
+      else
+        cbOrder.ItemIndex := 0;
     end;
-    if D.Overflow = 'M' then cbOverflow.ItemIndex := 1 else cbOverflow.ItemIndex := 0;
+    if D.Overflow = 'M' then cbOverflow.ItemIndex :=
+        1 else cbOverflow.ItemIndex := 0;
     edCont.Text := D.ContText;
     edContFrom.Text := D.ContFrom;
     edMore.Text := D.MoreText;
@@ -383,13 +397,15 @@ var
   CSS: String;
 begin
   NewName := '';
-  if not InputQuery('New card design', 'NewName for the new design (it starts as a copy of "' +
+  if not InputQuery('New card design',
+    'NewName for the new design (it starts as a copy of "' +
     FDesign.Name + '"):', NewName) then Exit;
   NewName := Trim(NewName);
   if NewName = '' then Exit;
   if cbDesign.Items.IndexOf(NewName) >= 0 then
   begin
-    MessageDlg('There is already a design called "' + NewName + '".', mtInformation, [mbOK], 0);
+    MessageDlg('There is already a design called "' + NewName +
+      '".', mtInformation, [mbOK], 0);
     Exit;
   end;
   SaveCurrent;
@@ -406,12 +422,14 @@ procedure TCardsPage.ResetDesignClick(Sender: TObject);
 begin
   if not IsBuiltInName(FDesign.Name) then
   begin
-    MessageDlg('"' + FDesign.Name + '" is your own design; only the four built-in designs ' +
-      '(Classic, Modern, Festive, Pre-printed stock) can be reset.', mtInformation, [mbOK], 0);
+    MessageDlg('"' + FDesign.Name +
+      '" is your own design; only the four built-in designs ' +
+      '(Classic, Modern, Festive, Pre-printed stock) can be reset.',
+      mtInformation, [mbOK], 0);
     Exit;
   end;
-  if MessageDlg('Put "' + FDesign.Name + '" back the way manot first made it?', mtConfirmation,
-    [mbYes, mbNo], 0) <> mrYes then Exit;
+  if MessageDlg('Put "' + FDesign.Name + '" back the way manot first made it?',
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   tmrAuto.Enabled := False;
   FDesign := BuiltInDesign(FDesign.Name);
   SaveDesign(FEnv.Data, FDesign);
@@ -447,7 +465,8 @@ begin
   if (FPreview.Graphic = nil) or (FPreview.Width = 0) then RenderPreview;
 end;
 
-procedure TCardsPage.AddRow(AForm: TScrollBox; const ACaption: String; AControl: TControl);
+procedure TCardsPage.AddRow(AForm: TScrollBox; const ACaption: String;
+  AControl: TControl);
 var
   L: TLabel;
 begin
@@ -503,7 +522,8 @@ begin
   ts := pcEdit.AddTabSheet;
   ts.Caption := 'Paper and look';
   F := NewForm(ts);
-  cbPaper := NewCombo(F, 'Paper', ['Letter (8.5 x 11 in)', 'A4 (210 x 297 mm)']);
+  cbPaper := NewCombo(F, 'Paper', ['Letter (8.5 x 11 in)',
+    'A4 (210 x 297 mm)']);
   cbLayout := NewCombo(F, 'Cards per sheet', LAYOUT_ITEMS);
   BgP := TPanel.Create(Self);
   BgP.BevelOuter := bvNone;
@@ -568,8 +588,7 @@ begin
   L.Caption := '';
   L.Parent := F;
   L := TLabel.Create(Self);
-  L.Caption := 'In any of these: {SYNAGOGUE} {YEAR} {HEBYEAR} {HEBYEARH} (תשפ״ז) ' +
-    '{RECIPIENT} {ROUTE} {COUNT} {DIET}';
+  L.Caption := 'In any of these: {SYNAGOGUE} {YEAR} {HEBYEAR} {HEBYEARH} (תשפ״ז) ' + '{RECIPIENT} {ROUTE} {COUNT} {DIET}';
   L.WordWrap := True;
   L.Font.Color := clGrayText;
   L.ShowAccelChar := False;
@@ -582,8 +601,8 @@ begin
   seNamesMax := NewFloat(F, 'Full size (pt)', 5, 36, 0.5);
   seNamesMin := NewFloat(F, 'Smallest allowed (pt)', 4, 36, 0.5);
   edNamesColor := NewColor(F, 'Colour');
-  cbNamesStyle := NewCombo(F, 'Arrangement', ['One name per line, in columns',
-    'Run on, separated by dots']);
+  cbNamesStyle := NewCombo(F, 'Arrangement',
+    ['One name per line, in columns', 'Run on, separated by dots']);
   seMaxCols := TSpinEdit.Create(Self);
   seMaxCols.MinValue := 1;
   seMaxCols.MaxValue := 4;
@@ -626,8 +645,8 @@ begin
   L.Caption := '';
   L.Parent := F;
   L := TLabel.Create(Self);
-  L.Caption := 'Applied after manot''s own styles. Classes: .card .bgimg .frame .win ' +
-    '.headline .to .rcpt .intro .names .footer .route .qr';
+  L.Caption := 'Applied after manot''s own styles. Classes: .card .bgimg .frame .win '
+    + '.headline .to .rcpt .intro .names .footer .route .qr';
   L.WordWrap := True;
   L.Font.Color := clGrayText;
   L.ShowAccelChar := False;
@@ -724,9 +743,11 @@ begin
       HtmlFile := CombinePath(Dir, 'card-fitcheck.html');
       DomFile := CombinePath(Dir, 'card-fitcheck.dom.html');
       L := LOwner.Own(TStringList.Create);
-      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Season.PrintedCards, crmPrint, Dir);
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign,
+        Season.PrintedCards, crmPrint, Dir);
       L.SaveToFile(HtmlFile);
-      if not RenderHTML(Br, HtmlFile, DomFile, rkDOM, Err, 816, 1056, 1, 300, @FEnv.Wait) then
+      if not RenderHTML(Br, HtmlFile, DomFile, rkDOM, Err, 816,
+        1056, 1, 300, @FEnv.Wait) then
       begin
         Status('The check could not run: ' + Err);
         Exit;
@@ -778,8 +799,8 @@ begin
   Cards := Season.EmailCards;
   if Length(Cards) = 0 then
   begin
-    MessageDlg('No card goes by email this season (members away at Purim who chose ' +
-      '"card only").', mtInformation, [mbOK], 0);
+    MessageDlg('No card goes by email this season (members away at Purim who chose '
+      + '"card only").', mtInformation, [mbOK], 0);
     Exit;
   end;
   Dir := CombinePath(FEnv.OutDir, 'email');
@@ -790,21 +811,26 @@ begin
     SetLength(One, 1);
     for k := 0 to High(Cards) do
     begin
-      Status(sb(['Making emailed card ', k + 1, ' of ', Length(Cards), ': ', Cards[k].Recipient]));
+      Status(sb(['Making emailed card ', k + 1, ' of ',
+        Length(Cards), ': ', Cards[k].Recipient]));
       One[0] := Cards[k];
       Html := CombinePath(Dir, 'card.html');
-      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, One, crmSingle, Dir);
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign,
+        One, crmSingle, Dir);
       L.SaveToFile(Html);
-      Pdf := sb([Cards[k].RcptHH, ' ', SafeFileName(Cards[k].LegalName), '.pdf']);
-      if RenderHTML(Br, Html, CombinePath(Dir, Pdf), rkPDF, Err, 816, 1056, 1, 60, @FEnv.Wait) then
-        Inc(Done)
+      Pdf := sb([Cards[k].RcptHH, ' ', SafeFileName(
+        Cards[k].LegalName), '.pdf']);
+      if RenderHTML(Br, Html, CombinePath(Dir, Pdf), rkPDF,
+        Err, 816, 1056, 1, 60, @FEnv.Wait) then Inc(Done)
       else
         Pdf := '(failed: ' + Err + ')';
       Files.Add(Pdf);
     end;
     DeleteFile(CombinePath(Dir, 'card.html'));
-    uPrintouts.WriteEmailListCSV(Season, Cards, Files, CombinePath(Dir, 'email-list.csv'));
-    Status(sb([Done, ' of ', Length(Cards), ' cards made in ', Dir, LineEnding,
+    uPrintouts.WriteEmailListCSV(Season, Cards, Files,
+      CombinePath(Dir, 'email-list.csv'));
+    Status(sb([Done, ' of ', Length(Cards), ' cards made in ',
+      Dir, LineEnding,
       'email-list.csv there has each household''s email address and card file, for a mail merge.']));
   finally
     SetBusy(False);
@@ -829,12 +855,13 @@ begin
   if cbDesign.Items.IndexOf(Cur) < 0 then cbDesign.Items.Add(Cur);
   cbDesign.ItemIndex := cbDesign.Items.IndexOf(Cur);
   FDesign := LoadDesign(FEnv.Data, Cur);
-  lblSeasonDesign.Caption := sb(['(used for Purim ', FEnv.Data.Year,
-    '; changes are saved as you go)']);
+  lblSeasonDesign.Caption :=
+    sb(['(used for Purim ', FEnv.Data.Year, '; changes are saved as you go)']);
   DesignToControls;
 end;
 
-function TCardsPage.NewCheck(AForm: TScrollBox; const ACaption: String): TCheckBox;
+function TCardsPage.NewCheck(AForm: TScrollBox;
+  const ACaption: String): TCheckBox;
 begin
   Result := TCheckBox.Create(Self);
   Result.Caption := '';
@@ -884,7 +911,7 @@ begin
 end;
 
 function TCardsPage.NewFloat(AForm: TScrollBox; const ACaption: String;
-  AMin, AMax, AInc: Double): TFloatSpinEdit;
+  AMin, AMax, AInc: double): TFloatSpinEdit;
 begin
   Result := TFloatSpinEdit.Create(Self);
   Result.MinValue := AMin;
@@ -930,32 +957,32 @@ begin
   SetLength(Result, 1);
   case cbPreview.ItemIndex of
     0, 1:
+    begin
+      Keys := ASeason.WorstCaseKeys;
+      i := -1;
+      if Length(Keys) > 0 then
       begin
-        Keys := ASeason.WorstCaseKeys;
-        i := -1;
-        if Length(Keys) > 0 then
-        begin
-          if (cbPreview.ItemIndex = 1) and (Length(Keys) > 1) then
-            i := ASeason.CardIndex(Keys[1])
-          else
-            i := ASeason.CardIndex(Keys[0]);
-        end;
-        if i >= 0 then Result[0] := ASeason.Cards[i]
-        else Result[0] := SampleCard(ASeason);
+        if (cbPreview.ItemIndex = 1) and (Length(Keys) > 1) then
+          i := ASeason.CardIndex(Keys[1])
+        else
+          i := ASeason.CardIndex(Keys[0]);
       end;
+      if i >= 0 then Result[0] := ASeason.Cards[i]
+      else Result[0] := SampleCard(ASeason);
+    end;
     3:
-      begin
-        i := ASeason.CardIndex(FPreviewKey);
-        if i >= 0 then Result[0] := ASeason.Cards[i]
-        else Result[0] := SampleCard(ASeason);
-      end;
-  else
-    Result[0] := SampleCard(ASeason);
+    begin
+      i := ASeason.CardIndex(FPreviewKey);
+      if i >= 0 then Result[0] := ASeason.Cards[i]
+      else Result[0] := SampleCard(ASeason);
+    end;
+    else
+      Result[0] := SampleCard(ASeason);
   end;
 end;
 
-procedure TCardsPage.PreviewMouseDown(Sender: TObject; Button: TMouseButton;
-  Shift: TShiftState; X, Y: Integer);
+procedure TCardsPage.PreviewMouseDown(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 begin
   if (Button <> mbLeft) or (PreviewRect.Right <= PreviewRect.Left) then Exit;
   FDragging := True;
@@ -963,18 +990,19 @@ begin
   FDragNow := FDragStart;
 end;
 
-procedure TCardsPage.PreviewMouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+procedure TCardsPage.PreviewMouseMove(Sender: TObject;
+  Shift: TShiftState; X, Y: Integer);
 begin
   if not FDragging then Exit;
   FDragNow := Point(X, Y);
   pbPreview.Invalidate;
 end;
 
-procedure TCardsPage.PreviewMouseUp(Sender: TObject; Button: TMouseButton;
-  Shift: TShiftState; X, Y: Integer);
+procedure TCardsPage.PreviewMouseUp(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
 var
   R: TRect;
-  sx, sy: Double;
+  sx, sy: double;
   L, T, Rr, B: Integer;
 begin
   if not FDragging then Exit;
@@ -1009,7 +1037,7 @@ procedure TCardsPage.PreviewPaint(Sender: TObject);
 var
   R, Win: TRect;
   C: TCanvas;
-  sx, sy: Double;
+  sx, sy: double;
 begin
   C := pbPreview.Canvas;
   C.Brush.Color := clBtnShadow;
@@ -1027,12 +1055,13 @@ begin
   C.Brush.Style := bsClear;
   C.Pen.Color := clHighlight;
   C.Pen.Style := psDot;
-  if FDragging then
-    Win := Rect(Min(FDragStart.X, FDragNow.X), Min(FDragStart.Y, FDragNow.Y),
-      Max(FDragStart.X, FDragNow.X), Max(FDragStart.Y, FDragNow.Y))
+  if FDragging then Win := Rect(Min(FDragStart.X, FDragNow.X),
+      Min(FDragStart.Y, FDragNow.Y), Max(FDragStart.X, FDragNow.X),
+      Max(FDragStart.Y, FDragNow.Y))
   else
-    Win := Rect(R.Left + Round(FDesign.WinLeft * sx), R.Top + Round(FDesign.WinTop * sy),
-      R.Right - Round(FDesign.WinRight * sx), R.Bottom - Round(FDesign.WinBottom * sy));
+    Win := Rect(R.Left + Round(FDesign.WinLeft * sx), R.Top +
+      Round(FDesign.WinTop * sy), R.Right - Round(FDesign.WinRight * sx),
+      R.Bottom - Round(FDesign.WinBottom * sy));
   C.Rectangle(Win);
   C.Pen.Style := psSolid;
   C.Brush.Style := bsSolid;
@@ -1040,11 +1069,13 @@ end;
 
 function TCardsPage.PreviewRect: TRect;
 var
-  s: Double;
+  s: double;
   w, h: Integer;
 begin
-  if (FPreview.Graphic = nil) or (FPreview.Width = 0) then Exit(Rect(0, 0, 0, 0));
-  s := Min((pbPreview.Width - 16) / FPreview.Width, (pbPreview.Height - 16) / FPreview.Height);
+  if (FPreview.Graphic = nil) or (FPreview.Width = 0) then
+    Exit(Rect(0, 0, 0, 0));
+  s := Min((pbPreview.Width - 16) / FPreview.Width,
+    (pbPreview.Height - 16) / FPreview.Height);
   w := Round(FPreview.Width * s);
   h := Round(FPreview.Height * s);
   Result.Left := (pbPreview.Width - w) div 2;
@@ -1080,15 +1111,14 @@ begin
     Exit;
   end;
   if FEnv.Data.Stage < stComputed then
-    if MessageDlg('The season has not reached "Computed" yet, so orders may still change. ' +
-      'Print anyway?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+    if MessageDlg('The season has not reached "Computed" yet, so orders may still change. ' + 'Print anyway?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   PrintCards(Season.PrintedCards, Season, 'cards-all', chkFinal.Checked);
 end;
 
-procedure TCardsPage.PrintCards(const ACards: TSeasonCardArray; ASeason: TSeason;
-  const ABase: String; AFinal: Boolean);
+procedure TCardsPage.PrintCards(const ACards: TSeasonCardArray;
+  ASeason: TSeason; const ABase: String; AFinal: Boolean);
 var
-  DX, DY: Double;
+  DX, DY: double;
   Pdf: String;
   Batch: Integer;
 begin
@@ -1096,23 +1126,27 @@ begin
   SetBusy(True, sb(['Printing ', Length(ACards), ' cards to PDF...']));
   try
     // the PDF opens only after the print has been recorded
-    if not FEnv.MakePDF(CardDocumentHTML(FEnv.Data, ASeason, FDesign, ACards, crmPrint,
-      FEnv.OutDir, DX, DY), Stamped(ABase), Pdf, False) then Exit;
+    if not FEnv.MakePDF(CardDocumentHTML(FEnv.Data, ASeason,
+      FDesign, ACards, crmPrint, FEnv.OutDir, DX, DY),
+      Stamped(ABase), Pdf, False) then Exit;
     if AFinal then
     begin
       Batch := NextPrintBatch(FEnv.Data);
       RecordCardsPrinted(FEnv.Data, ACards, Batch);
-      Status(sb(['Printed ', Length(ACards), ' cards as final batch ', Batch, ': ', Pdf]));
+      Status(sb(['Printed ', Length(ACards), ' cards as final batch ',
+        Batch, ': ', Pdf]));
     end
     else
-      Status(sb(['Printed ', Length(ACards), ' cards (not marked final): ', Pdf]));
+      Status(sb(['Printed ', Length(ACards),
+        ' cards (not marked final): ', Pdf]));
   finally
     SetBusy(False);
   end;
   FEnv.OpenFile(Pdf);
   if AFinal and (FEnv.Data.Stage < stPrinted) then
-    if MessageDlg('Move the season''s stage to "Printed"?', mtConfirmation,
-      [mbYes, mbNo], 0) = mrYes then FEnv.Data.Stage := stPrinted;
+    if MessageDlg('Move the season''s stage to "Printed"?',
+      mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+      FEnv.Data.Stage := stPrinted;
 end;
 
 procedure TCardsPage.PrintChangedClick(Sender: TObject);
@@ -1131,9 +1165,10 @@ begin
       mtInformation, [mbOK], 0);
     Exit;
   end;
-  if MessageDlg(sb([Length(ChangedList), ' cards are new or differ from the last final print ',
-    '(a name, sender or route changed). Print them now, as final?']), mtConfirmation,
-    [mbYes, mbNo], 0) <> mrYes then Exit;
+  if MessageDlg(sb([Length(ChangedList),
+    ' cards are new or differ from the last final print ',
+    '(a name, sender or route changed). Print them now, as final?']),
+    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   PrintCards(ChangedList, Season, 'cards-changed', True);
 end;
 
@@ -1174,7 +1209,7 @@ var
   Dir, HtmlFile, PngFile, Err, Br: String;
   L: TStringList;
   LOwner: specialize TOwned<TStringList>;
-  W, H: Integer;
+  w, h: Integer;
   Png: TPortableNetworkGraphic;
   PngOwner: specialize TOwned<TPortableNetworkGraphic>;
   Bmp: TBitmap;
@@ -1191,10 +1226,13 @@ begin
       HtmlFile := CombinePath(Dir, 'card-preview.html');
       PngFile := CombinePath(Dir, 'card-preview.png');
       L := LOwner.Own(TStringList.Create);
-      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign, Cards, crmPreview, Dir);
+      L.Text := CardDocumentHTML(FEnv.Data, Season, FDesign,
+        Cards, crmPreview, Dir);
       L.SaveToFile(HtmlFile);
-      lblPreviewNote.Caption := sb([Cards[0].Recipient, ' · ', Length(Cards[0].Senders),
-        ' names · ', CssNum(CardWidthIn(FDesign)), ' x ', CssNum(CardHeightIn(FDesign)), ' in']);
+      lblPreviewNote.Caption :=
+        sb([Cards[0].Recipient, ' · ', Length(Cards[0].Senders),
+        ' names · ', CssNum(CardWidthIn(FDesign)), ' x ',
+        CssNum(CardHeightIn(FDesign)), ' in']);
     finally
       Season.Free;
     end;
@@ -1202,22 +1240,23 @@ begin
     if Br = '' then
     begin
       FPreview.Clear;
-      Status('The preview needs Microsoft Edge, Google Chrome or Chromium, which were not ' +
-        'found. "Open in browser" shows the card in your web browser instead.');
+      Status('The preview needs Microsoft Edge, Google Chrome or Chromium, which were not '
+        + 'found. "Open in browser" shows the card in your web browser instead.');
       pbPreview.Invalidate;
       Exit;
     end;
-    W := Round(CardWidthIn(FDesign) * 96);
-    H := Round(CardHeightIn(FDesign) * 96);
+    w := Round(CardWidthIn(FDesign) * 96);
+    h := Round(CardHeightIn(FDesign) * 96);
     // Headless Chrome/Edge make the viewport shorter than the window (by the
     // height of the toolbar it does not draw) and at least 500 px wide, so
     // ask for a taller window and keep only the card, top left.
-    if RenderHTML(Br, HtmlFile, PngFile, rkPNG, Err, W, H + 160, 2, 60, @FEnv.Wait) then
+    if RenderHTML(Br, HtmlFile, PngFile, rkPNG, Err, w, h +
+      160, 2, 60, @FEnv.Wait) then
     begin
       Png := PngOwner.Own(TPortableNetworkGraphic.Create);
       Bmp := BmpOwner.Own(TBitmap.Create);
       Png.LoadFromFile(PngFile);
-      Bmp.SetSize(Min(Png.Width, W * 2), Min(Png.Height, H * 2));
+      Bmp.SetSize(Min(Png.Width, w * 2), Min(Png.Height, h * 2));
       Bmp.Canvas.Draw(0, 0, Png);
       FPreview.Assign(Bmp);
       Status('');

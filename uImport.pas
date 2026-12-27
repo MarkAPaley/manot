@@ -52,7 +52,8 @@ type
 
   TColumnMap = array[TImportField] of Integer; // column index, -1 = none
 
-  TImportStatus = (isNew, isMatched, isUnmatched, isDuplicate, isReplacement, isNoOrders);
+  TImportStatus = (isNew, isMatched, isUnmatched, isDuplicate,
+    isReplacement, isNoOrders);
 
   // 'A' add orders, 'R' replace the respondent's earlier submission,
   // 'N' create a new household then add, 'S' skip.
@@ -65,11 +66,11 @@ type
     UnknownIDs: TIntArray;
     Groups: TIntArray;
     Reciproc: Integer;   // -1 not answered, 0 no, 1 yes
-    Cap: Currency;
+    Cap: currency;
     SenderID: Integer;
     MatchHow: String;
     Status: TImportStatus;
-    Action: Char;
+    Action: char;
     Note: String;
   end;
   TImportRowArray = array of TImportRow;
@@ -83,7 +84,8 @@ type
     FFileName: String;
     FHeaders: TStringList;
     FIndex: TSearchIndex;
-    function Cell(ARow: Integer; AField: TImportField; const AMap: TColumnMap): String;
+    function Cell(ARow: Integer; AField: TImportField;
+      const AMap: TColumnMap): String;
 
   public
     Map: TColumnMap;
@@ -152,10 +154,11 @@ end;
 procedure TTallyImport.Analyze;
 var
   r, k, n: Integer;
-  Imp, H, P, G: TDbf;
+  Imp, h, P, G: TDbf;
   ImpOwner, HOwner, POwner, GOwner: specialize TOwned<TDbf>;
   SeenSubmit, SeenResp, EmailToHH, GroupNames: TStringList;
-  SeenSubmitOwner, SeenRespOwner, EmailToHHOwner, GroupNamesOwner: specialize TOwned<TStringList>;
+  SeenSubmitOwner, SeenRespOwner, EmailToHHOwner,
+  GroupNamesOwner: specialize TOwned<TStringList>;
   Hits: TSearchHitArray;
   IDs, Shared: TIntArray;
   Key, Lower, s: String;
@@ -164,7 +167,8 @@ begin
   Rows := nil;
   SeenSubmit := SeenSubmitOwner.Own(TStringList.Create);
   SeenSubmit.Sorted := True;
-  SeenResp := SeenRespOwner.Own(TStringList.Create);   // RESPID=SUBMITID[,SUBMITID...] of earlier imports
+  SeenResp := SeenRespOwner.Own(TStringList.Create);
+  // RESPID=SUBMITID[,SUBMITID...] of earlier imports
   EmailToHH := EmailToHHOwner.Own(TStringList.Create);
   EmailToHH.Sorted := True;
   GroupNames := GroupNamesOwner.Own(TStringList.Create);
@@ -177,38 +181,39 @@ begin
     begin
       Key := Imp.FieldByName('RESPID').AsString;
       x := SeenResp.IndexOfName(Key);
-      if x < 0 then
-        SeenResp.Add(Key + '=' + Imp.FieldByName('SUBMITID').AsString)
+      if x < 0 then SeenResp.Add(Key + '=' +
+          Imp.FieldByName('SUBMITID').AsString)
       else
-        SeenResp[x] := SeenResp[x] + ',' + Imp.FieldByName('SUBMITID').AsString;
+        SeenResp[x] := SeenResp[x] + ',' +
+          Imp.FieldByName('SUBMITID').AsString;
     end;
     Imp.Next;
   end;
   Imp.Close;
 
-  H := HOwner.Own(FData.OpenReader(tbHousehold));
-  while not H.EOF do
+  h := HOwner.Own(FData.OpenReader(tbHousehold));
+  while not h.EOF do
   begin
-    if Trim(H.FieldByName('EMAIL').AsString) <> '' then
-      EmailToHH.Add(UTF8LowerCase(Trim(H.FieldByName('EMAIL').AsString)) + '=' +
-        H.FieldByName('ID').AsString);
-    H.Next;
+    if Trim(h.FieldByName('EMAIL').AsString) <> '' then
+      EmailToHH.Add(UTF8LowerCase(Trim(h.FieldByName('EMAIL').AsString)) +
+        '=' + h.FieldByName('ID').AsString);
+    h.Next;
   end;
-  H.Close;
+  h.Close;
   P := POwner.Own(FData.OpenReader(tbPeople));
   while not P.EOF do
   begin
     if Trim(P.FieldByName('EMAIL').AsString) <> '' then
-      EmailToHH.Add(UTF8LowerCase(Trim(P.FieldByName('EMAIL').AsString)) + '=' +
-        P.FieldByName('HHID').AsString);
+      EmailToHH.Add(UTF8LowerCase(Trim(P.FieldByName('EMAIL').AsString)) +
+        '=' + P.FieldByName('HHID').AsString);
     P.Next;
   end;
   P.Close;
   G := GOwner.Own(FData.OpenReader(tbGroups));
   while not G.EOF do
   begin
-    GroupNames.Add(UTF8LowerCase(Trim(G.FieldByName('NAME').AsString)) + '=' +
-      G.FieldByName('ID').AsString);
+    GroupNames.Add(UTF8LowerCase(Trim(G.FieldByName('NAME').AsString)) +
+      '=' + G.FieldByName('ID').AsString);
     G.Next;
   end;
   G.Close;
@@ -230,13 +235,12 @@ begin
       GroupText := Cell(r, ifGroups, Map);
       RecipYesNo := Cell(r, ifReciproc, Map);
       CapText := Cell(r, ifCap, Map);
-      if SubmitID = '' then SubmitID := 'row' + IntToStr(Row) + '-' +
-        ExtractFileName(FFileName);
+      if SubmitID = '' then
+        SubmitID := 'row' + IntToStr(Row) + '-' + ExtractFileName(FFileName);
 
       // Recipients: every (#nnnn), checked against the households.
       IDs := ExtractMemberIDs(RecipText);
-      for k := 0 to High(IDs) do
-        if FIndex.DisplayOf(IDs[k]) <> '' then
+      for k := 0 to High(IDs) do if FIndex.DisplayOf(IDs[k]) <> '' then
           IntArrayAdd(Recipients, IDs[k])
         else
           IntArrayAdd(UnknownIDs, IDs[k]);
@@ -248,7 +252,8 @@ begin
 
       s := UTF8LowerCase(Trim(RecipYesNo));
       if s = '' then Reciproc := -1
-      else if (s[1] = 'y') or (Pos('yes', s) > 0) or (s = 'true') then Reciproc := 1
+      else if (s[1] = 'y') or (Pos('yes', s) > 0) or (s = 'true') then
+        Reciproc := 1
       else Reciproc := 0;
       Cap := ParseMoney(CapText, 0);
 
@@ -260,19 +265,18 @@ begin
       if Email <> '' then
       begin
         Lower := UTF8LowerCase(Email);
-        for x := 0 to EmailToHH.Count - 1 do
-          if EmailToHH.Names[x] = Lower then
+        for x := 0 to EmailToHH.Count - 1 do if EmailToHH.Names[x] = Lower then
           begin
             n := StrToIntDef(EmailToHH.ValueFromIndex[x], 0);
-            if (n > 0) and not IntArrayContains(Shared, n) then IntArrayAdd(Shared, n);
+            if (n > 0) and not IntArrayContains(Shared, n) then
+              IntArrayAdd(Shared, n);
           end;
         if Length(Shared) = 1 then
         begin
           SenderID := Shared[0];
           MatchHow := 'email';
         end
-        else if Length(Shared) > 1 then
-          MatchHow := 'shared email';
+        else if Length(Shared) > 1 then MatchHow := 'shared email';
       end;
       if (SenderID = 0) and (Length(Shared) < 2) and (Name <> '') then
       begin
@@ -310,7 +314,8 @@ begin
       begin
         Status := isUnmatched;
         Action := 'S';
-        Note := 'this email belongs to ' + IntToStr(Length(Shared)) + ' households (';
+        Note := 'this email belongs to ' + IntToStr(Length(Shared)) +
+          ' households (';
         for x := 0 to High(Shared) do
         begin
           if x > 0 then Note := Note + ', ';
@@ -345,11 +350,13 @@ begin
     // one replaces the earlier.
     for k := 0 to r - 1 do
       if (Rows[r].RespID <> '') and (Rows[k].RespID = Rows[r].RespID) and
-        (Rows[k].Status <> isDuplicate) and (Rows[r].Status <> isDuplicate) then
+        (Rows[k].Status <> isDuplicate) and (Rows[r].Status <>
+        isDuplicate) then
       begin
         Rows[r].Status := isReplacement;
         if Rows[r].SenderID <> 0 then Rows[r].Action := 'R';
-        Rows[r].Note := 'replaces row ' + IntToStr(Rows[k].Row) + ' of this file';
+        Rows[r].Note := 'replaces row ' + IntToStr(Rows[k].Row) +
+          ' of this file';
       end;
   end;
 end;
@@ -357,11 +364,11 @@ end;
 function TTallyImport.Apply(ALate: Boolean): String;
 var
   r, k, nOrders, nRows, nNew, nReplaced: Integer;
-  PriceEach: Currency;
-  O, Imp, H: TDbf;
+  PriceEach: currency;
+  O, Imp, h: TDbf;
   Earlier: TStringList;
   EarlierOwner: specialize TOwned<TStringList>;
-  GroupPrice: Currency;
+  GroupPrice: currency;
   OrigResp: String;
 begin
   nOrders := 0;
@@ -371,10 +378,9 @@ begin
   PriceEach := FData.GetMoney('PRICEEACH');
   O := FData.Table(tbOrders);
   Imp := FData.Table(tbImports);
-  H := FData.Table(tbHousehold);
+  h := FData.Table(tbHousehold);
   Earlier := EarlierOwner.Own(TStringList.Create);
-  for r := 0 to High(Rows) do
-    with Rows[r] do
+  for r := 0 to High(Rows) do with Rows[r] do
     begin
       if not (Action in ['A', 'R', 'N']) then Continue;
       if Action = 'N' then
@@ -398,7 +404,8 @@ begin
           while not Imp.EOF do
           begin
             OrigResp := Imp.FieldByName('RESPID').AsString;
-            if (OrigResp = RespID) and (Imp.FieldByName('YEAR').AsInteger = FData.Year) then
+            if (OrigResp = RespID) and
+              (Imp.FieldByName('YEAR').AsInteger = FData.Year) then
               Earlier.Add(Imp.FieldByName('SUBMITID').AsString);
             Imp.Next;
           end;
@@ -429,17 +436,19 @@ begin
       // Update the sender's details from the form.
       if FData.LocateID(tbHousehold, SenderID) then
       begin
-        H.Edit;
-        if DonatedBy <> '' then FData.SetStr(H.FieldByName('DONATEDBY'), DonatedBy);
-        if (Email <> '') and (Trim(H.FieldByName('EMAIL').AsString) = '') then
-          FData.SetStr(H.FieldByName('EMAIL'), Email);
-        if Reciproc >= 0 then H.FieldByName('RECIPROC').AsBoolean := Reciproc = 1;
-        if (Reciproc = 1) and (Cap > 0) then H.FieldByName('RECIPCAP').AsFloat := Cap;
-        H.Post;
+        h.Edit;
+        if DonatedBy <> '' then
+          FData.SetStr(h.FieldByName('DONATEDBY'), DonatedBy);
+        if (Email <> '') and (Trim(h.FieldByName('EMAIL').AsString) = '') then
+          FData.SetStr(h.FieldByName('EMAIL'), Email);
+        if Reciproc >= 0 then h.FieldByName('RECIPROC').AsBoolean :=
+            Reciproc = 1;
+        if (Reciproc = 1) and (Cap > 0) then
+          h.FieldByName('RECIPCAP').AsFloat := Cap;
+        h.Post;
       end;
 
-      for k := 0 to High(Recipients) do
-        if Recipients[k] <> SenderID then
+      for k := 0 to High(Recipients) do if Recipients[k] <> SenderID then
         begin
           FData.AddOrder(SenderID, 0, Recipients[k], 0, PriceEach, SubmitID,
             ALate, Submitted);
@@ -450,7 +459,8 @@ begin
         GroupPrice := 0;
         if FData.Table(tbGroups).Locate('ID', Groups[k], []) then
           GroupPrice := RoundCents(FData.Table(tbGroups).FieldByName('PRICE').AsFloat);
-        FData.AddOrder(SenderID, 0, 0, Groups[k], GroupPrice, SubmitID, ALate, Submitted);
+        FData.AddOrder(SenderID, 0, 0, Groups[k], GroupPrice,
+          SubmitID, ALate, Submitted);
         Inc(nOrders);
       end;
 
@@ -459,7 +469,8 @@ begin
       FData.SetStr(Imp.FieldByName('SUBMITID'), SubmitID);
       FData.SetStr(Imp.FieldByName('RESPID'), RespID);
       Imp.FieldByName('HHID').AsInteger := SenderID;
-      if Submitted <> 0 then Imp.FieldByName('SUBMITTED').AsDateTime := Submitted;
+      if Submitted <> 0 then Imp.FieldByName('SUBMITTED').AsDateTime :=
+          Submitted;
       Imp.FieldByName('IMPORTED').AsDateTime := Now;
       Imp.FieldByName('ACTION').AsString := Action;
       FData.SetStr(Imp.FieldByName('FILENAME'), ExtractFileName(FFileName));
@@ -467,12 +478,14 @@ begin
       Inc(nRows);
     end;
   SaveMap;
-  Result := Format('Imported %d submission(s): %d order(s) added, %d earlier ' +
-    'order(s) replaced, %d new household(s).', [nRows, nOrders, nReplaced, nNew]);
+  Result := Format('Imported %d submission(s): %d order(s) added, %d earlier '
+    + 'order(s) replaced, %d new household(s).',
+    [nRows, nOrders, nReplaced, nNew]);
   FData.LogChange(tbImports, 0, ExtractFileName(FFileName) + ': ' + Result);
 end;
 
-function TTallyImport.Cell(ARow: Integer; AField: TImportField; const AMap: TColumnMap): String;
+function TTallyImport.Cell(ARow: Integer; AField: TImportField;
+  const AMap: TColumnMap): String;
 begin
   if (AMap[AField] < 0) or (AMap[AField] >= Length(FCells[ARow])) then
     Result := ''
@@ -492,8 +505,8 @@ var
   var
     i: Integer;
   begin
-    for i := Low(AParts) to High(AParts) do
-      if Pos(AParts[i], AText) > 0 then Exit(True);
+    for i := Low(AParts) to High(AParts) do if Pos(AParts[i], AText) > 0 then
+        Exit(True);
     Result := False;
   end;
 
@@ -502,22 +515,34 @@ begin
   for c := 0 to FHeaders.Count - 1 do
   begin
     h := UTF8LowerCase(FHeaders[c]);
-    if (Map[ifSubmitID] < 0) and Has(h, ['submission id']) then Map[ifSubmitID] := c
-    else if (Map[ifRespID] < 0) and Has(h, ['respondent id']) then Map[ifRespID] := c
-    else if (Map[ifSubmitted] < 0) and Has(h, ['submitted at', 'submitted', 'timestamp']) then Map[ifSubmitted] := c
-    else if (Map[ifEmail] < 0) and Has(h, ['email', 'e-mail']) then Map[ifEmail] := c
-    else if (Map[ifDonatedBy] < 0) and Has(h, ['appear', 'card', 'donated']) then Map[ifDonatedBy] := c
-    else if (Map[ifRecipients] < 0) and Has(h, ['send mishloach', 'send to these', 'recipients', 'families']) then Map[ifRecipients] := c
+    if (Map[ifSubmitID] < 0) and Has(h, ['submission id']) then
+      Map[ifSubmitID] := c
+    else if (Map[ifRespID] < 0) and Has(h, ['respondent id']) then
+      Map[ifRespID] := c
+    else if (Map[ifSubmitted] < 0) and
+      Has(h, ['submitted at', 'submitted', 'timestamp']) then
+      Map[ifSubmitted] := c
+    else if (Map[ifEmail] < 0) and Has(h, ['email', 'e-mail']) then
+      Map[ifEmail] := c
+    else if (Map[ifDonatedBy] < 0) and Has(h, ['appear', 'card', 'donated'])
+    then Map[ifDonatedBy] := c
+    else if (Map[ifRecipients] < 0) and
+      Has(h, ['send mishloach', 'send to these', 'recipients',
+      'families'])
+    then Map[ifRecipients] := c
     else if (Map[ifGroups] < 0) and Has(h, ['group']) then Map[ifGroups] := c
-    else if (Map[ifCap] < 0) and Has(h, ['go over', 'cap', 'limit']) then Map[ifCap] := c
-    else if (Map[ifReciproc] < 0) and Has(h, ['back', 'recipro']) then Map[ifReciproc] := c
-    else if (Map[ifName] < 0) and Has(h, ['your name', 'name']) then Map[ifName] := c;
+    else if (Map[ifCap] < 0) and Has(h, ['go over', 'cap', 'limit']) then
+      Map[ifCap] := c
+    else if (Map[ifReciproc] < 0) and Has(h, ['back', 'recipro']) then
+      Map[ifReciproc] := c
+    else if (Map[ifName] < 0) and Has(h, ['your name', 'name']) then
+      Map[ifName] := c;
   end;
   // A recipients column not found by wording: the one holding "(#".
   if (Map[ifRecipients] < 0) and (Length(FCells) > 0) then
-    for c := 0 to FHeaders.Count - 1 do
-      for k := 0 to High(FCells) do
-        if (Map[ifRecipients] < 0) and (Length(ExtractMemberIDs(FCells[k][c])) > 0) then
+    for c := 0 to FHeaders.Count - 1 do for k := 0 to High(FCells) do
+        if (Map[ifRecipients] < 0) and
+          (Length(ExtractMemberIDs(FCells[k][c])) > 0) then
           Map[ifRecipients] := c;
 
   // A remembered mapping wins wherever its column name is present.
@@ -560,14 +585,12 @@ begin
   Doc.Delimiter := ',';
   Doc.QuoteChar := '"';
   Doc.CSVText := StripUTF8BOM(Raw.Text);
-  if Doc.RowCount = 0 then
-    raise Exception.Create('The file is empty.');
-  for c := 0 to Doc.ColCount[0] - 1 do
-    FHeaders.Add(Trim(Doc.Cells[c, 0]));
+  if Doc.RowCount = 0 then raise Exception.Create('The file is empty.');
+  for c := 0 to Doc.ColCount[0] - 1 do FHeaders.Add(Trim(Doc.Cells[c, 0]));
   for r := 1 to Doc.RowCount - 1 do
   begin
-    if (Doc.ColCount[r] = 0) or ((Doc.ColCount[r] = 1) and (Trim(Doc.Cells[0, r]) = '')) then
-      Continue;
+    if (Doc.ColCount[r] = 0) or ((Doc.ColCount[r] = 1) and
+      (Trim(Doc.Cells[0, r]) = '')) then Continue;
     SetLength(FCells, Length(FCells) + 1);
     SetLength(FCells[High(FCells)], FHeaders.Count);
     for c := 0 to FHeaders.Count - 1 do

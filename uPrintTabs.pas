@@ -58,7 +58,7 @@ type
     // the file that was opened. False on failure (message already shown).
     function MakePDF(const AHtml, ABase: String; out APdf: String;
       AOpen: Boolean = True; ATimeoutSec: Integer = 300): Boolean;
-    procedure Offsets(out DX, DY: Double);
+    procedure Offsets(out DX, DY: double);
     procedure OpenFile(const AFileName: String);
     function OutDir: String;            // print/<year>, ready for HTML
     procedure Wait;
@@ -139,12 +139,12 @@ type
     procedure DataOpened;
   end;
 
-{ Shared with uCardsTab }
+  { Shared with uCardsTab }
 
 // ABase with a date-time stamp, so each print-out gets its own file.
 function Stamped(const ABase: String): String;
-function MakeButton(AParent: TWinControl; const ACaption: String; AOnClick: TNotifyEvent;
-  AWidth: Integer = 0): TButton;
+function MakeButton(AParent: TWinControl; const ACaption: String;
+  AOnClick: TNotifyEvent; AWidth: Integer = 0): TButton;
 function MakeLabel(AParent: TWinControl; const ACaption: String): TLabel;
 function FlowPanel(AParent: TWinControl; AAlign: TAlign = alTop): TFlowPanel;
 // A sample card with a spread of names, for the preview and calibration.
@@ -171,8 +171,8 @@ begin
   Result := FindBrowser(FData.GetSetting('BROWSER'));
 end;
 
-function TPrintEnv.MakePDF(const AHtml, ABase: String; out APdf: String;
-  AOpen: Boolean; ATimeoutSec: Integer): Boolean;
+function TPrintEnv.MakePDF(const AHtml, ABase: String;
+  out APdf: String; AOpen: Boolean; ATimeoutSec: Integer): Boolean;
 var
   Dir, HtmlFile, Err, Br: String;
   L: TStringList;
@@ -189,10 +189,11 @@ begin
   if Br = '' then
   begin
     if not FWarnedNoBrowser then
-      MessageDlg('No browser for printing PDFs was found (Microsoft Edge, Google Chrome or ' +
-        'Chromium). The page will open in your web browser instead: print it from there ' +
-        'with Ctrl+P, at 100% / actual size, with "Background graphics" turned on.' +
-        LineEnding + LineEnding + 'Settings > "Browser used for printing" can point manot ' +
+      MessageDlg('No browser for printing PDFs was found (Microsoft Edge, Google Chrome or '
+        + 'Chromium). The page will open in your web browser instead: print it from there '
+        + 'with Ctrl+P, at 100% / actual size, with "Background graphics" turned on.'
+        + LineEnding + LineEnding +
+        'Settings > "Browser used for printing" can point manot ' +
         'to a browser it did not find.', mtInformation, [mbOK], 0);
     FWarnedNoBrowser := True;
     APdf := HtmlFile;
@@ -200,10 +201,13 @@ begin
     Exit(True);
   end;
   APdf := CombinePath(Dir, ABase + '.pdf');
-  if not RenderHTML(Br, HtmlFile, APdf, rkPDF, Err, 816, 1056, 1, ATimeoutSec, @Wait) then
+  if not RenderHTML(Br, HtmlFile, APdf, rkPDF, Err, 816, 1056,
+    1, ATimeoutSec, @Wait) then
   begin
-    MessageDlg('The PDF could not be made:' + LineEnding + Err + LineEnding + LineEnding +
-      'The page itself was saved and can be printed from a browser:' + LineEnding + HtmlFile,
+    MessageDlg('The PDF could not be made:' + LineEnding + Err +
+      LineEnding + LineEnding +
+      'The page itself was saved and can be printed from a browser:' +
+      LineEnding + HtmlFile,
       mtError, [mbOK], 0);
     LogError('Printing ' + ABase + ': ' + Err);
     APdf := '';
@@ -214,7 +218,7 @@ begin
   Result := True;
 end;
 
-procedure TPrintEnv.Offsets(out DX, DY: Double);
+procedure TPrintEnv.Offsets(out DX, DY: double);
 begin
   FindPrinterOffset(ParsePrinterOffsets(FData.GetSetting('PRINTERS')),
     FData.GetSetting('PRINTER'), DX, DY);
@@ -223,8 +227,8 @@ end;
 procedure TPrintEnv.OpenFile(const AFileName: String);
 begin
   if not OpenDocument(AFileName) then
-    MessageDlg('The file is ready but could not be opened automatically:' + LineEnding +
-      AFileName, mtInformation, [mbOK], 0);
+    MessageDlg('The file is ready but could not be opened automatically:' +
+      LineEnding + AFileName, mtInformation, [mbOK], 0);
 end;
 
 function TPrintEnv.OutDir: String;
@@ -251,8 +255,8 @@ begin
   Result.Top := 100000;
 end;
 
-function MakeButton(AParent: TWinControl; const ACaption: String; AOnClick: TNotifyEvent;
-  AWidth: Integer = 0): TButton;
+function MakeButton(AParent: TWinControl; const ACaption: String;
+  AOnClick: TNotifyEvent; AWidth: Integer = 0): TButton;
 begin
   Result := TButton.Create(AParent.Owner);
   Result.Parent := AParent;
@@ -274,13 +278,17 @@ end;
 
 function SampleCard(ASeason: TSeason): TSeasonCard;
 const
-  NAMES: array[0..23] of String = ('The Abrams Family', 'Rabbi David & Miriam Cohen',
+  NAMES: array[0..23] of String =
+    ('The Abrams Family', 'Rabbi David & Miriam Cohen',
     'משפחת לוי', 'Sarah Goldberg', 'The Friedmans and their dog Latke',
-    'Eli & Hannah Rosenbaum', 'Dr. Ruth Klein', 'The Mizrahi Family · משפחת מזרחי',
-    'Josh & Tova Weiss', 'Sisterhood', 'Ben & Leah Shapiro', 'Ari Stern',
-    'The Kaplan Family', 'Noam & Yael Peretz', 'Miriam Adler', 'The Rubins',
-    'Cantor Avi Stern', 'Dan & Rivka Katz', 'The Nadler Family', 'Esther Gordon',
-    'Moshe & Chaya Perlman', 'The Bergers', 'Rachel Feldman', 'משפחת פרץ');
+    'Eli & Hannah Rosenbaum', 'Dr. Ruth Klein',
+    'The Mizrahi Family · משפחת מזרחי',
+    'Josh & Tova Weiss', 'Sisterhood', 'Ben & Leah Shapiro',
+    'Ari Stern', 'The Kaplan Family', 'Noam & Yael Peretz',
+    'Miriam Adler', 'The Rubins', 'Cantor Avi Stern',
+    'Dan & Rivka Katz', 'The Nadler Family', 'Esther Gordon',
+    'Moshe & Chaya Perlman', 'The Bergers', 'Rachel Feldman',
+    'משפחת פרץ');
 var
   k: Integer;
 begin
@@ -355,12 +363,12 @@ var
 begin
   if not FEnv.Data.IsOpen then Exit;
   Br := FEnv.Browser;
-  if Br = '' then
-    lblBrowser.Caption := 'PDFs: no browser found; pages open in your web browser to print.'
+  if Br = '' then lblBrowser.Caption :=
+      'PDFs: no browser found; pages open in your web browser to print.'
   else
     lblBrowser.Caption := 'PDFs are made with ' + BrowserDisplayName(Br) + '.';
-  if FEnv.Data.Stage < stComputed then
-    lblWarn.Caption := 'The season is not computed yet: these lists may still change.'
+  if FEnv.Data.Stage < stComputed then lblWarn.Caption :=
+      'The season is not computed yet: these lists may still change.'
   else
     lblWarn.Caption := '';
   ShowMapStatus;
@@ -420,7 +428,8 @@ begin
   cbLabels.Parent := G;
   cbLabels.Style := csDropDownList;
   cbLabels.Constraints.MinWidth := 330;
-  for k := 0 to High(LABEL_SPECS) do cbLabels.Items.Add(LABEL_SPECS[k].Caption);
+  for k := 0 to High(LABEL_SPECS) do
+    cbLabels.Items.Add(LABEL_SPECS[k].Caption);
   cbLabels.OnChange := @LabelTypeChange;
   MakeLabel(G, 'Start at label:');
   seStart := TSpinEdit.Create(Self);
@@ -506,8 +515,9 @@ begin
       SetLength(Cards, 1);
       Cards[0] := SampleCard(Season);
     end;
-    if FEnv.MakePDF(CardDocumentHTML(FEnv.Data, Season, D, Cards, crmCalibration,
-      FEnv.OutDir, seDX.Value, seDY.Value), Stamped('calibration'), Pdf) then
+    if FEnv.MakePDF(CardDocumentHTML(FEnv.Data, Season, D, Cards,
+      crmCalibration, FEnv.OutDir, seDX.Value, seDY.Value),
+      Stamped('calibration'), Pdf) then
       Log('Calibration page (with the offsets shown above): ' + Pdf);
   finally
     Season.Free;
@@ -568,9 +578,9 @@ begin
   SetBusy(True);
   Season := TSeason.Create(FEnv.Data);
   try
-    if FEnv.MakePDF(StatementsHTML(Season, ADueOnly, ReportStamp(Season.HebYear, 'Statement'), n),
-      Stamped('statements'), Pdf) then
-      Log(sb(['Statements for ', n, ' households: ', Pdf]));
+    if FEnv.MakePDF(StatementsHTML(Season, ADueOnly,
+      ReportStamp(Season.HebYear, 'Statement'), n), Stamped('statements'), Pdf)
+    then Log(sb(['Statements for ', n, ' households: ', Pdf]));
   finally
     Season.Free;
     SetBusy(False);
@@ -586,7 +596,8 @@ begin
   SetBusy(True);
   Season := TSeason.Create(FEnv.Data);
   try
-    if FEnv.MakePDF(DriverSheetsHTML(Season, ReportStamp(Season.HebYear, 'Working copy')),
+    if FEnv.MakePDF(DriverSheetsHTML(Season,
+      ReportStamp(Season.HebYear, 'Working copy')),
       Stamped('driver-sheets'), Pdf) then Log('Driver sheets: ' + Pdf);
   finally
     Season.Free;
@@ -603,7 +614,7 @@ end;
 procedure TPrintPage.LabelsClick(Sender: TObject);
 var
   Season: TSeason;
-  DX, DY: Double;
+  DX, DY: double;
   Pdf: String;
   Kind: TLabelKind;
 begin
@@ -613,9 +624,9 @@ begin
   SetBusy(True);
   Season := TSeason.Create(FEnv.Data);
   try
-    if FEnv.MakePDF(LabelsHTML(Season, Season.PrintedCards, Kind,
-      LABEL_SPECS[Max(0, cbLabels.ItemIndex)], seStart.Value, DX, DY), Stamped('labels'), Pdf) then
-      Log('Labels: ' + Pdf);
+    if FEnv.MakePDF(LabelsHTML(Season, Season.PrintedCards,
+      Kind, LABEL_SPECS[Max(0, cbLabels.ItemIndex)], seStart.Value, DX, DY),
+      Stamped('labels'), Pdf) then Log('Labels: ' + Pdf);
   finally
     Season.Free;
     SetBusy(False);
@@ -627,7 +638,8 @@ begin
   if cbLabels.ItemIndex >= 0 then
   begin
     FEnv.Data.SetSetting('LABELTYPE', LABEL_SPECS[cbLabels.ItemIndex].Code);
-    seStart.MaxValue := LABEL_SPECS[cbLabels.ItemIndex].Cols * LABEL_SPECS[cbLabels.ItemIndex].Rows;
+    seStart.MaxValue := LABEL_SPECS[cbLabels.ItemIndex].Cols *
+      LABEL_SPECS[cbLabels.ItemIndex].Rows;
   end;
 end;
 
@@ -635,7 +647,7 @@ procedure TPrintPage.LoadPrinters;
 var
   A: TPrinterOffsetArray;
   k: Integer;
-  DX, DY: Double;
+  DX, DY: double;
 begin
   A := ParsePrinterOffsets(FEnv.Data.GetSetting('PRINTERS'));
   edPrinter.Items.Clear;
@@ -652,17 +664,14 @@ procedure TPrintPage.LocateClick(Sender: TObject);
 var
   Counts: TGeoCounts;
   Err: String;
-  Lat, Lon: Double;
+  Lat, Lon: double;
   Season: TSeason;
   SeasonOwner: specialize TOwned<TSeason>;
   k, Shown: Integer;
 begin
   if FBusy then Exit;
   DepotExit(nil);
-  if MessageDlg('manot will send the street addresses (no names, phones or emails) that are ' +
-    'not yet on the map to the U.S. Census Bureau''s free geocoder over the internet, to find ' +
-    'where they are. Only US addresses can be found.' + LineEnding + LineEnding + 'Go ahead?',
-    mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+  if MessageDlg('manot will send the street addresses (no names, phones or emails) that are ' + 'not yet on the map to the U.S. Census Bureau''s free geocoder over the internet, to find ' + 'where they are. Only US addresses can be found.' + LineEnding + LineEnding + 'Go ahead?', mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
   SetBusy(True);
   try
     if Trim(FEnv.Data.GetSetting('DEPOTADDR')) <> '' then
@@ -670,7 +679,8 @@ begin
         Log(sb(['Start (the synagogue): ', CssNum6(Lat), ', ', CssNum6(Lon)]))
       else
         Log('Start address: ' + Err);
-    if not GeocodeAddresses(FEnv.Data, True, @FEnv.Wait, @GeoProgress, Counts, Err) then
+    if not GeocodeAddresses(FEnv.Data, True, @FEnv.Wait,
+      @GeoProgress, Counts, Err) then
     begin
       Log('Could not locate the addresses: ' + Err);
       MessageDlg(Err, mtError, [mbOK], 0);
@@ -679,8 +689,9 @@ begin
     if Counts.Asked = 0 then
       Log('Every US address that can be located already is.')
     else
-      Log(sb(['Located ', Counts.Exact + Counts.Approx, ' of ', Counts.Asked, ' addresses (',
-        Counts.Exact, ' exactly, ', Counts.Approx, ' approximately); ', Counts.Ties,
+      Log(sb(['Located ', Counts.Exact + Counts.Approx, ' of ',
+        Counts.Asked, ' addresses (', Counts.Exact, ' exactly, ',
+        Counts.Approx, ' approximately); ', Counts.Ties,
         ' unclear and ', Counts.NotFound, ' not found.']));
     Season := SeasonOwner.Own(TSeason.Create(FEnv.Data));
     Shown := 0;
@@ -689,11 +700,12 @@ begin
         not Season.Cards[k].Located then
       begin
         if Shown = 0 then
-          Log('Not on the map (check the spelling, or type the latitude and longitude ' +
-            'from any map into the Addresses grid):');
+          Log('Not on the map (check the spelling, or type the latitude and longitude '
+            + 'from any map into the Addresses grid):');
         Inc(Shown);
         if Shown <= 40 then
-          Log('    ' + Season.Cards[k].Recipient + ': ' + AddressOneLine(Season.Cards[k]));
+          Log('    ' + Season.Cards[k].Recipient + ': ' +
+            AddressOneLine(Season.Cards[k]));
       end;
     if Shown > 40 then Log(sb(['    ...and ', Shown - 40, ' more']));
   finally
@@ -721,8 +733,9 @@ begin
   SetBusy(True);
   Season := TSeason.Create(FEnv.Data);
   try
-    if FEnv.MakePDF(PackingListHTML(Season, ReportStamp(Season.HebYear, 'Working copy')),
-      Stamped('packing-list'), Pdf) then Log('Packing list: ' + Pdf);
+    if FEnv.MakePDF(PackingListHTML(Season,
+      ReportStamp(Season.HebYear, 'Working copy')), Stamped('packing-list'),
+      Pdf) then Log('Packing list: ' + Pdf);
   finally
     Season.Free;
     SetBusy(False);
@@ -731,9 +744,10 @@ end;
 
 procedure TPrintPage.PrinterChange(Sender: TObject);
 var
-  DX, DY: Double;
+  DX, DY: double;
 begin
-  FindPrinterOffset(ParsePrinterOffsets(FEnv.Data.GetSetting('PRINTERS')), edPrinter.Text, DX, DY);
+  FindPrinterOffset(ParsePrinterOffsets(FEnv.Data.GetSetting('PRINTERS')),
+    edPrinter.Text, DX, DY);
   seDX.Value := DX;
   seDY.Value := DY;
 end;
@@ -751,7 +765,8 @@ begin
   F := CombinePath(FEnv.OutDir, 'route-map.html');
   L.Text := RouteMapHTML(Season);
   L.SaveToFile(F);
-  Log('Route map (opens in your web browser; the streets need the internet): ' + F);
+  Log('Route map (opens in your web browser; the streets need the internet): '
+    + F);
   FEnv.OpenFile(F);
 end;
 
@@ -761,7 +776,7 @@ var
   n: Integer;
   ByMap: Boolean;
   Info, How: String;
-  Lat, Lon: Double;
+  Lat, Lon: double;
 begin
   DepotExit(nil);
   ByMap := cbRouteHow.ItemIndex = 0;
@@ -769,17 +784,13 @@ begin
   begin
     How := 'by map, as slices of town starting from the synagogue, each in driving order';
     if not DepotLocation(FEnv.Data, Lat, Lon) then
-      How := How + ' (the start address is not located: use "Locate addresses" first for ' +
-        'routes that begin at the synagogue)';
+      How := How + ' (the start address is not located: use "Locate addresses" first for '
+        + 'routes that begin at the synagogue)';
   end
   else
     How := 'by ZIP code, street and house number';
   MR := QuestionDlg('Plan routes',
-    sb(['Give delivery routes and stop numbers to this season''s basket recipients, ',
-    seStops.Value, ' stops per route, ', How, '?', LineEnding, LineEnding,
-    'Pick-ups get route P and shipped baskets route S. Cards printed as final ',
-    'with old route codes will show up as changed.']), mtConfirmation,
-    [mrYes, 'Only those without a route', mrNo, 'Replan everyone', mrCancel, 'Cancel'], 0);
+    sb(['Give delivery routes and stop numbers to this season''s basket recipients, ', seStops.Value, ' stops per route, ', How, '?', LineEnding, LineEnding, 'Pick-ups get route P and shipped baskets route S. Cards printed as final ', 'with old route codes will show up as changed.']), mtConfirmation, [mrYes, 'Only those without a route', mrNo, 'Replan everyone', mrCancel, 'Cancel'], 0);
   if MR = mrCancel then Exit;
   FEnv.Data.SetSetting('ROUTESIZE', IntToStr(seStops.Value));
   SetBusy(True);
@@ -802,8 +813,7 @@ begin
   if PName = '' then PName := 'Office printer';
   A := ParsePrinterOffsets(FEnv.Data.GetSetting('PRINTERS'));
   Found := False;
-  for k := 0 to High(A) do
-    if UTF8CompareText(A[k].Name, PName) = 0 then
+  for k := 0 to High(A) do if UTF8CompareText(A[k].Name, PName) = 0 then
     begin
       A[k].DXmm := seDX.Value;
       A[k].DYmm := seDY.Value;
@@ -820,8 +830,9 @@ begin
   FEnv.Data.SetSetting('PRINTERS', FormatPrinterOffsets(A));
   FEnv.Data.SetSetting('PRINTER', PName);
   LoadPrinters;
-  Log(sb(['Offsets for "', PName, '": ', CssNum(seDX.Value), ' mm across, ',
-    CssNum(seDY.Value), ' mm down. Cards and labels now print with them.']));
+  Log(sb(['Offsets for "', PName, '": ', CssNum(seDX.Value),
+    ' mm across, ', CssNum(seDY.Value),
+    ' mm down. Cards and labels now print with them.']));
 end;
 
 procedure TPrintPage.SetBusy(ABusy: Boolean);
@@ -849,7 +860,7 @@ var
   Season: TSeason;
   SeasonOwner: specialize TOwned<TSeason>;
   k, n, Loc: Integer;
-  Lat, Lon: Double;
+  Lat, Lon: double;
   s: String;
 begin
   if not FEnv.Data.IsOpen then Exit;
@@ -919,12 +930,7 @@ begin
   L.WordWrap := True;
   L.BorderSpacing.Around := 8;
   L.ShowAccelChar := False;
-  L.Caption := 'The season''s permanent record: a master PDF (cover summary, every card as ' +
-    'printed, index by recipient, sender cross-reference, reciprocity log, changes and ' +
-    'reprints, and every table with every record), a snapshot of the tables (as dBase files ' +
-    'and CSV), a public summary for the bulletin, and SHA-256 checksums of all of it. The ' +
-    'office copy is one zip, encrypted with AES-256 when you give a password (open it with ' +
-    '7-Zip, WinZip or similar).';
+  L.Caption := 'The season''s permanent record: a master PDF (cover summary, every card as ' + 'printed, index by recipient, sender cross-reference, reciprocity log, changes and ' + 'reprints, and every table with every record), a snapshot of the tables (as dBase files ' + 'and CSV), a public summary for the bulletin, and SHA-256 checksums of all of it. The ' + 'office copy is one zip, encrypted with AES-256 when you give a password (open it with ' + '7-Zip, WinZip or similar).';
 
   G := GroupBox(Box, 'This archive');
   rbFinal := TRadioButton.Create(Self);
@@ -1001,18 +1007,16 @@ begin
   end;
   if edPwd.Text = '' then
   begin
-    if MessageDlg('Without a password the office copy is not encrypted, and it holds names, ' +
-      'addresses, phone numbers and payments. Make it anyway?', mtWarning, [mbYes, mbNo], 0) <> mrYes then
-      Exit;
+    if MessageDlg('Without a password the office copy is not encrypted, and it holds names, ' + 'addresses, phone numbers and payments. Make it anyway?', mtWarning, [mbYes, mbNo], 0) <> mrYes then Exit;
   end
   else if Length(edPwd.Text) < 8 then
-    if MessageDlg('A password of at least 8 characters is much safer. Use this one anyway?',
-      mtWarning, [mbYes, mbNo], 0) <> mrYes then Exit;
+    if MessageDlg('A password of at least 8 characters is much safer. Use this one anyway?', mtWarning, [mbYes, mbNo], 0) <> mrYes then Exit;
   Br := FEnv.Browser;
   if Br = '' then
   begin
-    MessageDlg('The master PDF needs Microsoft Edge, Google Chrome or Chromium, and none was ' +
-      'found. Settings > "Browser used for printing" can point to one.', mtError, [mbOK], 0);
+    MessageDlg('The master PDF needs Microsoft Edge, Google Chrome or Chromium, and none was '
+      + 'found. Settings > "Browser used for printing" can point to one.',
+      mtError, [mbOK], 0);
     Exit;
   end;
   Opt := Default(TArchiveOptions);
@@ -1028,7 +1032,8 @@ begin
     if BuildArchive(FEnv.Data, Br, Opt, @FEnv.Wait, @Log, Res, Err) then
     begin
       Log('Office copy: ' + Res.OfficeZip);
-      if Res.Encrypted then Log('  encrypted with AES-256; keep the password somewhere safe')
+      if Res.Encrypted then
+        Log('  encrypted with AES-256; keep the password somewhere safe')
       else Log('  NOT encrypted');
       Log('Public summary: ' + Res.PublicPDF);
       if Res.MasterPDF <> '' then Log('Master PDF: ' + Res.MasterPDF);
@@ -1037,8 +1042,8 @@ begin
       Log('Snapshot SHA-256: ' + Res.SnapshotSHA);
       ShowLast;
       if Opt.Final and (FEnv.Data.Stage < stArchived) then
-        if MessageDlg('Move the season''s stage to "Archived"?', mtConfirmation,
-          [mbYes, mbNo], 0) = mrYes then
+        if MessageDlg('Move the season''s stage to "Archived"?',
+          mtConfirmation, [mbYes, mbNo], 0) = mrYes then
         begin
           FEnv.Data.Stage := stArchived;
           if Assigned(OnArchived) then OnArchived(Self);
@@ -1047,7 +1052,8 @@ begin
     else
     begin
       Log('The archive could not be made: ' + Err);
-      MessageDlg('The archive could not be made:' + LineEnding + Err, mtError, [mbOK], 0);
+      MessageDlg('The archive could not be made:' + LineEnding +
+        Err, mtError, [mbOK], 0);
     end;
   finally
     Screen.Cursor := crDefault;
@@ -1072,10 +1078,11 @@ begin
   if FEnv.Data.GetSetting('ARCHWHEN', Y) = '' then
     lblLast.Caption := sb(['No archive has been made for Purim ', Y, ' yet.'])
   else
-    lblLast.Caption := sb(['Last archive for Purim ', Y, ': ', FEnv.Data.GetSetting('ARCHSTATUS', Y),
-      ', ', FEnv.Data.GetSetting('ARCHWHEN', Y), LineEnding,
-      'Master PDF SHA-256: ', FEnv.Data.GetSetting('ARCHMASTER', Y), LineEnding,
-      'Snapshot SHA-256: ', FEnv.Data.GetSetting('ARCHSNAP', Y)]);
+    lblLast.Caption := sb(['Last archive for Purim ', Y, ': ',
+      FEnv.Data.GetSetting('ARCHSTATUS', Y), ', ',
+      FEnv.Data.GetSetting('ARCHWHEN', Y), LineEnding,
+      'Master PDF SHA-256: ', FEnv.Data.GetSetting('ARCHMASTER', Y),
+      LineEnding, 'Snapshot SHA-256: ', FEnv.Data.GetSetting('ARCHSNAP', Y)]);
 end;
 
 procedure TArchivePage.VerifyClick(Sender: TObject);
@@ -1106,8 +1113,8 @@ begin
     MessageDlg(sb(['This is exactly the snapshot archived for Purim ', Y, '.']),
       mtInformation, [mbOK], 0)
   else
-    MessageDlg(sb(['This file does not match the archive recorded for Purim ', Y,
-      '. It may be from another season or a later archive, or it has been changed.']),
+    MessageDlg(sb(['This file does not match the archive recorded for Purim ',
+      Y, '. It may be from another season or a later archive, or it has been changed.']),
       mtWarning, [mbOK], 0);
 end;
 

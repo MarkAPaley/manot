@@ -32,7 +32,8 @@ unit uHebKeys;
 interface
 
 uses
-  Classes, SysUtils, Forms, Controls, StdCtrls, Buttons, ExtCtrls, Grids, DB, DBCtrls, DBGrids;
+  Classes, SysUtils, Forms, Controls, StdCtrls, Buttons, ExtCtrls,
+  Grids, db, DBCtrls, DBGrids;
 
 // The Hebrew letter AKey gives on an Israeli keyboard, or AKey itself.
 function HebrewKey(const AKey: String): String;
@@ -46,8 +47,10 @@ const
   // the keys of an Israeli keyboard that give letters, and the letters
   LATIN_KEYS = 'abcdefghijklmnopqrstuvwxyz,.;';
   HEBREW_LETTERS: array[1..29] of String = (
-    'ש', 'נ', 'ב', 'ג', 'ק', 'כ', 'ע', 'י', 'ן', 'ח', 'ל', 'ך', 'צ', 'מ', 'ם',
-    'פ', '/', 'ר', 'ד', 'א', 'ו', 'ה', '''', 'ס', 'ט', 'ז', 'ת', 'ץ', 'ף');
+    'ש', 'נ', 'ב', 'ג', 'ק', 'כ', 'ע', 'י', 'ן', 'ח',
+    'ל', 'ך', 'צ', 'מ', 'ם',
+    'פ', '/', 'ר', 'ד', 'א', 'ו', 'ה', '''', 'ס', 'ט',
+    'ז', 'ת', 'ץ', 'ף');
   // the keyboard window's rows, as on an Israeli keyboard (right to left)
   // (left to right, as the keys are; Q and W give no letters), each row
   // set in from the left as on the keyboard
@@ -73,7 +76,8 @@ type
     FTarget: TWinControl;   // the text box or grid typed into
     procedure ActiveControlChanged(Sender: TObject; LastControl: TControl);
     procedure KeyClick(Sender: TObject);
-    procedure Notification(AComponent: TComponent; Operation: TOperation); override;
+    procedure Notification(AComponent: TComponent;
+      Operation: TOperation); override;
     procedure SetTarget(AControl: TWinControl);
     procedure TypeText(const AText: String; ABackspace: Boolean);
   public
@@ -91,7 +95,8 @@ var
   B: TSpeedButton;
   Key: String;
 
-  function AddKey(AParent: TWinControl; const ACaption, AHint: String; AWidth, ATag: Integer): TSpeedButton;
+  function AddKey(AParent: TWinControl; const ACaption, AHint: String;
+    AWidth, ATag: Integer): TSpeedButton;
   begin
     Result := TSpeedButton.Create(Self);
     Result.Parent := AParent;
@@ -132,15 +137,16 @@ begin
     for k := 1 to Length(ROWS[r]) do
     begin
       Key := ROWS[r][k];
-      B := AddKey(Row, HebrewKey(Key), 'The ' + UpperCase(Key) + ' key types this in the Hebrew name.',
-        KEY_SIZE, 0);
+      B := AddKey(Row, HebrewKey(Key), 'The ' + UpperCase(Key) +
+        ' key types this in the Hebrew name.', KEY_SIZE, 0);
       B.Align := alLeft;
       B.Left := 10000;  // after the keys already there
     end;
   end;
   // space, a hyphen, geresh and gershayim (in abbreviations), and Backspace
   Row := AddRow(0);
-  AddKey(Row, '⌫', 'Delete the letter before the cursor (Backspace).', 70, 1);
+  AddKey(Row, '⌫', 'Delete the letter before the cursor (Backspace).',
+    70, 1);
   B := AddKey(Row, 'Space', 'A space.', 200, 0);
   B.Font.Size := 11;
   AddKey(Row, '-', 'A hyphen.', KEY_SIZE, 0);
@@ -152,14 +158,16 @@ begin
   ActiveControlChanged(nil, nil);
 end;
 
-procedure THebrewKeyboard.ActiveControlChanged(Sender: TObject; LastControl: TControl);
+procedure THebrewKeyboard.ActiveControlChanged(Sender: TObject;
+  LastControl: TControl);
 var
   C: TWinControl;
 begin
   // the text box or grid in use in another window is the one typed into
   C := Screen.ActiveControl;
   if (C = nil) or (GetParentForm(C) = Self) then Exit;
-  if (C is TCustomEdit) or (C is TCustomComboBox) or (C is TCustomGrid) then SetTarget(C);
+  if (C is TCustomEdit) or (C is TCustomComboBox) or (C is TCustomGrid) then
+    SetTarget(C);
 end;
 
 procedure THebrewKeyboard.KeyClick(Sender: TObject);
@@ -171,7 +179,8 @@ begin
   else TypeText(B.Caption, B.Tag = 1);
 end;
 
-procedure THebrewKeyboard.Notification(AComponent: TComponent; Operation: TOperation);
+procedure THebrewKeyboard.Notification(AComponent: TComponent;
+  Operation: TOperation);
 begin
   inherited Notification(AComponent, Operation);
   if (Operation = opRemove) and (AComponent = FTarget) then FTarget := nil;
@@ -198,11 +207,10 @@ function StartEdit(ASource: TDataSource): Boolean;
 begin
   Result := True;
   if (ASource = nil) or (ASource.DataSet = nil) then Exit;
-  if not (ASource.DataSet.State in dsEditModes) then
-    try
-      ASource.Edit;
-    except
-    end;
+  if not (ASource.DataSet.State in dsEditModes) then try
+    ASource.Edit;
+  except
+  end;
   Result := ASource.DataSet.State in dsEditModes;
   if not Result then Beep;
 end;
@@ -268,7 +276,8 @@ begin
   begin
     if ABackspace then
     begin
-      if (TCustomComboBox(T).SelLength = 0) and (TCustomComboBox(T).SelStart > 0) then
+      if (TCustomComboBox(T).SelLength = 0) and
+        (TCustomComboBox(T).SelStart > 0) then
       begin
         TCustomComboBox(T).SelStart := TCustomComboBox(T).SelStart - 1;
         TCustomComboBox(T).SelLength := 1;
@@ -282,7 +291,8 @@ end;
 
 procedure ShowHebrewKeyboard;
 begin
-  if Keyboard = nil then Keyboard := THebrewKeyboard.CreateKeyboard(Application);
+  if Keyboard = nil then Keyboard :=
+      THebrewKeyboard.CreateKeyboard(Application);
   Keyboard.ShowOnTop;
 end;
 

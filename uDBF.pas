@@ -91,12 +91,13 @@ type
     FLockedRecNo: Integer;
     FLockReason: String;
     FLockRetries: Integer;
-    FLockRetryDelayMS: Cardinal;
+    FLockRetryDelayMS: cardinal;
     FOnAccessChange: TNotifyEvent;
     FPhysicalReadOnly: Boolean;
     FReadOnlyReason: String;
     procedure DoAccessChange;
-    function RawTranslate(Dbf: TDbf; Src, Dest: PChar; ToOem: Boolean): Integer;
+    function RawTranslate(Dbf: TDbf; Src, Dest: PChar;
+      ToOem: Boolean): Integer;
   protected
     procedure DoAfterEdit; override;
     procedure DoAfterScroll; override;
@@ -113,8 +114,10 @@ type
     property LockedRecNo: Integer read FLockedRecNo;
     property LockReason: String read FLockReason;
     property LockRetries: Integer read FLockRetries write FLockRetries;
-    property LockRetryDelayMS: Cardinal read FLockRetryDelayMS write FLockRetryDelayMS;
-    property OnAccessChange: TNotifyEvent read FOnAccessChange write FOnAccessChange;
+    property LockRetryDelayMS: cardinal
+      read FLockRetryDelayMS write FLockRetryDelayMS;
+    property OnAccessChange: TNotifyEvent
+      read FOnAccessChange write FOnAccessChange;
     property PhysicalReadOnly: Boolean read FPhysicalReadOnly;
     property ReadOnlyReason: String read FReadOnlyReason;
   end;
@@ -125,11 +128,13 @@ procedure ApplySchema(aDbf: TDbf; ATable: TTable);
 // Reads AFileName's raw header (no TDbf involved, so a damaged file cannot
 // crash the program) and reports whether its field NAMES, in order, are
 // exactly the spec's. False for anything it cannot positively confirm.
-function DbfHeaderMatchesSpec(const AFileName: String; ATable: TTable): Boolean;
+function DbfHeaderMatchesSpec(const AFileName: String;
+  ATable: TTable): Boolean;
 // The field names actually present in AFileName's header ('' list if the
 // header cannot be read). Used to migrate an older table.
 function DbfHeaderFieldNames(const AFileName: String): TStringList;
-function CheckDbfFileAccess(const AFileName: String; out AReason: String): TDbfFileAccess;
+function CheckDbfFileAccess(const AFileName: String;
+  out AReason: String): TDbfFileAccess;
 
 const
   // Byte widths. DBF character fields hold at most 254 bytes; a Hebrew
@@ -149,10 +154,8 @@ var
 begin
   Spec := TableSpec(ATable);
   aDbf.FieldDefs.Clear;
-  for k := 0 to High(Spec.Fields) do
-    with Spec.Fields[k] do
-      if Kind = ftString then
-        aDbf.FieldDefs.Add(Name, Kind, Size, False)
+  for k := 0 to High(Spec.Fields) do with Spec.Fields[k] do
+      if Kind = ftString then aDbf.FieldDefs.Add(Name, Kind, Size, False)
       else
         aDbf.FieldDefs.Add(Name, Kind, 0, False);
 end;
@@ -162,10 +165,10 @@ end;
 function DbfHeaderFieldNames(const AFileName: String): TStringList;
 var
   Stream: TFileStream;
-  VersionByte, b: Byte;
+  VersionByte, b: byte;
   DescSize, DescStart, k: Integer;
-  HeaderLen: Word;
-  Buf: array[0..47] of Byte;
+  HeaderLen: word;
+  Buf: array[0..47] of byte;
   NameStr: String;
 begin
   Result := TStringList.Create;
@@ -219,7 +222,8 @@ begin
   end;
 end;
 
-function DbfHeaderMatchesSpec(const AFileName: String; ATable: TTable): Boolean;
+function DbfHeaderMatchesSpec(const AFileName: String;
+  ATable: TTable): Boolean;
 var
   Names: TStringList;
   NamesOwner: specialize TOwned<TStringList>;
@@ -235,7 +239,8 @@ begin
   Result := True;
 end;
 
-function F(const AName: String; AKind: TFieldType; ASize: Integer = 0): TFieldSpec;
+function F(const AName: String; AKind: TFieldType;
+  ASize: Integer = 0): TFieldSpec;
 begin
   Result.Name := AName;
   Result.Kind := AKind;
@@ -255,168 +260,168 @@ begin
   Result.Indexes := nil;
   case ATable of
     tbHousehold:
-      begin
-        Result.FileName := 'HOUSEHLD.DBF';
-        Result.Caption := 'Households';
-        Result.Fields := [F('ID', ftInteger), F('MEMBERTYPE', ftString, 1),
-          F('LEGALNAME', ftString, LEN_NAME), F('DONATEDBY', ftString, LEN_LONG),
-          F('SORTKEY', ftString, 60), F('EMAIL', ftString, 100),
-          F('PHONE', ftString, 30), F('STATUS', ftString, 1),
-          F('DELIVMODE', ftString, 1), F('AWAYPOLICY', ftString, 1),
-          F('DIETFLAGS', ftString, 10), F('RECIPROC', ftBoolean),
-          F('RECIPCAP', ftFloat), F('LISTOPTOUT', ftBoolean),
-          F('ROUTE', ftString, 10), F('STOPNO', ftInteger),
-          F('NOTES', ftString, LEN_LONG),
-          // STATUS L until this date (blank: until someone changes it)
-          F('MOURNTO', ftDate),
-          // a line printed under the household's name on cards, as typed
-          F('INMEMORY', ftString, LEN_LONG)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'HOUSEHLD.DBF';
+      Result.Caption := 'Households';
+      Result.Fields := [F('ID', ftInteger), F('MEMBERTYPE', ftString, 1),
+        F('LEGALNAME', ftString, LEN_NAME),
+        F('DONATEDBY', ftString, LEN_LONG), F('SORTKEY', ftString, 60),
+        F('EMAIL', ftString, 100), F('PHONE', ftString, 30),
+        F('STATUS', ftString, 1), F('DELIVMODE', ftString, 1),
+        F('AWAYPOLICY', ftString, 1), F('DIETFLAGS', ftString, 10),
+        F('RECIPROC', ftBoolean), F('RECIPCAP', ftFloat),
+        F('LISTOPTOUT', ftBoolean), F('ROUTE', ftString, 10),
+        F('STOPNO', ftInteger), F('NOTES', ftString, LEN_LONG),
+        // STATUS L until this date (blank: until someone changes it)
+        F('MOURNTO', ftDate),
+        // a line printed under the household's name on cards, as typed
+        F('INMEMORY', ftString, LEN_LONG)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbPeople:
-      begin
-        Result.FileName := 'PEOPLE.DBF';
-        Result.Caption := 'People';
-        Result.Fields := [F('ID', ftInteger), F('HHID', ftInteger),
-          F('FIRSTNAME', ftString, 60), F('LASTNAME', ftString, 60),
-          F('HEBNAME', ftString, 80), F('ROLE', ftString, 1),
-          F('EMAIL', ftString, 100), F('PHONE', ftString, 30)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'PEOPLE.DBF';
+      Result.Caption := 'People';
+      Result.Fields := [F('ID', ftInteger), F('HHID', ftInteger),
+        F('FIRSTNAME', ftString, 60), F('LASTNAME', ftString, 60),
+        F('HEBNAME', ftString, 80), F('ROLE', ftString, 1),
+        F('EMAIL', ftString, 100), F('PHONE', ftString, 30)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbAddresses:
-      begin
-        Result.FileName := 'ADDRESSES.DBF';
-        Result.Caption := 'Addresses';
-        Result.Fields := [F('ID', ftInteger), F('HHID', ftInteger),
-          F('ADDRTYPE', ftString, 1), F('ADDR1', ftString, 100),
-          F('ADDR2', ftString, 100), F('CITY', ftString, 60),
-          F('STATE', ftString, 30), F('ZIP', ftString, 15),
-          F('COUNTRY', ftString, 40), F('FROMMMDD', ftString, 4),
-          F('TOMMDD', ftString, 4), F('FORBILL', ftBoolean),
-          F('FORDELIV', ftBoolean),
-          // map location (phase 4): degrees; GEOSTAT M exact match, A
-          // approximate, T several candidates, N not found, H typed in by
-          // hand, D demo; GEOKEY = AddressGeoKey of the address it was
-          // found for, so an edited address shows as not yet located
-          F('LAT', ftFloat), F('LON', ftFloat), F('GEOSTAT', ftString, 1),
-          F('GEOKEY', ftString, 12)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'ADDRESSES.DBF';
+      Result.Caption := 'Addresses';
+      Result.Fields := [F('ID', ftInteger), F('HHID', ftInteger),
+        F('ADDRTYPE', ftString, 1), F('ADDR1', ftString, 100),
+        F('ADDR2', ftString, 100), F('CITY', ftString, 60),
+        F('STATE', ftString, 30), F('ZIP', ftString, 15),
+        F('COUNTRY', ftString, 40), F('FROMMMDD', ftString, 4),
+        F('TOMMDD', ftString, 4), F('FORBILL', ftBoolean),
+        F('FORDELIV', ftBoolean),
+        // map location (phase 4): degrees; GEOSTAT M exact match, A
+        // approximate, T several candidates, N not found, H typed in by
+        // hand, D demo; GEOKEY = AddressGeoKey of the address it was
+        // found for, so an edited address shows as not yet located
+        F('LAT', ftFloat), F('LON', ftFloat), F('GEOSTAT', ftString, 1),
+        F('GEOKEY', ftString, 12)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbGroups:
-      begin
-        Result.FileName := 'GROUPS.DBF';
-        Result.Caption := 'Groups';
-        Result.Fields := [F('ID', ftInteger), F('NAME', ftString, 80),
-          F('KIND', ftString, 1), F('PRICE', ftFloat),
-          F('ONEBASKET', ftBoolean), F('CANSEND', ftBoolean)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'GROUPS.DBF';
+      Result.Caption := 'Groups';
+      Result.Fields := [F('ID', ftInteger), F('NAME', ftString, 80),
+        F('KIND', ftString, 1), F('PRICE', ftFloat),
+        F('ONEBASKET', ftBoolean), F('CANSEND', ftBoolean)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbGrpMemb:
-      begin
-        Result.FileName := 'GRPMEMB.DBF';
-        Result.Caption := 'Group members';
-        Result.Fields := [F('GROUPID', ftInteger), F('HHID', ftInteger)];
-        // No indexes: see the note on indexes below.
-      end;
+    begin
+      Result.FileName := 'GRPMEMB.DBF';
+      Result.Caption := 'Group members';
+      Result.Fields := [F('GROUPID', ftInteger), F('HHID', ftInteger)];
+      // No indexes: see the note on indexes below.
+    end;
     tbOrders:
-      begin
-        Result.FileName := 'ORDERS.DBF';
-        Result.Caption := 'Orders';
-        Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
-          F('SENDERID', ftInteger), F('SENDGRPID', ftInteger),
-          F('RCPTHHID', ftInteger), F('RCPTGRPID', ftInteger),
-          F('SOURCE', ftString, 1), F('STATUS', ftString, 1),
-          F('PRICE', ftFloat), F('SHIPFEE', ftFloat),
-          F('ENTERED', ftDateTime), F('ENTEREDBY', ftString, 30),
-          F('SUBMITID', ftString, 30), F('LATE', ftBoolean)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'ORDERS.DBF';
+      Result.Caption := 'Orders';
+      Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
+        F('SENDERID', ftInteger), F('SENDGRPID', ftInteger),
+        F('RCPTHHID', ftInteger), F('RCPTGRPID', ftInteger),
+        F('SOURCE', ftString, 1), F('STATUS', ftString, 1),
+        F('PRICE', ftFloat), F('SHIPFEE', ftFloat),
+        F('ENTERED', ftDateTime), F('ENTEREDBY', ftString, 30),
+        F('SUBMITID', ftString, 30), F('LATE', ftBoolean)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbPayments:
-      begin
-        Result.FileName := 'PAYMENTS.DBF';
-        Result.Caption := 'Payments';
-        Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
-          F('HHID', ftInteger), F('AMOUNT', ftFloat), F('METHOD', ftString, 12),
-          F('REF', ftString, 40), F('PAIDDATE', ftDate),
-          F('NOTE', ftString, 100)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'PAYMENTS.DBF';
+      Result.Caption := 'Payments';
+      Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
+        F('HHID', ftInteger), F('AMOUNT', ftFloat),
+        F('METHOD', ftString, 12), F('REF', ftString, 40),
+        F('PAIDDATE', ftDate), F('NOTE', ftString, 100)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbShipments:
-      begin
-        Result.FileName := 'SHIPMENTS.DBF';
-        Result.Caption := 'Shipments';
-        Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
-          F('RCPTHHID', ftInteger), F('ADDRID', ftInteger),
-          F('PAIDBY', ftInteger), F('FEE', ftFloat), F('SHIPPED', ftDate),
-          F('TRACKING', ftString, 40)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'SHIPMENTS.DBF';
+      Result.Caption := 'Shipments';
+      Result.Fields := [F('ID', ftInteger), F('YEAR', ftInteger),
+        F('RCPTHHID', ftInteger), F('ADDRID', ftInteger),
+        F('PAIDBY', ftInteger), F('FEE', ftFloat),
+        F('SHIPPED', ftDate), F('TRACKING', ftString, 40)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbNameKeys:
-      begin
-        Result.FileName := 'NAMEKEYS.DBF';
-        Result.Caption := 'Search keys';
-        Result.Fields := [F('HHID', ftInteger), F('KEYTYPE', ftString, 4),
-          F('NAMEKEY', ftString, 40)];
-        // No indexes: see the note on indexes below.
-      end;
+    begin
+      Result.FileName := 'NAMEKEYS.DBF';
+      Result.Caption := 'Search keys';
+      Result.Fields := [F('HHID', ftInteger), F('KEYTYPE', ftString, 4),
+        F('NAMEKEY', ftString, 40)];
+      // No indexes: see the note on indexes below.
+    end;
     tbNickname:
-      begin
-        Result.FileName := 'NICKNAME.DBF';
-        Result.Caption := 'Nicknames';
-        Result.Fields := [F('NAME', ftString, 40), F('EQUIV', ftString, 40)];
-      end;
+    begin
+      Result.FileName := 'NICKNAME.DBF';
+      Result.Caption := 'Nicknames';
+      Result.Fields := [F('NAME', ftString, 40), F('EQUIV', ftString, 40)];
+    end;
     tbBaskets:
-      begin
-        Result.FileName := 'BASKETS.DBF';
-        Result.Caption := 'Basket types';
-        Result.Fields := [F('ID', ftInteger), F('NAME', ftString, 60),
-          F('SHIPPABLE', ftBoolean), F('NOTES', ftString, 100)];
-        Result.Indexes := [I('ID', 'ID', True)];
-      end;
+    begin
+      Result.FileName := 'BASKETS.DBF';
+      Result.Caption := 'Basket types';
+      Result.Fields := [F('ID', ftInteger), F('NAME', ftString, 60),
+        F('SHIPPABLE', ftBoolean), F('NOTES', ftString, 100)];
+      Result.Indexes := [I('ID', 'ID', True)];
+    end;
     tbBomItems:
-      begin
-        Result.FileName := 'BOMITEMS.DBF';
-        Result.Caption := 'Basket contents';
-        Result.Fields := [F('BASKETID', ftInteger), F('ITEM', ftString, 80),
-          F('UNITCOST', ftFloat), F('QTY', ftFloat)];
-      end;
+    begin
+      Result.FileName := 'BOMITEMS.DBF';
+      Result.Caption := 'Basket contents';
+      Result.Fields := [F('BASKETID', ftInteger),
+        F('ITEM', ftString, 80), F('UNITCOST', ftFloat), F('QTY', ftFloat)];
+    end;
     tbChangeLog:
-      begin
-        Result.FileName := 'CHANGELOG.DBF';
-        Result.Caption := 'Change log';
-        Result.Fields := [F('WHEN', ftDateTime), F('WHO', ftString, 30),
-          F('TBL', ftString, 10), F('RECID', ftInteger),
-          F('CHANGE', ftString, LEN_LONG)];
-      end;
+    begin
+      Result.FileName := 'CHANGELOG.DBF';
+      Result.Caption := 'Change log';
+      Result.Fields := [F('WHEN', ftDateTime), F('WHO', ftString, 30),
+        F('TBL', ftString, 10), F('RECID', ftInteger),
+        F('CHANGE', ftString, LEN_LONG)];
+    end;
     tbSettings:
-      begin
-        Result.FileName := 'SETTINGS.DBF';
-        Result.Caption := 'Settings';
-        Result.Fields := [F('YEAR', ftInteger), F('SKEY', ftString, 30),
-          F('SVALUE', ftString, LEN_LONG)];
-      end;
+    begin
+      Result.FileName := 'SETTINGS.DBF';
+      Result.Caption := 'Settings';
+      Result.Fields := [F('YEAR', ftInteger), F('SKEY', ftString, 30),
+        F('SVALUE', ftString, LEN_LONG)];
+    end;
     tbImports:
-      begin
-        Result.FileName := 'IMPORTS.DBF';
-        Result.Caption := 'Imported submissions';
-        Result.Fields := [F('YEAR', ftInteger), F('SUBMITID', ftString, 30),
-          F('RESPID', ftString, 30), F('HHID', ftInteger),
-          F('SUBMITTED', ftDateTime), F('IMPORTED', ftDateTime),
-          F('ACTION', ftString, 1), F('FILENAME', ftString, LEN_NAME)];
-      end;
+    begin
+      Result.FileName := 'IMPORTS.DBF';
+      Result.Caption := 'Imported submissions';
+      Result.Fields := [F('YEAR', ftInteger), F('SUBMITID', ftString, 30),
+        F('RESPID', ftString, 30), F('HHID', ftInteger),
+        F('SUBMITTED', ftDateTime), F('IMPORTED', ftDateTime),
+        F('ACTION', ftString, 1), F('FILENAME', ftString, LEN_NAME)];
+    end;
     tbCardLog:
-      begin
-        // One row per card printed as final (Cards tab), with a fingerprint
-        // of what was on it, so corrected cards can be found and reprinted
-        // and the master PDF can list them.
-        Result.FileName := 'CARDLOG.DBF';
-        Result.Caption := 'Cards printed';
-        Result.Fields := [F('YEAR', ftInteger), F('CARDKEY', ftString, 12),
-          F('PRINTED', ftDateTime), F('PRINTEDBY', ftString, 30),
-          F('BATCH', ftInteger), F('FPRINT', ftString, 16),
-          F('SENDERS', ftInteger), F('ROUTECODE', ftString, 16),
-          F('RECIPIENT', ftString, LEN_NAME)];
-      end;
+    begin
+      // One row per card printed as final (Cards tab), with a fingerprint
+      // of what was on it, so corrected cards can be found and reprinted
+      // and the master PDF can list them.
+      Result.FileName := 'CARDLOG.DBF';
+      Result.Caption := 'Cards printed';
+      Result.Fields := [F('YEAR', ftInteger), F('CARDKEY', ftString, 12),
+        F('PRINTED', ftDateTime), F('PRINTEDBY', ftString, 30),
+        F('BATCH', ftInteger), F('FPRINT', ftString, 16),
+        F('SENDERS', ftInteger), F('ROUTECODE', ftString, 16),
+        F('RECIPIENT', ftString, LEN_NAME)];
+    end;
   end;
 end;
 
@@ -484,23 +489,25 @@ begin
   LRecNo := PhysicalRecNo;
   Attempt := 0;
   repeat
-    try
-      inherited InternalEdit;
-      Exit;
-    except
-      on E: EDbfError do
+  try
+    inherited InternalEdit;
+    Exit;
+  except
+    on E: EDbfError do
+    begin
+      if E.Message <> STRING_RECORD_LOCKED then raise;
+      if Attempt >= FLockRetries then
       begin
-        if E.Message <> STRING_RECORD_LOCKED then raise;
-        if Attempt >= FLockRetries then
-        begin
-          FLockedRecNo := LRecNo;
-          FLockReason := Format('Record %d of %s is being changed by another ' +
-            'volunteer or program. Try again in a moment.', [LRecNo, TableName]);
-          DoAccessChange;
-          raise EDbfRecordLocked.Create(FLockReason);
-        end;
+        FLockedRecNo := LRecNo;
+        FLockReason := Format(
+          'Record %d of %s is being changed by another ' +
+          'volunteer or program. Try again in a moment.',
+          [LRecNo, TableName]);
+        DoAccessChange;
+        raise EDbfRecordLocked.Create(FLockReason);
       end;
     end;
+  end;
     Inc(Attempt);
     Sleep(FLockRetryDelayMS);
   until False;
@@ -517,7 +524,8 @@ begin
   FReadOnlyReason := AReason;
 end;
 
-function TAccessDbf.RawTranslate(Dbf: TDbf; Src, Dest: PChar; ToOem: Boolean): Integer;
+function TAccessDbf.RawTranslate(Dbf: TDbf; Src, Dest: PChar;
+  ToOem: Boolean): Integer;
 begin
   // Copy unchanged; -1 tells TDbf to measure the result itself.
   if Src <> Dest then StrCopy(Dest, Src);
@@ -531,7 +539,8 @@ begin
       [AOperation, TableName, FReadOnlyReason]);
 end;
 
-function CheckDbfFileAccess(const AFileName: String; out AReason: String): TDbfFileAccess;
+function CheckDbfFileAccess(const AFileName: String;
+  out AReason: String): TDbfFileAccess;
 var
   H: THandle;
   WriteErr, ReadErr: Integer;
@@ -557,7 +566,8 @@ begin
     AReason := 'its folder cannot be written to (read-only disc, share or ' +
       'folder permissions)'
   else
-    AReason := 'it cannot be opened for writing (' + SysErrorMessage(WriteErr) + ')';
+    AReason := 'it cannot be opened for writing (' +
+      SysErrorMessage(WriteErr) + ')';
 end;
 
 end.

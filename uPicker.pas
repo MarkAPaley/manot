@@ -52,9 +52,10 @@ type
     procedure DlgShow(Sender: TObject);
     procedure DoSearch(Sender: TObject);
     procedure HitsDblClick(Sender: TObject);
-    procedure HitsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure HitsKeyDown(Sender: TObject; var Key: word; Shift: TShiftState);
     procedure RemoveClick(Sender: TObject);
-    procedure SearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure SearchKeyDown(Sender: TObject; var Key: word;
+      Shift: TShiftState);
 
   public
     Chosen: TIntArray;
@@ -67,14 +68,15 @@ type
 // household instead" (and the result is 0).
 function PickHousehold(AIndex: TSearchIndex; const ATitle: String;
   const AInitial: String = ''): Integer;
-function PickHouseholdOrNew(AIndex: TSearchIndex; const ATitle, AInitial: String;
-  out ANew: Boolean): Integer;
+function PickHouseholdOrNew(AIndex: TSearchIndex;
+  const ATitle, AInitial: String; out ANew: Boolean): Integer;
 function PickHouseholds(AIndex: TSearchIndex; const ATitle: String): TIntArray;
 
 implementation
 
-constructor TPickerDlg.CreatePicker(AOwner: TComponent; AIndex: TSearchIndex;
-  const ATitle, AInitial: String; AMulti, AAllowNew: Boolean);
+constructor TPickerDlg.CreatePicker(AOwner: TComponent;
+  AIndex: TSearchIndex; const ATitle, AInitial: String;
+  AMulti, AAllowNew: Boolean);
 var
   pnlBottom, pnlRight: TPanel;
   lblChosen: TLabel;
@@ -96,12 +98,12 @@ begin
   lblHint.BorderSpacing.Around := 6;
   lblHint.WordWrap := True;
   lblHint.ShowAccelChar := False;
-  if AMulti then
-    lblHint.Caption := 'Type any part of a name, street, phone, email or #ID. ' +
+  if AMulti then lblHint.Caption :=
+      'Type any part of a name, street, phone, email or #ID. ' +
       'Double-click or press Enter to add a family to the list on the right.'
   else
-    lblHint.Caption := 'Type any part of a name, street, phone, email or #ID. ' +
-      'Double-click or press Enter to choose.';
+    lblHint.Caption := 'Type any part of a name, street, phone, email or #ID. '
+      + 'Double-click or press Enter to choose.';
 
   edtSearch := TEdit.Create(Self);
   edtSearch.Parent := Self;
@@ -112,7 +114,8 @@ begin
   edtSearch.OnKeyDown := @SearchKeyDown;
   edtSearch.Top := 100000; // below the hint
   // a Clear button (a broom) at its right, as by the main window's search box
-  AddClearButton(edtSearch, 'Clear the box, to look for another household.', @ClearClick);
+  AddClearButton(edtSearch, 'Clear the box, to look for another household.',
+    @ClearClick);
 
   pnlBottom := TPanel.Create(Self);
   pnlBottom.Parent := Self;
@@ -193,7 +196,8 @@ begin
   sgHits.FixedCols := 0;
   sgHits.ColCount := 3;
   sgHits.RowCount := 1;
-  sgHits.Options := sgHits.Options + [goRowSelect, goColSizing] - [goRangeSelect];
+  sgHits.Options := sgHits.Options + [goRowSelect, goColSizing] -
+    [goRangeSelect];
   sgHits.Cells[0, 0] := 'ID';
   sgHits.Cells[1, 0] := 'Household';
   sgHits.Cells[2, 0] := 'Matched on';
@@ -242,7 +246,7 @@ end;
 function TPickerDlg.CurrentID: Integer;
 begin
   if (sgHits.Row >= 1) and (sgHits.Row <= Length(FHits)) then
-    Result := FHits[sgHits.Row - 1].ID
+    Result := FHits[sgHits.Row - 1].id
   else
     Result := 0;
 end;
@@ -260,7 +264,7 @@ begin
   sgHits.RowCount := Length(FHits) + 1;
   for k := 0 to High(FHits) do
   begin
-    sgHits.Cells[0, k + 1] := IntToStr(FHits[k].ID);
+    sgHits.Cells[0, k + 1] := IntToStr(FHits[k].id);
     sgHits.Cells[1, k + 1] := FHits[k].Display;
     sgHits.Cells[2, k + 1] := FHits[k].Why;
   end;
@@ -272,7 +276,8 @@ begin
   AddCurrent;
 end;
 
-procedure TPickerDlg.HitsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+procedure TPickerDlg.HitsKeyDown(Sender: TObject; var Key: word;
+  Shift: TShiftState);
 begin
   if Key = VK_RETURN then
   begin
@@ -292,30 +297,32 @@ begin
   SetLength(Chosen, Length(Chosen) - 1);
 end;
 
-procedure TPickerDlg.SearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+procedure TPickerDlg.SearchKeyDown(Sender: TObject; var Key: word;
+  Shift: TShiftState);
 begin
   case Key of
     VK_RETURN:
-      begin
-        AddCurrent;
-        Key := 0;
-      end;
+    begin
+      AddCurrent;
+      Key := 0;
+    end;
     VK_DOWN:
-      begin
-        if sgHits.RowCount > 1 then sgHits.SetFocus;
-        Key := 0;
-      end;
+    begin
+      if sgHits.RowCount > 1 then sgHits.SetFocus;
+      Key := 0;
+    end;
   end;
 end;
 
-function PickHousehold(AIndex: TSearchIndex; const ATitle, AInitial: String): Integer;
+function PickHousehold(AIndex: TSearchIndex;
+  const ATitle, AInitial: String): Integer;
 var
   Dlg: TPickerDlg;
   DlgOwner: specialize TOwned<TPickerDlg>;
 begin
   Result := 0;
-  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
-    False, False));
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm,
+    AIndex, ATitle, AInitial, False, False));
   if Dlg.ShowModal = mrOk then
   begin
     if Length(Dlg.Chosen) = 0 then Dlg.AddCurrent;
@@ -323,8 +330,8 @@ begin
   end;
 end;
 
-function PickHouseholdOrNew(AIndex: TSearchIndex; const ATitle, AInitial: String;
-  out ANew: Boolean): Integer;
+function PickHouseholdOrNew(AIndex: TSearchIndex;
+  const ATitle, AInitial: String; out ANew: Boolean): Integer;
 var
   Dlg: TPickerDlg;
   DlgOwner: specialize TOwned<TPickerDlg>;
@@ -332,8 +339,8 @@ var
 begin
   Result := 0;
   ANew := False;
-  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, AInitial,
-    False, True));
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm,
+    AIndex, ATitle, AInitial, False, True));
   MR := Dlg.ShowModal;
   if MR = mrYes then ANew := True
   else if MR = mrOk then
@@ -349,7 +356,8 @@ var
   DlgOwner: specialize TOwned<TPickerDlg>;
 begin
   Result := nil;
-  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm, AIndex, ATitle, '', True, False));
+  Dlg := DlgOwner.Own(TPickerDlg.CreatePicker(Application.MainForm,
+    AIndex, ATitle, '', True, False));
   if Dlg.ShowModal = mrOk then Result := Dlg.Chosen;
 end;
 

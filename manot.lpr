@@ -20,11 +20,11 @@ uses
   Interfaces, // this includes the LCL widgetset
   Forms, uEditMenuFix, uMain;
 
-{$R *.res}
+  {$R *.res}
 
 begin
   RequireDerivedFormResource := True;
-  Application.Scaled:=True;
+  Application.Scaled := True;
   Application.Initialize;
   // Cut, Copy, Paste and Delete in a text field's own right-click menu (GTK2).
   InstallEditMenuFix;

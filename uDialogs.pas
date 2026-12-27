@@ -34,7 +34,8 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Grids, CheckLst,
-  EditBtn, Dialogs, Graphics, uData, uSearch, uImport, uVCard, uMUtils, uGridAlign;
+  EditBtn, Dialogs, Graphics, uData, uSearch, uImport, uVCard,
+  uMUtils, uGridAlign;
 
 type
   { TOrderDlg }
@@ -46,7 +47,7 @@ type
     clbGroups: TCheckListBox;
     FData: TManotData;
     FGroupIDs: TIntArray;
-    FGroupPrices: array of Currency;
+    FGroupPrices: array of currency;
     FIndex: TSearchIndex;
     FSendGroupIDs: TIntArray;
     lblSender, lblTotal: TLabel;
@@ -63,8 +64,9 @@ type
     Recipients: TIntArray;
     SenderID: Integer;
     SendGroupID: Integer;
-    constructor CreateDlg(AOwner: TComponent; AData: TManotData; AIndex: TSearchIndex);
-    function GroupPrice(AGroupID: Integer): Currency;
+    constructor CreateDlg(AOwner: TComponent; AData: TManotData;
+      AIndex: TSearchIndex);
+    function GroupPrice(AGroupID: Integer): currency;
   end;
 
   { TPaymentDlg }
@@ -82,7 +84,7 @@ type
     edtAmount, edtRef: TEdit;
     HHID: Integer;
     constructor CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
-      AHHID: Integer; AAmount: Currency);
+      AHHID: Integer; AAmount: currency);
   end;
 
   { TImportDlg }
@@ -125,19 +127,20 @@ type
     procedure UpdateClick(Sender: TObject);
 
   public
-    constructor CreateDlg(AOwner: TComponent; AIndex: TSearchIndex; AImp: TVCardImport);
+    constructor CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
+      AImp: TVCardImport);
   end;
 
-function ChaiCeiling(AValue: Currency): Currency;
+function ChaiCeiling(AValue: currency): currency;
 
 implementation
 
 uses
   uDBF, uPicker, Dbf;
 
-function ChaiCeiling(AValue: Currency): Currency;
+function ChaiCeiling(AValue: currency): currency;
 var
-  n: Int64;
+  n: int64;
 begin
   if AValue <= 0 then Exit(0);
   n := Trunc(AValue / 18);
@@ -171,8 +174,8 @@ begin
   end;
 end;
 
-function MakeButton(AParent: TWinControl; const ACaption: String; AAlign: TAlign;
-  AWidth: Integer; AOnClick: TNotifyEvent): TButton;
+function MakeButton(AParent: TWinControl; const ACaption: String;
+  AAlign: TAlign; AWidth: Integer; AOnClick: TNotifyEvent): TButton;
 begin
   Result := TButton.Create(OwnerOf(AParent));
   Result.Parent := AParent;
@@ -184,7 +187,8 @@ begin
   PlaceLast(Result);
 end;
 
-function MakeLabel(AParent: TWinControl; const ACaption: String; AAlign: TAlign): TLabel;
+function MakeLabel(AParent: TWinControl; const ACaption: String;
+  AAlign: TAlign): TLabel;
 begin
   Result := TLabel.Create(OwnerOf(AParent));
   Result.Parent := AParent;
@@ -198,13 +202,15 @@ begin
   PlaceLast(Result);
 end;
 
-function MakePanel(AParent: TWinControl; AAlign: TAlign; ASize: Integer): TPanel;
+function MakePanel(AParent: TWinControl; AAlign: TAlign;
+  ASize: Integer): TPanel;
 begin
   Result := TPanel.Create(OwnerOf(AParent));
   Result.Parent := AParent;
   Result.Align := AAlign;
   Result.BevelOuter := bvNone;
-  if AAlign in [alTop, alBottom] then Result.Height := ASize else Result.Width := ASize;
+  if AAlign in [alTop, alBottom] then
+    Result.Height := ASize else Result.Width := ASize;
   PlaceLast(Result);
 end;
 
@@ -228,7 +234,8 @@ begin
 
   pnlSender := MakePanel(Self, alTop, 40);
   MakeLabel(pnlSender, 'From:', alLeft);
-  btnSender := MakeButton(pnlSender, 'Choose household...', alLeft, 170, @SenderClick);
+  btnSender := MakeButton(pnlSender, 'Choose household...',
+    alLeft, 170, @SenderClick);
   lblSender := MakeLabel(pnlSender, '(no sender yet)', alLeft);
   cbSendGroup := TComboBox.Create(Self);
   cbSendGroup.Parent := pnlSender;
@@ -282,7 +289,8 @@ begin
   begin
     IntArrayAdd(FGroupIDs, G.FieldByName('ID').AsInteger);
     SetLength(FGroupPrices, Length(FGroupIDs));
-    FGroupPrices[High(FGroupPrices)] := RoundCents(G.FieldByName('PRICE').AsFloat);
+    FGroupPrices[High(FGroupPrices)] :=
+      RoundCents(G.FieldByName('PRICE').AsFloat);
     clbGroups.Items.Add(G.FieldByName('NAME').AsString + ' (' +
       MoneyStr(FGroupPrices[High(FGroupPrices)], FData.CurrencySymbol) + ')');
     if G.FieldByName('CANSEND').AsBoolean then
@@ -303,7 +311,8 @@ var
 begin
   Picked := PickHouseholds(FIndex, 'Send to which families?');
   for k := 0 to High(Picked) do
-    if not IntArrayContains(Recipients, Picked[k]) and (Picked[k] <> SenderID) then
+    if not IntArrayContains(Recipients, Picked[k]) and
+      (Picked[k] <> SenderID) then
     begin
       IntArrayAdd(Recipients, Picked[k]);
       lbRecipients.Items.Add(FIndex.DisplayOf(Picked[k]));
@@ -311,12 +320,12 @@ begin
   Recalc(nil);
 end;
 
-function TOrderDlg.GroupPrice(AGroupID: Integer): Currency;
+function TOrderDlg.GroupPrice(AGroupID: Integer): currency;
 var
   k: Integer;
 begin
-  for k := 0 to High(FGroupIDs) do
-    if FGroupIDs[k] = AGroupID then Exit(FGroupPrices[k]);
+  for k := 0 to High(FGroupIDs) do if FGroupIDs[k] = AGroupID then
+      Exit(FGroupPrices[k]);
   Result := 0;
 end;
 
@@ -330,8 +339,8 @@ begin
     Exit;
   end;
   Groups := nil;
-  for k := 0 to clbGroups.Count - 1 do
-    if clbGroups.Checked[k] then IntArrayAdd(Groups, FGroupIDs[k]);
+  for k := 0 to clbGroups.Count - 1 do if clbGroups.Checked[k] then
+      IntArrayAdd(Groups, FGroupIDs[k]);
   if (Length(Recipients) = 0) and (Length(Groups) = 0) then
   begin
     MessageDlg('Add at least one family or group.', mtInformation, [mbOK], 0);
@@ -342,7 +351,7 @@ end;
 
 procedure TOrderDlg.Recalc(Sender: TObject);
 var
-  Total: Currency;
+  Total: currency;
   k: Integer;
   Sym: String;
 begin
@@ -356,15 +365,18 @@ begin
     SendGroupID := 0;
   Sym := FData.CurrencySymbol;
   Total := Length(Recipients) * FData.GetMoney('PRICEEACH');
-  for k := 0 to clbGroups.Count - 1 do
-    if clbGroups.Checked[k] then Total := Total + FGroupPrices[k];
-  if SendGroupID <> 0 then
-    lblTotal.Caption := Format('%d families, group-sent (no charge)', [Length(Recipients)])
-  else if FData.GetBool('ROUNDCHAI') and (Total > 0) and (ChaiCeiling(Total) <> Total) then
+  for k := 0 to clbGroups.Count - 1 do if clbGroups.Checked[k] then
+      Total := Total + FGroupPrices[k];
+  if SendGroupID <> 0 then lblTotal.Caption :=
+      Format('%d families, group-sent (no charge)', [Length(Recipients)])
+  else if FData.GetBool('ROUNDCHAI') and (Total > 0) and
+    (ChaiCeiling(Total) <> Total) then
     lblTotal.Caption := Format('%d families: %s   (next multiple of 18: %s)',
-      [Length(Recipients), MoneyStr(Total, Sym), MoneyStr(ChaiCeiling(Total), Sym)])
+      [Length(Recipients), MoneyStr(Total, Sym),
+      MoneyStr(ChaiCeiling(Total), Sym)])
   else
-    lblTotal.Caption := Format('%d families: %s', [Length(Recipients), MoneyStr(Total, Sym)]);
+    lblTotal.Caption := Format('%d families: %s',
+      [Length(Recipients), MoneyStr(Total, Sym)]);
 end;
 
 procedure TOrderDlg.RemoveClick(Sender: TObject);
@@ -393,8 +405,8 @@ end;
 
 { TPaymentDlg }
 
-constructor TPaymentDlg.CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
-  AHHID: Integer; AAmount: Currency);
+constructor TPaymentDlg.CreateDlg(AOwner: TComponent;
+  AIndex: TSearchIndex; AHHID: Integer; AAmount: currency);
 var
   pnl: TPanel;
   btn: TButton;
@@ -418,7 +430,8 @@ begin
   pnl := Row('Household:');
   MakeButton(pnl, 'Choose...', alRight, 100, @PickClick);
   lblHH := MakeLabel(pnl, '', alClient);
-  if HHID <> 0 then lblHH.Caption := FIndex.DisplayOf(HHID) else lblHH.Caption := '(choose)';
+  if HHID <> 0 then lblHH.Caption :=
+      FIndex.DisplayOf(HHID) else lblHH.Caption := '(choose)';
 
   pnl := Row('Amount:');
   edtAmount := TEdit.Create(Self);
@@ -436,7 +449,8 @@ begin
   cbMethod.Width := 200;
   cbMethod.BorderSpacing.Around := 4;
   PlaceLast(cbMethod);
-  cbMethod.Items.CommaText := 'Check,Cash,Zelle,PayPal,"Card (synagogue site)",Venmo,Other';
+  cbMethod.Items.CommaText :=
+    'Check,Cash,Zelle,PayPal,"Card (synagogue site)",Venmo,Other';
   cbMethod.ItemIndex := 0;
 
   pnl := Row('Check # / ref:');
@@ -489,13 +503,14 @@ end;
 
 { TImportDlg }
 
-function ActionCaption(A: Char): String;
+function ActionCaption(A: char): String;
 begin
   case A of
     'A': Result := 'Add';
     'R': Result := 'Replace';
     'N': Result := 'New + add';
-    else Result := 'Skip';
+    else
+      Result := 'Skip';
   end;
 end;
 
@@ -631,30 +646,28 @@ var
 begin
   sgRows.RowCount := Length(FImp.Rows) + 1;
   nAct := 0;
-  for k := 0 to High(FImp.Rows) do
-    with FImp.Rows[k] do
+  for k := 0 to High(FImp.Rows) do with FImp.Rows[k] do
     begin
       sgRows.Cells[0, k + 1] := IntToStr(Row);
       sgRows.Cells[1, k + 1] := IMPORT_STATUS_CAPTIONS[Status];
       sgRows.Cells[2, k + 1] := ActionCaption(Action);
-      if Action = 'N' then
-        sgRows.Cells[3, k + 1] := '(new) ' + Name
-      else if SenderID <> 0 then
-        sgRows.Cells[3, k + 1] := FIndex.DisplayOf(SenderID)
+      if Action = 'N' then sgRows.Cells[3, k + 1] := '(new) ' + Name
+      else if SenderID <> 0 then sgRows.Cells[3, k + 1] :=
+          FIndex.DisplayOf(SenderID)
       else
         sgRows.Cells[3, k + 1] := '';
       sgRows.Cells[4, k + 1] := Name;
       sgRows.Cells[5, k + 1] := IntToStr(Length(Recipients));
       sgRows.Cells[6, k + 1] := IntToStr(Length(Groups));
-      if Submitted <> 0 then
-        sgRows.Cells[7, k + 1] := FormatDateTime('yyyy-mm-dd hh:nn', Submitted)
+      if Submitted <> 0 then sgRows.Cells[7, k + 1] :=
+          FormatDateTime('yyyy-mm-dd hh:nn', Submitted)
       else
         sgRows.Cells[7, k + 1] := '';
       sgRows.Cells[8, k + 1] := Note;
       if Action in ['A', 'R', 'N'] then Inc(nAct);
     end;
-  lblSummary.Caption := Format('%d form(s) in the file; %d will be imported. ' +
-    'Select a row and use the buttons below to change what happens to it.',
+  lblSummary.Caption := Format('%d form(s) in the file; %d will be imported. '
+    + 'Select a row and use the buttons below to change what happens to it.',
     [Length(FImp.Rows), nAct]);
 end;
 
@@ -665,7 +678,8 @@ var
 begin
   r := SelRow;
   if r < 0 then Exit;
-  id := PickHouseholdOrNew(FIndex, 'Which household sent this form?', FImp.Rows[r].Name, IsNew);
+  id := PickHouseholdOrNew(FIndex, 'Which household sent this form?',
+    FImp.Rows[r].Name, IsNew);
   if IsNew then
   begin
     FImp.Rows[r].SenderID := 0;
@@ -679,7 +693,8 @@ begin
     else
     begin
       FImp.Rows[r].Action := 'A';
-      if FImp.Rows[r].Status = isUnmatched then FImp.Rows[r].Status := isMatched;
+      if FImp.Rows[r].Status = isUnmatched then
+        FImp.Rows[r].Status := isMatched;
     end;
   end;
   FillGrid;
@@ -693,7 +708,8 @@ begin
   if r < 0 then Exit;
   if FImp.Rows[r].Name = '' then
   begin
-    MessageDlg('This form has no name to create a household from.', mtInformation, [mbOK], 0);
+    MessageDlg('This form has no name to create a household from.',
+      mtInformation, [mbOK], 0);
     Exit;
   end;
   FImp.Rows[r].Action := 'N';
@@ -737,13 +753,13 @@ begin
   FillGrid;
 end;
 
-function VCardActionCaption(A: Char): String;
+function VCardActionCaption(A: char): String;
 begin
   case A of
     'U': Result := 'Update';
     'N': Result := 'New';
-  else
-    Result := 'Skip';
+    else
+      Result := 'Skip';
   end;
 end;
 
@@ -751,14 +767,16 @@ end;
   TVCardDlg
   --------------------------------------------------------------------------- }
 
-constructor TVCardDlg.CreateDlg(AOwner: TComponent; AIndex: TSearchIndex; AImp: TVCardImport);
+constructor TVCardDlg.CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
+  AImp: TVCardImport);
 var
   pnlTop, pnlBottom, pnlButtons: TPanel;
   btn: TButton;
   k: Integer;
 const
-  HEADS: array[0..7] of String = ('#', 'Status', 'Will', 'Household', 'Contact',
-    'Email', 'Phone', 'Notes');
+  HEADS: array[0..7] of String =
+    ('#', 'Status', 'Will', 'Household', 'Contact', 'Email',
+    'Phone', 'Notes');
   WIDTHS: array[0..7] of Integer = (35, 70, 70, 220, 200, 190, 120, 330);
 begin
   inherited CreateNew(AOwner);
@@ -785,7 +803,8 @@ begin
   btn.Cancel := True;
   btn := MakeButton(pnlBottom, 'Import', alRight, 100, nil);
   btn.ModalResult := mrOk;
-  MakeLabel(pnlBottom, 'Update only adds what a household is missing; nothing is overwritten.',
+  MakeLabel(pnlBottom,
+    'Update only adds what a household is missing; nothing is overwritten.',
     alClient).Font.Color := clGrayText;
 
   sgRows := TStringGrid.Create(Self);
@@ -819,45 +838,50 @@ begin
     sgRows.Cells[0, k + 1] := IntToStr(k + 1);
     sgRows.Cells[1, k + 1] := VCARD_STATUS_CAPTIONS[FImp.Rows[k].Status];
     sgRows.Cells[2, k + 1] := VCardActionCaption(FImp.Rows[k].Action);
-    if FImp.Rows[k].HHID > 0 then
-      sgRows.Cells[3, k + 1] := FIndex.DisplayOf(FImp.Rows[k].HHID) + ' (by ' +
+    if FImp.Rows[k].HHID > 0 then sgRows.Cells[3, k + 1] :=
+        FIndex.DisplayOf(FImp.Rows[k].HHID) + ' (by ' +
         FImp.Rows[k].MatchHow + ')'
     else
       sgRows.Cells[3, k + 1] := '';
     sgRows.Cells[4, k + 1] := DisplayName(C);
-    if Length(C.Emails) > 0 then sgRows.Cells[5, k + 1] := C.Emails[0] else sgRows.Cells[5, k + 1] := '';
-    if Length(C.Tels) > 0 then sgRows.Cells[6, k + 1] := C.Tels[0].Number else sgRows.Cells[6, k + 1] := '';
+    if Length(C.Emails) > 0 then sgRows.Cells[5, k + 1] :=
+        C.Emails[0] else sgRows.Cells[5, k + 1] := '';
+    if Length(C.Tels) > 0 then sgRows.Cells[6, k + 1] :=
+        C.Tels[0].Number else sgRows.Cells[6, k + 1] := '';
     sgRows.Cells[7, k + 1] := FImp.Rows[k].Notes;
     case FImp.Rows[k].Action of
       'U': Inc(nU);
       'N': Inc(nN);
-    else
-      Inc(nS);
+      else
+        Inc(nS);
     end;
   end;
-  lblSummary.Caption := Plural(Length(FImp.Rows), 'contact', 'contacts') + ': ' +
-    Plural(nU, 'will update a household', 'will update households') + ', ' +
-    Plural(nN, 'will become a new household', 'will become new households') + ', ' +
-    IntToStr(nS) + ' will be skipped. Select rows (Shift/Ctrl for several) and use the ' +
+  lblSummary.Caption := Plural(Length(FImp.Rows), 'contact', 'contacts') +
+    ': ' + Plural(nU, 'will update a household', 'will update households') +
+    ', ' + Plural(nN, 'will become a new household',
+    'will become new households') + ', ' + IntToStr(nS) +
+    ' will be skipped. Select rows (Shift/Ctrl for several) and use the ' +
     'buttons below to change what happens.';
 end;
 
 procedure TVCardDlg.MatchClick(Sender: TObject);
 var
   Rows: TIntArray;
-  ID: Integer;
+  id: Integer;
 begin
   Rows := SelRows;
   if Length(Rows) = 0 then Exit;
-  ID := PickHousehold(FIndex, 'Which household is "' + DisplayName(FImp.Rows[Rows[0]].Card) + '"?',
+  id := PickHousehold(FIndex, 'Which household is "' +
+    DisplayName(FImp.Rows[Rows[0]].Card) + '"?',
     DisplayName(FImp.Rows[Rows[0]].Card));
-  if ID = 0 then Exit;
-  FImp.Rows[Rows[0]].HHID := ID;
+  if id = 0 then Exit;
+  FImp.Rows[Rows[0]].HHID := id;
   FImp.Rows[Rows[0]].MatchHow := 'you';
   FImp.Rows[Rows[0]].Status := vsMatched;
   FImp.Rows[Rows[0]].Action := 'U';
   FImp.Rows[Rows[0]].Notes := FImp.PreviewUpdate(Rows[0]);
-  if FImp.Rows[Rows[0]].Notes = '' then FImp.Rows[Rows[0]].Notes := 'nothing new';
+  if FImp.Rows[Rows[0]].Notes = '' then
+    FImp.Rows[Rows[0]].Notes := 'nothing new';
   FillGrid;
 end;
 
@@ -894,8 +918,7 @@ procedure TVCardDlg.UpdateClick(Sender: TObject);
 var
   r: Integer;
 begin
-  for r in SelRows do
-    if FImp.Rows[r].HHID > 0 then
+  for r in SelRows do if FImp.Rows[r].HHID > 0 then
     begin
       FImp.Rows[r].Action := 'U';
       FImp.Rows[r].Notes := FImp.PreviewUpdate(r);

@@ -47,9 +47,12 @@ uses
   Classes, SysUtils, Dbf, uData, uPrint, uMUtils;
 
 const
-  CENSUS_BATCH_URL = 'https://geocoding.geo.census.gov/geocoder/locations/addressbatch';
-  CENSUS_ONE_URL = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
-  GEO_BATCH_SIZE = 1000;   // the service takes 10,000; smaller batches show progress
+  CENSUS_BATCH_URL =
+    'https://geocoding.geo.census.gov/geocoder/locations/addressbatch';
+  CENSUS_ONE_URL =
+    'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress';
+  GEO_BATCH_SIZE = 1000;
+  // the service takes 10,000; smaller batches show progress
 
 type
   TGeoProgress = procedure(const AMessage: String) of object;
@@ -60,8 +63,8 @@ type
 
   TCensusRow = record
     ID: String;
-    Status: Char;           // M, A, T, N
-    Lat, Lon: Double;
+    Status: char;           // M, A, T, N
+    Lat, Lon: double;
     MatchedAddress: String;
   end;
 
@@ -76,19 +79,20 @@ function IsUSAddress(const ACountry: String): Boolean;
 
 // Locates every US address that is not located yet (AOnlyNew) or every US
 // address. False with AError when the service could not be reached.
-function GeocodeAddresses(AData: TManotData; AOnlyNew: Boolean; AOnWait: TWaitCallback;
-  AOnProgress: TGeoProgress; out ACounts: TGeoCounts; out AError: String): Boolean;
+function GeocodeAddresses(AData: TManotData; AOnlyNew: Boolean;
+  AOnWait: TWaitCallback; AOnProgress: TGeoProgress;
+  out ACounts: TGeoCounts; out AError: String): Boolean;
 // One address, written on one line ("1 Temple Way, Springfield, NJ 07081").
-function GeocodeOneLine(const AAddress: String; out ALat, ALon: Double;
+function GeocodeOneLine(const AAddress: String; out ALat, ALon: double;
   out AError: String; AOnWait: TWaitCallback = nil): Boolean;
 
 // Where drivers start: from DEPOTLOC when it was found for the address now
 // in DEPOTADDR.
-function DepotLocation(AData: TManotData; out ALat, ALon: Double): Boolean;
-procedure SetDepotLocation(AData: TManotData; ALat, ALon: Double);
+function DepotLocation(AData: TManotData; out ALat, ALon: double): Boolean;
+procedure SetDepotLocation(AData: TManotData; ALat, ALon: double);
 // Looks up DEPOTADDR when needed. False with AError when it cannot.
-function EnsureDepotLocation(AData: TManotData; out ALat, ALon: Double; out AError: String;
-  AOnWait: TWaitCallback = nil): Boolean;
+function EnsureDepotLocation(AData: TManotData; out ALat, ALon: double;
+  out AError: String; AOnWait: TWaitCallback = nil): Boolean;
 
 implementation
 
@@ -97,8 +101,8 @@ uses
 
 function CsvQ(const s: String): String;
 begin
-  Result := '"' + StringReplace(StringReplace(s, '"', '''', [rfReplaceAll]), #10, ' ',
-    [rfReplaceAll]) + '"';
+  Result := '"' + StringReplace(StringReplace(s, '"', '''', [rfReplaceAll]),
+    #10, ' ', [rfReplaceAll]) + '"';
 end;
 
 function DepotKey(AData: TManotData): String;
@@ -106,8 +110,8 @@ begin
   Result := AddressGeoKey(AData.GetSetting('DEPOTADDR'), '', '', '', '', '');
 end;
 
-function EnsureDepotLocation(AData: TManotData; out ALat, ALon: Double; out AError: String;
-  AOnWait: TWaitCallback): Boolean;
+function EnsureDepotLocation(AData: TManotData; out ALat, ALon: double;
+  out AError: String; AOnWait: TWaitCallback): Boolean;
 begin
   AError := '';
   if DepotLocation(AData, ALat, ALon) then Exit(True);
@@ -117,7 +121,8 @@ begin
     AError := 'The synagogue''s address (where drivers start) is not set.';
     Exit;
   end;
-  if not GeocodeOneLine(AData.GetSetting('DEPOTADDR'), ALat, ALon, AError, AOnWait) then Exit;
+  if not GeocodeOneLine(AData.GetSetting('DEPOTADDR'), ALat,
+    ALon, AError, AOnWait) then Exit;
   SetDepotLocation(AData, ALat, ALon);
   Result := True;
 end;
@@ -127,7 +132,8 @@ var
   s: String;
 begin
   {$IFDEF WINDOWS}
-  s := CombinePath(CombinePath(GetEnvironmentVariable('SystemRoot'), 'System32'), 'curl.exe');
+  s := CombinePath(CombinePath(GetEnvironmentVariable('SystemRoot'),
+    'System32'), 'curl.exe');
   if FileExists(s) then Exit(s);
   Result := ExeSearch('curl.exe', GetEnvironmentVariable('PATH'));
   {$ELSE}
@@ -136,7 +142,7 @@ begin
   {$ENDIF}
 end;
 
-function GeocodeOneLine(const AAddress: String; out ALat, ALon: Double;
+function GeocodeOneLine(const AAddress: String; out ALat, ALon: double;
   out AError: String; AOnWait: TWaitCallback): Boolean;
 var
   Curl, Reply, StdErr: String;
@@ -155,11 +161,14 @@ begin
     AError := 'curl was not found.';
     Exit;
   end;
-  if RunCapture(Curl, ['-sS', '--fail', '--max-time', '60', '-G', CENSUS_ONE_URL,
-    '--data-urlencode', 'address=' + AAddress, '--data-urlencode', 'benchmark=Public_AR_Current',
-    '--data-urlencode', 'format=json'], Reply, StdErr, AError, 90, AOnWait) <> 0 then
+  if RunCapture(Curl, ['-sS', '--fail', '--max-time', '60',
+    '-G', CENSUS_ONE_URL, '--data-urlencode', 'address=' +
+    AAddress, '--data-urlencode', 'benchmark=Public_AR_Current',
+    '--data-urlencode', 'format=json'], Reply, StdErr, AError,
+    90, AOnWait) <> 0 then
   begin
-    if AError = '' then AError := 'The Census geocoder could not be reached: ' + Trim(StdErr);
+    if AError = '' then AError :=
+        'The Census geocoder could not be reached: ' + Trim(StdErr);
     Exit;
   end;
   try
@@ -188,11 +197,12 @@ var
   c: String;
 begin
   c := UpperCase(Trim(ACountry));
-  Result := (c = '') or (c = 'US') or (c = 'USA') or (c = 'U.S.') or (c = 'U.S.A.') or
-    (c = 'UNITED STATES') or (c = 'UNITED STATES OF AMERICA');
+  Result := (c = '') or (c = 'US') or (c = 'USA') or (c = 'U.S.') or
+    (c = 'U.S.A.') or (c = 'UNITED STATES') or
+    (c = 'UNITED STATES OF AMERICA');
 end;
 
-function NumOf(const s: String; out V: Double): Boolean;
+function NumOf(const s: String; out V: double): Boolean;
 var
   FS: TFormatSettings;
 begin
@@ -201,7 +211,7 @@ begin
   Result := TryStrToFloat(Trim(s), V, FS);
 end;
 
-function DepotLocation(AData: TManotData; out ALat, ALon: Double): Boolean;
+function DepotLocation(AData: TManotData; out ALat, ALon: double): Boolean;
 var
   Parts: TStringArray;
 begin
@@ -217,9 +227,10 @@ end;
 
 function RowGeoKey(ADbf: TDbf): String;
 begin
-  Result := AddressGeoKey(ADbf.FieldByName('ADDR1').AsString, ADbf.FieldByName('ADDR2').AsString,
-    ADbf.FieldByName('CITY').AsString, ADbf.FieldByName('STATE').AsString,
-    ADbf.FieldByName('ZIP').AsString, ADbf.FieldByName('COUNTRY').AsString);
+  Result := AddressGeoKey(ADbf.FieldByName('ADDR1').AsString,
+    ADbf.FieldByName('ADDR2').AsString, ADbf.FieldByName('CITY').AsString,
+    ADbf.FieldByName('STATE').AsString, ADbf.FieldByName('ZIP').AsString,
+    ADbf.FieldByName('COUNTRY').AsString);
 end;
 
 function RowLocated(ADbf: TDbf): Boolean;
@@ -228,29 +239,34 @@ var
 begin
   st := ADbf.FieldByName('GEOSTAT').AsString;
   if (st = '') or not (st[1] in ['M', 'A', 'H', 'D']) then Exit(False);
-  if ADbf.FieldByName('LAT').IsNull or ADbf.FieldByName('LON').IsNull then Exit(False);
-  if (ADbf.FieldByName('LAT').AsFloat = 0) and (ADbf.FieldByName('LON').AsFloat = 0) then Exit(False);
-  Result := (st[1] in ['H', 'D']) or (ADbf.FieldByName('GEOKEY').AsString = RowGeoKey(ADbf));
+  if ADbf.FieldByName('LAT').IsNull or ADbf.FieldByName('LON').IsNull then
+    Exit(False);
+  if (ADbf.FieldByName('LAT').AsFloat = 0) and
+    (ADbf.FieldByName('LON').AsFloat = 0) then Exit(False);
+  Result := (st[1] in ['H', 'D']) or
+    (ADbf.FieldByName('GEOKEY').AsString = RowGeoKey(ADbf));
 end;
 
-function RunBatch(const ACurl, ACsvFile: String; out AReply: String; out AError: String;
-  AOnWait: TWaitCallback): Boolean;
+function RunBatch(const ACurl, ACsvFile: String; out AReply: String;
+  out AError: String; AOnWait: TWaitCallback): Boolean;
 var
   StdErr: String;
   Code: Integer;
 begin
-  Code := RunCapture(ACurl, ['-sS', '--fail', '--max-time', '600',
-    '--form', 'addressFile=@' + ACsvFile, '--form', 'benchmark=Public_AR_Current',
-    CENSUS_BATCH_URL], AReply, StdErr, AError, 660, AOnWait);
+  Code := RunCapture(ACurl, ['-sS', '--fail', '--max-time',
+    '600', '--form', 'addressFile=@' + ACsvFile, '--form',
+    'benchmark=Public_AR_Current', CENSUS_BATCH_URL], AReply,
+    StdErr, AError, 660, AOnWait);
   Result := Code = 0;
   if not Result and (AError = '') then
-    AError := 'The Census geocoder could not be reached: ' + Trim(StdErr) +
-      ' (is this PC on the internet?)';
+    AError := 'The Census geocoder could not be reached: ' +
+      Trim(StdErr) + ' (is this PC on the internet?)';
 end;
 
-procedure SetDepotLocation(AData: TManotData; ALat, ALon: Double);
+procedure SetDepotLocation(AData: TManotData; ALat, ALon: double);
 begin
-  AData.SetSetting('DEPOTLOC', CssNum6(ALat) + ',' + CssNum6(ALon) + ',' + DepotKey(AData), 0);
+  AData.SetSetting('DEPOTLOC', CssNum6(ALat) + ',' + CssNum6(ALon) +
+    ',' + DepotKey(AData), 0);
 end;
 
 // Splits one CSV line (double-quoted fields, "" inside quotes).
@@ -281,8 +297,7 @@ begin
       else
         Cur := Cur + ALine[i];
     end
-    else if ALine[i] = '"' then
-      InQ := True
+    else if ALine[i] = '"' then InQ := True
     else if ALine[i] = ',' then
     begin
       n := Length(Result);
@@ -290,8 +305,7 @@ begin
       Result[n] := Cur;
       Cur := '';
     end
-    else if not (ALine[i] in [#13, #10]) then
-      Cur := Cur + ALine[i];
+    else if not (ALine[i] in [#13, #10]) then Cur := Cur + ALine[i];
     Inc(i);
   end;
   n := Length(Result);
@@ -303,7 +317,7 @@ function ParseCensusLine(const ALine: String; out ARow: TCensusRow): Boolean;
 var
   F: TStringArray;
   p: Integer;
-  Lat, Lon: Double;
+  Lat, Lon: double;
 begin
   // "id","input","Match","Exact","matched address","lon,lat","tiger id","side"
   // "id","input","No_Match"     "id","input","Tie"
@@ -318,18 +332,19 @@ begin
   if SameText(F[2], 'Match') and (Length(F) >= 6) then
   begin
     p := Pos(',', F[5]);
-    if (p > 0) and NumOf(Copy(F[5], 1, p - 1), Lon) and NumOf(Copy(F[5], p + 1, MaxInt), Lat) then
+    if (p > 0) and NumOf(Copy(F[5], 1, p - 1), Lon) and
+      NumOf(Copy(F[5], p + 1, MaxInt), Lat) then
     begin
       ARow.Lat := Lat;
       ARow.Lon := Lon;
-      if SameText(F[3], 'Exact') then ARow.Status := 'M' else ARow.Status := 'A';
+      if SameText(F[3], 'Exact') then
+        ARow.Status := 'M' else ARow.Status := 'A';
       ARow.MatchedAddress := F[4];
       Exit;
     end;
     ARow.Status := 'N';
   end
-  else if SameText(F[2], 'Tie') then
-    ARow.Status := 'T'
+  else if SameText(F[2], 'Tie') then ARow.Status := 'T'
   else
     ARow.Status := 'N';
 end;
@@ -343,8 +358,9 @@ begin
     Result := Trim(A2);
 end;
 
-function GeocodeAddresses(AData: TManotData; AOnlyNew: Boolean; AOnWait: TWaitCallback;
-  AOnProgress: TGeoProgress; out ACounts: TGeoCounts; out AError: String): Boolean;
+function GeocodeAddresses(AData: TManotData; AOnlyNew: Boolean;
+  AOnWait: TWaitCallback; AOnProgress: TGeoProgress;
+  out ACounts: TGeoCounts; out AError: String): Boolean;
 var
   Curl, CsvFile, Reply: String;
   R: TDbf;
@@ -353,7 +369,7 @@ var
   TodoOwner: specialize TOwned<TStringList>;
   Batch, Lines: TStringList;
   BatchOwner, LinesOwner: specialize TOwned<TStringList>;
-  k, b, j, id: Integer;
+  k, b, J, ID: Integer;
   Row: TCensusRow;
   Keys: TStringList;   // address ID -> geokey asked for
   KeysOwner: specialize TOwned<TStringList>;
@@ -365,8 +381,7 @@ begin
   Curl := FindCurl;
   if Curl = '' then
   begin
-    AError := 'curl was not found. It comes with Windows 10 and 11 (System32\curl.exe) and ' +
-      'with Linux; on an older PC install it from curl.se.';
+    AError := 'curl was not found. It comes with Windows 10 and 11 (System32\curl.exe) and ' + 'with Linux; on an older PC install it from curl.se.';
     Exit;
   end;
   Todo := TodoOwner.Own(TStringList.Create);
@@ -379,21 +394,23 @@ begin
     begin
       st := R.FieldByName('GEOSTAT').AsString;
       if not IsUSAddress(R.FieldByName('COUNTRY').AsString) or
-        (Trim(R.FieldByName('ADDR1').AsString) = '') then
-        Inc(ACounts.Skipped)
+        (Trim(R.FieldByName('ADDR1').AsString) = '') then Inc(ACounts.Skipped)
       else if AOnlyNew and (RowLocated(R) or
-        (((st = 'N') or (st = 'T')) and (R.FieldByName('GEOKEY').AsString = RowGeoKey(R)))) then
-        // located, or already tried for exactly this address
+        (((st = 'N') or (st = 'T')) and
+        (R.FieldByName('GEOKEY').AsString = RowGeoKey(R)))) then
+      // located, or already tried for exactly this address
       else if (st = 'H') or (st = 'D') then
-        // typed by hand or demo: never overwritten
+      // typed by hand or demo: never overwritten
       else
       begin
-        id := R.FieldByName('ID').AsInteger;
-        Todo.AddObject(sb([id, ',', CsvQ(StreetLine(R.FieldByName('ADDR1').AsString,
-          R.FieldByName('ADDR2').AsString)), ',', CsvQ(Trim(R.FieldByName('CITY').AsString)),
-          ',', CsvQ(Trim(R.FieldByName('STATE').AsString)), ',',
-          CsvQ(Trim(R.FieldByName('ZIP').AsString))]), TObject(PtrInt(id)));
-        Keys.Values[IntToStr(id)] := RowGeoKey(R);
+        ID := R.FieldByName('ID').AsInteger;
+        Todo.AddObject(sb([ID, ',',
+          CsvQ(StreetLine(R.FieldByName('ADDR1').AsString,
+          R.FieldByName('ADDR2').AsString)), ',',
+          CsvQ(Trim(R.FieldByName('CITY').AsString)), ',',
+          CsvQ(Trim(R.FieldByName('STATE').AsString)), ',',
+          CsvQ(Trim(R.FieldByName('ZIP').AsString))]), TObject(PtrInt(ID)));
+        Keys.Values[IntToStr(ID)] := RowGeoKey(R);
       end;
       R.Next;
     end;
@@ -402,16 +419,18 @@ begin
   end;
   ACounts.Asked := Todo.Count;
   if Todo.Count = 0 then Exit(True);
-  CsvFile := CombinePath(GetTempDir(False), 'manot-geocode-' + IntToStr(GetProcessID) + '.csv');
+  CsvFile := CombinePath(GetTempDir(False), 'manot-geocode-' +
+    IntToStr(GetProcessID) + '.csv');
   A := AData.Table(tbAddresses);
   b := 0;
   while b < Todo.Count do
   begin
     Batch.Clear;
-    for k := b to Min(Todo.Count, b + GEO_BATCH_SIZE) - 1 do Batch.Add(Todo[k]);
+    for k := b to Min(Todo.Count, b + GEO_BATCH_SIZE) - 1 do
+      Batch.Add(Todo[k]);
     if Assigned(AOnProgress) then
-      AOnProgress(sb(['Asking the Census geocoder about addresses ', b + 1, '-',
-        b + Batch.Count, ' of ', Todo.Count, '...']));
+      AOnProgress(sb(['Asking the Census geocoder about addresses ',
+        b + 1, '-', b + Batch.Count, ' of ', Todo.Count, '...']));
     Batch.SaveToFile(CsvFile);
     try
       if not RunBatch(Curl, CsvFile, Reply, AError, AOnWait) then Exit;
@@ -421,14 +440,14 @@ begin
     Lines.Text := Reply;
     AData.BeginBulk;
     try
-      for j := 0 to Lines.Count - 1 do
+      for J := 0 to Lines.Count - 1 do
       begin
-        if not ParseCensusLine(Lines[j], Row) then Continue;
-        id := StrToIntDef(Row.ID, 0);
-        if (id = 0) or not AData.LocateID(tbAddresses, id) then Continue;
+        if not ParseCensusLine(Lines[J], Row) then Continue;
+        ID := StrToIntDef(Row.ID, 0);
+        if (ID = 0) or not AData.LocateID(tbAddresses, ID) then Continue;
         A.Edit;
         A.FieldByName('GEOSTAT').AsString := Row.Status;
-        A.FieldByName('GEOKEY').AsString := Keys.Values[IntToStr(id)];
+        A.FieldByName('GEOKEY').AsString := Keys.Values[IntToStr(ID)];
         if Row.Status in ['M', 'A'] then
         begin
           A.FieldByName('LAT').AsFloat := Row.Lat;
@@ -439,8 +458,8 @@ begin
           'M': Inc(ACounts.Exact);
           'A': Inc(ACounts.Approx);
           'T': Inc(ACounts.Ties);
-        else
-          Inc(ACounts.NotFound);
+          else
+            Inc(ACounts.NotFound);
         end;
       end;
     finally
@@ -448,8 +467,9 @@ begin
     end;
     Inc(b, Batch.Count);
   end;
-  AData.LogChange(tbAddresses, 0, sb(['Addresses located on the map: ', ACounts.Exact,
-    ' exact, ', ACounts.Approx, ' approximate, ', ACounts.Ties, ' unclear, ',
+  AData.LogChange(tbAddresses, 0,
+    sb(['Addresses located on the map: ', ACounts.Exact, ' exact, ',
+    ACounts.Approx, ' approximate, ', ACounts.Ties, ' unclear, ',
     ACounts.NotFound, ' not found']));
   Result := True;
 end;
