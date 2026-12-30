@@ -31,6 +31,11 @@ You should have received a copy of the GNU General Public License along with thi
    * Recipients are picked from a list whose entries end in the member ID,
      "Cohen, David & Sarah (#0142)", so every "(#nnnn)" in the recipient
      cell is taken, whatever separator the form service uses.
+   * Or the form names no families at all, and people type the names they
+     want, one to a line. Each is looked up here (TSearchIndex.MatchTyped):
+     one clear family is taken, anything doubtful waits for the volunteer,
+     and a name nobody settles is reported, never silently dropped. The
+     directory then never leaves this computer.
 
    The sender is matched by email, then by name (only when the search finds
    one clear winner); anything else waits for the volunteer, as does an
@@ -55,6 +60,17 @@ type
   TImportStatus = (isNew, isMatched, isUnmatched, isDuplicate,
     isReplacement, isNoOrders);
 
+  // One name typed into the recipients box.
+  TTypedName = record
+    Text: String;        // as typed
+    IDs: TIntArray;      // the families it means (a line can name two)
+    Settled: Boolean;    // matched for certain, or decided by the volunteer
+    How: String;
+    Suggest: Integer;    // the best guess when not settled; 0 = none
+    Query: String;       // what to look for in the household picker
+  end;
+  TTypedNameArray = array of TTypedName;
+
   // 'A' add orders, 'R' replace the respondent's earlier submission,
   // 'N' create a new household then add, 'S' skip.
   TImportRow = record
@@ -64,6 +80,7 @@ type
     Name, Email, DonatedBy, RecipText, GroupText, RecipYesNo, CapText: String;
     Recipients: TIntArray;
     UnknownIDs: TIntArray;
+    Typed: TTypedNameArray;
     Groups: TIntArray;
     Reciproc: Integer;   // -1 not answered, 0 no, 1 yes
     Cap: currency;
@@ -91,6 +108,8 @@ type
     Map: TColumnMap;
     Rows: TImportRowArray;
     constructor Create(AData: TManotData; AIndex: TSearchIndex);
+    // Every family the row's gifts go to: picked, and typed and settled.
+    function AllRecipients(ARow: Integer): TIntArray;
     // Builds Rows from the file using Map: matching, duplicates, actions.
     procedure Analyze;
     // Writes orders for every row whose Action is A, R or N. Returns a
@@ -101,6 +120,10 @@ type
     // Reads the file; fills Headers; guesses (or recalls) the column map.
     procedure LoadFile(const AFileName: String);
     procedure SaveMap;
+    // How many of the row's typed names still wait for the volunteer.
+    function Unsettled(ARow: Integer): Integer;
+    // The same, over every row that will be imported.
+    function UnsettledInAll: Integer;
     destructor Destroy; override;
     property FileName: String read FFileName;
   end;
@@ -108,7 +131,8 @@ type
 const
   IMPORT_FIELD_CAPTIONS: array[TImportField] of String = (
     'Submission ID', 'Respondent ID', 'Submitted at (UTC)', 'Sender name',
-    'Sender email', 'Name for the cards (DONATEDBY)', 'Recipients (with #IDs)',
+    'Sender email', 'Name for the cards (DONATEDBY)',
+    'Recipients (with #IDs, or typed)',
     'Groups', 'Reciprocate (yes/no)', 'Reciprocity cap');
 
   IMPORT_STATUS_CAPTIONS: array[TImportStatus] of String = (
@@ -116,6 +140,10 @@ const
     'Replaces earlier', 'No orders');
 
 function ParseTallyTimestamp(const s: String): TDateTime;
+// The names typed into a recipients cell. Entries picked from a list, which
+// end in a member ID "(#0142)", are left out.
+function ParseTypedNames(const ACell: String;
+  AIndex: TSearchIndex): TTypedNameArray;
 
 implementation
 
@@ -138,6 +166,114 @@ begin
   Result := UniversalTimeToLocal(Result);
 end;
 
+// "- Cohen", "* Cohen", "3. Cohen", "3) Cohen" -> "Cohen"
+function StripBullet(const s: String): String;
+var
+  p: Integer;
+begin
+  Result := Trim(s);
+  if Copy(Result, 1, 3) = #$E2#$80#$A2 then Delete(Result, 1, 3);
+  while (Result <> '') and (Result[1] in ['-', '*', ',', ' ']) do
+    Delete(Result, 1, 1);
+  p := 1;
+  while (p <= Length(Result)) and (Result[p] in ['0'..'9']) do Inc(p);
+  if (p > 1) and (p <= Length(Result)) and (Result[p] in ['.', ')']) then
+    Delete(Result, 1, p);
+  Result := Trim(Result);
+  while (Result <> '') and (Result[Length(Result)] in [',', ' ']) do
+    SetLength(Result, Length(Result) - 1);
+end;
+
+function ParseTypedNames(const ACell: String;
+  AIndex: TSearchIndex): TTypedNameArray;
+var
+  Line, Part, Rest: String;
+  Parts: TStringArray;
+  M: TTypedMatch;
+  p, k: Integer;
+  LaterSurname, AllSurnames: Boolean;
+
+  procedure Add(const AText: String; const AMatch: TTypedMatch);
+  var
+    T: TTypedName;
+  begin
+    T := Default(TTypedName);
+    T.Text := AText;
+    T.Settled := AMatch.Sure;
+    T.How := AMatch.Why;
+    // one of several is no suggestion: too easy to accept the wrong one
+    if not AMatch.Several then T.Suggest := AMatch.ID;
+    T.Query := AMatch.Query;
+    if AMatch.Sure then IntArrayAdd(T.IDs, AMatch.ID);
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)] := T;
+  end;
+
+begin
+  Result := nil;
+  for Line in StringReplace(StringReplace(ACell, #13, #10, [rfReplaceAll]),
+      ';', #10, [rfReplaceAll]).Split([#10]) do
+  begin
+    Rest := Line;
+    // after the last list entry on the line, if it has any
+    if Length(ExtractMemberIDs(Rest)) > 0 then
+    begin
+      p := Pos('(#', Rest);
+      while p > 0 do
+      begin
+        Delete(Rest, 1, p + 1);
+        p := Pos(')', Rest);
+        Delete(Rest, 1, p);
+        p := Pos('(#', Rest);
+      end;
+    end;
+    Rest := StripBullet(Rest);
+    if Length(NameWords(Rest)) = 0 then Continue;
+
+    M := AIndex.MatchTyped(Rest);
+    Parts := nil;
+    for Part in Rest.Split([',']) do if Length(NameWords(Part)) > 0 then
+      begin
+        SetLength(Parts, Length(Parts) + 1);
+        Parts[High(Parts)] := Trim(Part);
+      end;
+    if Length(Parts) < 2 then
+    begin
+      Add(Rest, M);
+      Continue;
+    end;
+    // A comma: "Cohen, David" is one family, "the Cohens, the Levys" two.
+    AllSurnames := AIndex.HasSurname(Parts[0]);
+    LaterSurname := False;
+    for k := 1 to High(Parts) do
+      if AIndex.HasSurname(Parts[k]) then LaterSurname := True
+      else
+        AllSurnames := False;
+    if AllSurnames and not M.Sure and (M.ID = 0) or
+      (AllSurnames and (Length(Parts) > 2)) then
+      for k := 0 to High(Parts) do
+      begin
+        M := AIndex.MatchTyped(Parts[k]);
+        // A lone word may be a first name after its surname.
+        if M.Sure and (Length(NameWords(Parts[k])) < 2) then
+        begin
+          M.Sure := False;
+          M.Why := 'one word in a list: check';
+        end;
+        Add(Parts[k], M);
+      end
+    else
+    begin
+      if M.Sure and LaterSurname then
+      begin
+        M.Sure := False;
+        M.Why := 'one family, or more?';
+      end;
+      Add(Rest, M);
+    end;
+  end;
+end;
+
 { TTallyImport }
 
 constructor TTallyImport.Create(AData: TManotData; AIndex: TSearchIndex);
@@ -149,6 +285,17 @@ begin
   FIndex := AIndex;
   FHeaders := TStringList.Create;
   for f := Low(TImportField) to High(TImportField) do Map[f] := -1;
+end;
+
+function TTallyImport.AllRecipients(ARow: Integer): TIntArray;
+var
+  k, i: Integer;
+begin
+  Result := Copy(Rows[ARow].Recipients);
+  for k := 0 to High(Rows[ARow].Typed) do with Rows[ARow].Typed[k] do
+      if Settled then for i := 0 to High(IDs) do
+          if not IntArrayContains(Result, IDs[i]) then
+            IntArrayAdd(Result, IDs[i]);
 end;
 
 procedure TTallyImport.Analyze;
@@ -244,6 +391,7 @@ begin
           IntArrayAdd(Recipients, IDs[k])
         else
           IntArrayAdd(UnknownIDs, IDs[k]);
+      Typed := ParseTypedNames(RecipText, FIndex);
       // Groups: any group whose name appears in the cell.
       Lower := UTF8LowerCase(GroupText);
       for k := 0 to GroupNames.Count - 1 do
@@ -334,7 +482,8 @@ begin
         Action := 'S';
         Note := Note + '; pick the household first';
       end;
-      if (Length(Recipients) = 0) and (Length(Groups) = 0) and
+      if (Length(Recipients) = 0) and (Length(Typed) = 0) and
+        (Length(Groups) = 0) and
         (Status in [isMatched, isUnmatched]) then
       begin
         Status := isNoOrders;
@@ -369,12 +518,16 @@ var
   Earlier: TStringList;
   EarlierOwner: specialize TOwned<TStringList>;
   GroupPrice: currency;
-  OrigResp: String;
+  OrigResp, LeftOut: String;
+  Recip: TIntArray;
+  nLeftOut: Integer;
 begin
   nOrders := 0;
   nRows := 0;
   nNew := 0;
   nReplaced := 0;
+  nLeftOut := 0;
+  LeftOut := '';
   PriceEach := FData.GetMoney('PRICEEACH');
   O := FData.Table(tbOrders);
   Imp := FData.Table(tbImports);
@@ -448,9 +601,19 @@ begin
         h.Post;
       end;
 
-      for k := 0 to High(Recipients) do if Recipients[k] <> SenderID then
+      for k := 0 to High(Typed) do if not Typed[k].Settled then
         begin
-          FData.AddOrder(SenderID, 0, Recipients[k], 0, PriceEach, SubmitID,
+          Inc(nLeftOut);
+          LeftOut := LeftOut + LineEnding + Format('%s (form of %s, row %d)',
+            [Typed[k].Text, Name, Row]);
+          // each in the log by itself, as a log line has room for few names
+          FData.LogChange(tbImports, SenderID,
+            'Typed name not matched, no order added: ' + Typed[k].Text);
+        end;
+      Recip := AllRecipients(r);
+      for k := 0 to High(Recip) do if Recip[k] <> SenderID then
+        begin
+          FData.AddOrder(SenderID, 0, Recip[k], 0, PriceEach, SubmitID,
             ALate, Submitted);
           Inc(nOrders);
         end;
@@ -482,6 +645,10 @@ begin
     + 'order(s) replaced, %d new household(s).',
     [nRows, nOrders, nReplaced, nNew]);
   FData.LogChange(tbImports, 0, ExtractFileName(FFileName) + ': ' + Result);
+  if nLeftOut > 0 then Result := Result + LineEnding + LineEnding +
+      Plural(nLeftOut, 'typed name was', 'typed names were') +
+      ' not matched, so no order was added for:' + LeftOut + LineEnding +
+      LineEnding + 'Enter these with New order. They are also in the Log.';
 end;
 
 function TTallyImport.Cell(ARow: Integer; AField: TImportField;
@@ -528,7 +695,7 @@ begin
     then Map[ifDonatedBy] := c
     else if (Map[ifRecipients] < 0) and
       Has(h, ['send mishloach', 'send to these', 'recipients',
-      'families'])
+      'families', 'who would you like', 'sending to'])
     then Map[ifRecipients] := c
     else if (Map[ifGroups] < 0) and Has(h, ['group']) then Map[ifGroups] := c
     else if (Map[ifCap] < 0) and Has(h, ['go over', 'cap', 'limit']) then
@@ -612,6 +779,24 @@ begin
       s := s + IntToStr(Ord(f)) + '=' + FHeaders[Map[f]];
     end;
   FData.SetSetting('IMPORTMAP', s);
+end;
+
+function TTallyImport.Unsettled(ARow: Integer): Integer;
+var
+  k: Integer;
+begin
+  Result := 0;
+  for k := 0 to High(Rows[ARow].Typed) do
+    if not Rows[ARow].Typed[k].Settled then Inc(Result);
+end;
+
+function TTallyImport.UnsettledInAll: Integer;
+var
+  r: Integer;
+begin
+  Result := 0;
+  for r := 0 to High(Rows) do
+    if Rows[r].Action in ['A', 'R', 'N'] then Inc(Result, Unsettled(r));
 end;
 
 destructor TTallyImport.Destroy;

@@ -1516,6 +1516,166 @@ begin
   end;
 end;
 
+// Families' names typed on a form instead of picked from a list.
+procedure TestTypedNames;
+var
+  D: TManotData;
+  Idx: TSearchIndex;
+  Imp: TTallyImport;
+  CSV: TStringList;
+  Dir, F, Msg: String;
+  Ferg, Levy, CohenD, CohenA, Rosen, Robert, Moved, Kids, Sender: Integer;
+  T: TTypedNameArray;
+  n: Integer;
+
+  procedure Sure(const AText: String; AID: Integer);
+  var
+    M: TTypedMatch;
+  begin
+    M := Idx.MatchTyped(AText);
+    Check(M.Sure and (M.ID = AID), 'typed "' + AText + '" is ' + Idx.DisplayOf(AID) +
+      ' (' + M.Why + ')');
+  end;
+
+  // Not certain; AID is the family suggested, 0 = none, -1 = any.
+  procedure Unsure(const AText: String; AID: Integer);
+  var
+    M: TTypedMatch;
+  begin
+    M := Idx.MatchTyped(AText);
+    Check(not M.Sure and ((AID < 0) or (M.ID = AID)), 'typed "' + AText +
+      '" waits for the volunteer (' + M.Why + ', suggests ' + Idx.DisplayOf(M.ID) + ')');
+  end;
+
+  function OrdersTo(AID: Integer): Integer;
+  begin
+    Result := 0;
+    D.Table(tbOrders).First;
+    while not D.Table(tbOrders).EOF do
+    begin
+      if (D.Table(tbOrders).FieldByName('SENDERID').AsInteger = Sender) and
+        (D.Table(tbOrders).FieldByName('RCPTHHID').AsInteger = AID) then Inc(Result);
+      D.Table(tbOrders).Next;
+    end;
+  end;
+
+begin
+  WriteLn('Names typed on an order form');
+  Dir := CombinePath(GetTempDir(False), 'manot-typed-' + IntToStr(GetProcessID));
+  D := TManotData.Create;
+  Idx := TSearchIndex.Create;
+  try
+    D.Open(Dir);
+    Ferg := D.AddHousehold('Ferguson, Robert & Leah', '', '');
+    Levy := D.AddHousehold('Levy, Miriam', '', '');
+    CohenD := D.AddHousehold('Cohen, David & Sarah', '', '');
+    CohenA := D.AddHousehold('Cohen, Avi', '', '');
+    Rosen := D.AddHousehold('Rosenberg, Hannah', '', '');
+    Robert := D.AddHousehold('Robert, Anna', '', '');
+    Moved := D.AddHousehold('Shapiro, Ezra', '', '');
+    Kids := D.AddHousehold('Katz-Green, Tova', '', '');
+    Sender := D.AddHousehold('Zilber, Noa', '', 'noa@example.net');
+    D.LocateID(tbHousehold, Moved);
+    D.Table(tbHousehold).Edit;
+    D.Table(tbHousehold).FieldByName('STATUS').AsString := 'M';
+    D.Table(tbHousehold).Post;
+    D.Table(tbAddresses).Append;
+    D.Table(tbAddresses).FieldByName('HHID').AsInteger := Levy;
+    D.Table(tbAddresses).FieldByName('ADDR1').AsString := '12 Jordan Street';
+    D.Table(tbAddresses).Post;
+    Idx.Build(D);
+
+    Sure('David & Sarah Cohen', CohenD);
+    Sure('cohen, david', CohenD);
+    Sure('Avi Cohen', CohenA);
+    Sure('The Fergusons', Ferg);
+    Sure('Bob Ferguson', Ferg);
+    Sure('Ferguson''s', Ferg);
+    Sure('the Levy family', Levy);
+    Sure('Mrs. Miriam Levy', Levy);
+    Sure('Tova Katz-Green', Kids);
+    Unsure('the Cohens', -1);          // two of them
+    Unsure('Cohen', -1);
+    Unsure('Miriam', Levy);            // a first name alone
+    Unsure('Rosenburg', Rosen);        // spelling
+    Unsure('Rosen', Rosen);            // only the start of it
+    Unsure('Katz', Kids);              // half a surname
+    Unsure('Roberts', -1);         // maybe not a plural
+    Unsure('M. Levy', Levy);           // an initial
+    Unsure('Ezra Shapiro', Moved);     // moved away
+    Unsure('Jordan', Levy);            // a street is not a name
+    Unsure('12 Jordan Street', Levy);
+    Unsure('noa@example.net', Sender);
+    Unsure('Featherstonehaugh', 0);
+    Unsure('', 0);
+
+    T := ParseTypedNames('1. The Fergusons'#13#10#13#10'- Miriam Levy; Avi Cohen'#10, Idx);
+    Check((Length(T) = 3) and T[0].Settled and T[1].Settled and T[2].Settled and
+      (T[0].Text = 'The Fergusons') and (T[1].Text = 'Miriam Levy'),
+      'lines, semicolons, numbers and bullets');
+    T := ParseTypedNames('Cohen, David & Sarah', Idx);
+    Check((Length(T) = 1) and T[0].Settled and (T[0].IDs[0] = CohenD), 'a comma inside one name');
+    T := ParseTypedNames('Bob Ferguson, Miriam Levy, Avi Cohen', Idx);
+    Check((Length(T) = 3) and T[0].Settled and T[1].Settled and T[2].Settled,
+      'commas between full names');
+    T := ParseTypedNames('Ferguson, Levy', Idx);
+    Check((Length(T) = 2) and not T[0].Settled and not T[1].Settled and
+      (T[0].Suggest = Ferg) and (T[1].Suggest = Levy), 'two bare surnames are two names to check');
+    T := ParseTypedNames('Levy, Ploni', Idx);
+    Check((Length(T) = 1) and not T[0].Settled, 'an unknown first name is not ignored');
+    T := ParseTypedNames(Idx.DisplayOf(CohenD) + ', ' + Idx.DisplayOf(CohenA), Idx);
+    Check(Length(T) = 0, 'names picked from a list are not typed names');
+    T := ParseTypedNames(Idx.DisplayOf(CohenD) + ', the Fergusons', Idx);
+    Check((Length(T) = 1) and T[0].Settled and (T[0].IDs[0] = Ferg),
+      'a name typed after picked ones');
+
+    F := CombinePath(Dir, 'typed.csv');
+    CSV := TStringList.Create;
+    try
+      CSV.Add('"Submission ID","Respondent ID","Submitted at","Your name","Email","Who would you like to send to?"');
+      CSV.Add('"t1","x1","2027-02-01 15:00:00","Noa Zilber","noa@example.net","The Fergusons');
+      CSV.Add('Bob Ferguson');
+      CSV.Add('the Cohens');
+      CSV.Add('Featherstonehaugh"');
+      CSV.SaveToFile(F);
+    finally
+      CSV.Free;
+    end;
+    Imp := TTallyImport.Create(D, Idx);
+    try
+      Imp.LoadFile(F);
+      Check(Imp.Map[ifRecipients] = 5, 'the typed-names column is guessed');
+      Imp.Analyze;
+      Check((Length(Imp.Rows) = 1) and (Imp.Rows[0].Status = isMatched) and
+        (Length(Imp.Rows[0].Typed) = 4), 'one form, four typed names');
+      Check(Imp.Rows[0].Typed[2].Suggest = 0, 'with two Cohen families, neither is suggested');
+      Check((Imp.Unsettled(0) = 2) and (Imp.UnsettledInAll = 2), 'two of them to check');
+      // the volunteer picks both Cohens, and leaves the last one
+      Imp.Rows[0].Typed[2].IDs := TIntArray.Create(CohenD, CohenA);
+      Imp.Rows[0].Typed[2].Settled := True;
+      Check(Length(Imp.AllRecipients(0)) = 3, 'the same family typed twice counts once');
+      Msg := Imp.Apply(False);
+      Check((OrdersTo(Ferg) = 1) and (OrdersTo(CohenD) = 1) and (OrdersTo(CohenA) = 1),
+        'orders added for the typed names');
+      Check(Pos('Featherstonehaugh', Msg) > 0, 'the unmatched name is reported');
+      n := 0;
+      D.Table(tbChangeLog).First;
+      while not D.Table(tbChangeLog).EOF do
+      begin
+        if Pos('Featherstonehaugh', D.Table(tbChangeLog).FieldByName('CHANGE').AsString) > 0 then
+          Inc(n);
+        D.Table(tbChangeLog).Next;
+      end;
+      Check(n = 1, 'and logged');
+    finally
+      Imp.Free;
+    end;
+  finally
+    Idx.Free;
+    D.Free;
+  end;
+end;
+
 procedure TestMourningAndMemory;
 const
   LINE = 'In memory of Testcase Zalman';
@@ -1782,6 +1942,7 @@ begin
   TestGeo;
   TestContactsAndRoutes;
   TestIDsAndCongregation;
+  TestTypedNames;
   TestMourningAndMemory;
   TestDiet;
   WriteLn;

@@ -22,6 +22,8 @@ You should have received a copy of the GNU General Public License along with thi
    * TImportDlg  - review a Tally CSV before importing: column mapping,
                    matched / unmatched / already-imported / replacement rows,
                    and what to do with each.
+   * TNamesDlg   - the families' names people typed on those forms: which
+                   household each means, the doubtful ones first.
    * TVCardDlg   - review contact cards (.vcf) before importing: which
                    household each matches, and update / new / skip.
 ============================================================================== }
@@ -100,7 +102,9 @@ type
     procedure ColumnsClick(Sender: TObject);
     procedure FillGrid;
     procedure MatchClick(Sender: TObject);
+    procedure NamesClick(Sender: TObject);
     procedure NewClick(Sender: TObject);
+    procedure QueryClose(Sender: TObject; var CanClose: Boolean);
     procedure ReplaceClick(Sender: TObject);
     function SelRow: Integer;
     procedure SkipClick(Sender: TObject);
@@ -109,6 +113,30 @@ type
     chkLate: TCheckBox;
     constructor CreateDlg(AOwner: TComponent; AData: TManotData;
       AIndex: TSearchIndex; AImp: TTallyImport);
+  end;
+
+  { TNamesDlg }
+
+  TNamesDlg = class(TForm)
+  private
+    FImp: TTallyImport;
+    FIndex: TSearchIndex;
+    FItems: array of record
+      Row, Item: Integer;  // Rows[Row].Typed[Item]
+    end;
+    lblSummary: TLabel;
+    sgNames: TStringGrid;
+    procedure AcceptClick(Sender: TObject);
+    procedure FillGrid;
+    procedure LeaveOutClick(Sender: TObject);
+    procedure MatchClick(Sender: TObject);
+    function SelItem: Integer;
+    procedure Settle(AItem: Integer; const AIDs: TIntArray;
+      const AHow: String);
+
+  public
+    constructor CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
+      AImp: TTallyImport);
   end;
 
   { TVCardDlg }
@@ -136,7 +164,7 @@ function ChaiCeiling(AValue: currency): currency;
 implementation
 
 uses
-  uDBF, uPicker, Dbf;
+  uDBF, uPicker, uRowMenu, Dbf;
 
 function ChaiCeiling(AValue: currency): currency;
 var
@@ -278,6 +306,7 @@ begin
   lbRecipients.Parent := pnlLeft;
   lbRecipients.Align := alClient;
   lbRecipients.BorderSpacing.Around := 4;
+  TRowMenu.CreateFor(lbRecipients).AddCommand('Remove', @RemoveClick);
 
   // Groups: receiving groups go in the list; sending groups in the combo.
   FGroupIDs := nil;
@@ -519,6 +548,7 @@ constructor TImportDlg.CreateDlg(AOwner: TComponent; AData: TManotData;
 var
   pnlTop, pnlBottom, pnlButtons: TPanel;
   btn: TButton;
+  RowMenu: TRowMenu;
 begin
   inherited CreateNew(AOwner);
   FData := AData;
@@ -539,6 +569,8 @@ begin
   MakeButton(pnlButtons, 'Add', alLeft, 70, @AddClick);
   MakeButton(pnlButtons, 'Replace earlier', alLeft, 130, @ReplaceClick);
   MakeButton(pnlButtons, 'Skip', alLeft, 70, @SkipClick);
+  MakeButton(pnlButtons, 'Typed names...', alLeft, 150, @NamesClick);
+  OnCloseQuery := @QueryClose;
 
   pnlBottom := MakePanel(Self, alBottom, 48);
   btn := MakeButton(pnlBottom, 'Cancel', alRight, 90, nil);
@@ -579,6 +611,14 @@ begin
   sgRows.ColWidths[6] := 60;
   sgRows.ColWidths[7] := 130;
   sgRows.ColWidths[8] := 300;
+  RowMenu := TRowMenu.CreateFor(sgRows);
+  RowMenu.AddCommand('Match household...', @MatchClick);
+  RowMenu.AddCommand('New household', @NewClick);
+  RowMenu.AddCommand('Add', @AddClick);
+  RowMenu.AddCommand('Replace earlier', @ReplaceClick);
+  RowMenu.AddCommand('Skip', @SkipClick);
+  RowMenu.AddCommand('Typed names...', @NamesClick);
+  RowMenu.DoubleClick(@MatchClick);
   FillGrid;
 end;
 
@@ -643,6 +683,7 @@ end;
 procedure TImportDlg.FillGrid;
 var
   k, nAct: Integer;
+  s: String;
 begin
   sgRows.RowCount := Length(FImp.Rows) + 1;
   nAct := 0;
@@ -657,18 +698,30 @@ begin
       else
         sgRows.Cells[3, k + 1] := '';
       sgRows.Cells[4, k + 1] := Name;
-      sgRows.Cells[5, k + 1] := IntToStr(Length(Recipients));
+      sgRows.Cells[5, k + 1] := IntToStr(Length(FImp.AllRecipients(k)));
       sgRows.Cells[6, k + 1] := IntToStr(Length(Groups));
       if Submitted <> 0 then sgRows.Cells[7, k + 1] :=
           FormatDateTime('yyyy-mm-dd hh:nn', Submitted)
       else
         sgRows.Cells[7, k + 1] := '';
       sgRows.Cells[8, k + 1] := Note;
+      if (FImp.Unsettled(k) > 0) and (Status <> isDuplicate) then
+      begin
+        s := Plural(FImp.Unsettled(k), 'typed name', 'typed names') +
+          ' to check';
+        if Note <> '' then s := s + '; ' + Note;
+        sgRows.Cells[8, k + 1] := s;
+      end;
       if Action in ['A', 'R', 'N'] then Inc(nAct);
     end;
   lblSummary.Caption := Format('%d form(s) in the file; %d will be imported. '
     + 'Select a row and use the buttons below to change what happens to it.',
     [Length(FImp.Rows), nAct]);
+  if FImp.UnsettledInAll > 0 then
+    lblSummary.Caption := Format('%d form(s) in the file; %d will be '
+      + 'imported. %s to check first: use "Typed names...".',
+      [Length(FImp.Rows), nAct, Plural(FImp.UnsettledInAll,
+      'typed name', 'typed names')]);
 end;
 
 procedure TImportDlg.MatchClick(Sender: TObject);
@@ -700,6 +753,20 @@ begin
   FillGrid;
 end;
 
+procedure TImportDlg.NamesClick(Sender: TObject);
+var
+  Dlg: TNamesDlg;
+  DlgOwner: specialize TOwned<TNamesDlg>;
+begin
+  Dlg := DlgOwner.Own(TNamesDlg.CreateDlg(Self, FIndex, FImp));
+  if Length(Dlg.FItems) = 0 then
+    MessageDlg('Nobody typed a family''s name on these forms.',
+      mtInformation, [mbOK], 0)
+  else
+    Dlg.ShowModal;
+  FillGrid;
+end;
+
 procedure TImportDlg.NewClick(Sender: TObject);
 var
   r: Integer;
@@ -714,6 +781,17 @@ begin
   end;
   FImp.Rows[r].Action := 'N';
   FillGrid;
+end;
+
+// A form is imported only once, so a name left behind would be easy to miss.
+procedure TImportDlg.QueryClose(Sender: TObject; var CanClose: Boolean);
+begin
+  if (ModalResult <> mrOk) or (FImp.UnsettledInAll = 0) then Exit;
+  CanClose := MessageDlg(Plural(FImp.UnsettledInAll, 'typed name is',
+    'typed names are') + ' not matched to a family yet. No order will be ' +
+    'added for them.' + LineEnding + LineEnding + 'Import without them?',
+    mtWarning, [mbYes, mbNo], 0, mbNo) = mrYes;
+  if not CanClose then ModalResult := mrNone;
 end;
 
 procedure TImportDlg.ReplaceClick(Sender: TObject);
@@ -753,6 +831,187 @@ begin
   FillGrid;
 end;
 
+{ ---------------------------------------------------------------------------
+  TNamesDlg
+  --------------------------------------------------------------------------- }
+
+constructor TNamesDlg.CreateDlg(AOwner: TComponent; AIndex: TSearchIndex;
+  AImp: TTallyImport);
+var
+  pnlTop, pnlBottom: TPanel;
+  btn: TButton;
+  r, k: Integer;
+  Pass: Boolean;
+  RowMenu: TRowMenu;
+const
+  HEADS: array[0..4] of String =
+    ('Row', 'From', 'Typed on the form', 'Household', 'Notes');
+  WIDTHS: array[0..4] of Integer = (45, 150, 210, 340, 300);
+begin
+  inherited CreateNew(AOwner);
+  FIndex := AIndex;
+  FImp := AImp;
+  Caption := 'Families'' names typed on the forms';
+  Position := poOwnerFormCenter;
+  Width := 1080;
+  Height := 560;
+
+  pnlTop := MakePanel(Self, alTop, 52);
+  lblSummary := MakeLabel(pnlTop, '', alClient);
+  lblSummary.WordWrap := True;
+
+  pnlBottom := MakePanel(Self, alBottom, 44);
+  MakeButton(pnlBottom, 'Yes, that family', alLeft, 160, @AcceptClick);
+  MakeButton(pnlBottom, 'Choose...', alLeft, 110, @MatchClick);
+  MakeButton(pnlBottom, 'Leave out', alLeft, 110, @LeaveOutClick);
+  btn := MakeButton(pnlBottom, 'Close', alRight, 90, nil);
+  btn.ModalResult := mrOk;
+  btn.Cancel := True;
+
+  sgNames := TStringGrid.Create(Self);
+  sgNames.Parent := Self;
+  sgNames.Align := alClient;
+  sgNames.BorderSpacing.Around := 4;
+  sgNames.FixedCols := 0;
+  sgNames.ColCount := Length(HEADS);
+  sgNames.Options := sgNames.Options + [goRowSelect, goColSizing];
+  for k := 0 to High(HEADS) do
+  begin
+    sgNames.Cells[k, 0] := HEADS[k];
+    sgNames.ColWidths[k] := WIDTHS[k];
+  end;
+  AlignNumberCells(sgNames, [0]);  // the row number on the right
+  RowMenu := TRowMenu.CreateFor(sgNames);
+  RowMenu.AddCommand('Yes, that family', @AcceptClick);
+  RowMenu.AddCommand('Choose...', @MatchClick);
+  RowMenu.AddCommand('Leave out', @LeaveOutClick);
+  RowMenu.DoubleClick(@MatchClick);
+
+  // Those to check first. The order then stays, so nothing moves about.
+  for Pass in Boolean do for r := 0 to High(FImp.Rows) do
+      if FImp.Rows[r].Status <> isDuplicate then
+        for k := 0 to High(FImp.Rows[r].Typed) do
+          if FImp.Rows[r].Typed[k].Settled = Pass then
+          begin
+            SetLength(FItems, Length(FItems) + 1);
+            FItems[High(FItems)].Row := r;
+            FItems[High(FItems)].Item := k;
+          end;
+  FillGrid;
+end;
+
+procedure TNamesDlg.AcceptClick(Sender: TObject);
+var
+  i, id: Integer;
+  IDs: TIntArray;
+begin
+  i := SelItem;
+  if i < 0 then Exit;
+  with FImp.Rows[FItems[i].Row].Typed[FItems[i].Item] do
+  begin
+    if Settled then Exit;
+    id := Suggest;
+  end;
+  if id = 0 then
+  begin
+    MessageDlg('No one family is suggested for this name. Use Choose... to pick it.',
+      mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  IDs := nil;
+  IntArrayAdd(IDs, id);
+  Settle(i, IDs, 'confirmed');
+end;
+
+procedure TNamesDlg.FillGrid;
+var
+  i, k, n: Integer;
+  s: String;
+begin
+  sgNames.RowCount := Length(FItems) + 1;
+  n := 0;
+  for i := 0 to High(FItems) do
+    with FImp.Rows[FItems[i].Row].Typed[FItems[i].Item] do
+    begin
+      sgNames.Cells[0, i + 1] := IntToStr(FImp.Rows[FItems[i].Row].Row);
+      sgNames.Cells[1, i + 1] := FImp.Rows[FItems[i].Row].Name;
+      sgNames.Cells[2, i + 1] := Text;
+      s := '';
+      if Settled then
+      begin
+        for k := 0 to High(IDs) do
+        begin
+          if k > 0 then s := s + '; ';
+          s := s + FIndex.DisplayOf(IDs[k]);
+        end;
+        if s = '' then s := '(left out)';
+      end
+      else
+      begin
+        Inc(n);
+        if Suggest <> 0 then s := FIndex.DisplayOf(Suggest) + ' ?'
+        else
+          s := '?';
+      end;
+      sgNames.Cells[3, i + 1] := s;
+      sgNames.Cells[4, i + 1] := How;
+    end;
+  if n = 0 then
+    lblSummary.Caption := 'Every name is settled. Choose... changes one.'
+  else
+    lblSummary.Caption := Plural(n, 'name', 'names') +
+      ' to check, marked with a "?". Accept the family shown, if any, ' +
+      'or choose; where someone typed several families on one line, choose ' +
+      'them all.';
+end;
+
+procedure TNamesDlg.LeaveOutClick(Sender: TObject);
+begin
+  if SelItem >= 0 then Settle(SelItem, nil, 'left out');
+end;
+
+procedure TNamesDlg.MatchClick(Sender: TObject);
+var
+  i: Integer;
+  Picked: TIntArray;
+begin
+  i := SelItem;
+  if i < 0 then Exit;
+  with FImp.Rows[FItems[i].Row].Typed[FItems[i].Item] do
+    Picked := PickHouseholds(FIndex, 'Who is "' + Text + '"?', Query);
+  if Length(Picked) > 0 then Settle(i, Picked, 'by volunteer');
+end;
+
+function TNamesDlg.SelItem: Integer;
+begin
+  Result := sgNames.Row - 1;
+  if (Result < 0) or (Result > High(FItems)) then Result := -1;
+end;
+
+// Then moves on to the next name to check.
+procedure TNamesDlg.Settle(AItem: Integer; const AIDs: TIntArray;
+  const AHow: String);
+var
+  i, k: Integer;
+begin
+  with FImp.Rows[FItems[AItem].Row].Typed[FItems[AItem].Item] do
+  begin
+    IDs := AIDs;
+    How := AHow;
+    Settled := True;
+  end;
+  FillGrid;
+  for k := 1 to High(FItems) do
+  begin
+    i := (AItem + k) mod Length(FItems);
+    if not FImp.Rows[FItems[i].Row].Typed[FItems[i].Item].Settled then
+    begin
+      sgNames.Row := i + 1;
+      Exit;
+    end;
+  end;
+end;
+
 function VCardActionCaption(A: char): String;
 begin
   case A of
@@ -773,6 +1032,7 @@ var
   pnlTop, pnlBottom, pnlButtons: TPanel;
   btn: TButton;
   k: Integer;
+  RowMenu: TRowMenu;
 const
   HEADS: array[0..7] of String =
     ('#', 'Status', 'Will', 'Household', 'Contact', 'Email',
@@ -814,6 +1074,12 @@ begin
   sgRows.FixedCols := 0;
   sgRows.ColCount := Length(HEADS);
   sgRows.Options := sgRows.Options + [goRowSelect, goColSizing, goRangeSelect];
+  RowMenu := TRowMenu.CreateFor(sgRows);
+  RowMenu.AddCommand('Match household...', @MatchClick);
+  RowMenu.AddCommand('New household', @NewClick);
+  RowMenu.AddCommand('Update', @UpdateClick);
+  RowMenu.AddCommand('Skip', @SkipClick);
+  RowMenu.DoubleClick(@MatchClick);
   for k := 0 to High(HEADS) do
   begin
     sgRows.Cells[k, 0] := HEADS[k];

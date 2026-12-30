@@ -371,6 +371,9 @@
         <Filename Value="uPicker.pas"/>
       </Unit>
       <Unit>
+        <Filename Value="uRowMenu.pas"/>
+      </Unit>
+      <Unit>
         <Filename Value="uGridAlign.pas"/>
       </Unit>
       <Unit>

@@ -58,7 +58,7 @@ through Wine.
 | --- | --- |
 | Households | One search box finds a household by any part of a name (English or Hebrew), street, phone, email or `#ID`, with sound-alike matching (Daitch-Mokotoff), nicknames (Bob = Robert) and typo tolerance (Rosenburg finds Rosenberg). English and Hebrew spellings find each other letter by letter (Cohen finds כהן and כהן finds Cohen, Kohen and Cohn), without lumping together names that only sound vaguely alike (Hannah). Grid for households; people, addresses (home, winter, college, with date ranges) and this season's gifts underneath. Hebrew names can be typed without a Hebrew keyboard: in the Hebrew name column the keys give the letters of an Israeli keyboard (T for Alef), and Tools > Hebrew keyboard shows an on-screen one that types into the last box or cell used. |
 | Groups | Groups with prices; list members (add with the multi-family picker). "Everyone in the congregation" is computed. One-basket groups and sending groups (the Sisterhood). |
-| Orders | This season's orders with names. New order dialog (sender or sending group, families, groups, running total, next multiple of 18). Import order-form CSVs (Tally or similar), with a review window. |
+| Orders | This season's orders with names. New order dialog (sender or sending group, families, groups, running total, next multiple of 18). Import order-form CSVs (Tally or similar), with a review window; families can be picked from a list on the form or simply typed (see "Order forms" below). |
 | Compute | Expands group orders, adds reciprocal gifts in first-come order with caps (hold for contact, or drop), counts baskets (including card-only and shipped for members away at Purim), and reports money, people to contact, warnings and the three biggest cards. |
 | Payments | Each household's charges, held amounts, payments and balance, with filters; record payments. |
 | Baskets | Basket types and contents; shopping list with spares and cost. |
@@ -235,6 +235,29 @@ the result before anything changes:
 household (vCard 3.0: the name on cards, the adults, emails, phones, home
 address and the manot ID), ready for Google Contacts, Outlook or a phone;
 **Export this household** writes one, e.g. to share from a phone.
+
+## Order forms, without publishing the directory
+
+An online or typed-up form does not have to list the congregation's
+families. Give it a plain text box, "Who would you like to send to? One
+family per line", and manot looks the names up on this computer when the
+CSV is imported:
+
+* A name is taken without asking only when it can mean one household:
+  every word is one of its names as written (or a nickname: Bob for
+  Robert), the whole surname is there, the household is active, and no
+  other comes close. "The Fergusons" and "Cohen, David & Sarah" both work.
+* Anything else (two Cohen families, another spelling, a first name alone,
+  an initial, a family in mourning or moved away) waits under **Typed
+  names...** in the review window, with manot's best guess if one family
+  stands out: accept it, choose another family (or several, for a line that names several), or
+  leave it out.
+* A name still unmatched gets no order. manot warns before importing, lists
+  those names afterwards, and puts them in the Log.
+
+Forms whose list entries end in the member ID, "Cohen, David & Sarah
+(#0142)", work as before, and a form can mix the two. The columns are
+guessed from their wording; **Columns...** corrects them.
 
 ## The watched folder and drag-and-drop
 
@@ -423,6 +446,7 @@ everything printed take Hebrew as well as English.
 | `uDesktop.pas` | The desktop icon (Linux launcher, Windows shortcut, Linux launcher for the Windows build under Wine) |
 | `uDialogs.pas` | Order, payment and import-review windows |
 | `uPicker.pas` | Household picker (single and multiple) |
+| `uRowMenu.pas` | Right-click menus on the rows of lists and grids |
 | `uData.pas` | Data layer: tables, settings, IDs, change log, engine bridge |
 | `uDBF.pas` | Table definitions, TAccessDbf (from filey) |
 | `uEngine.pas` | Compute: groups, reciprocity, caps, baskets, money |

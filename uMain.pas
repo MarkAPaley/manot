@@ -365,7 +365,7 @@ implementation
 {$R *.lfm}
 
 uses
-  Math, StrUtils, Dbf, uDBF, uHebCal, uPicker, uDialogs, uImport,
+  Math, StrUtils, Dbf, uDBF, uHebCal, uPicker, uRowMenu, uDialogs, uImport,
   uDemo, uReport, uSeason,
   {$IFDEF LCLQT6}qt6, qtwidgets,{$ENDIF}
   LCLIntf,
@@ -1725,6 +1725,7 @@ begin
   AlignNumberCells(sgBalances);
   AlignNumberCells(sgOrders);
   AlignNumberCells(sgHits);
+  TRowMenu.CreateFor(lbMembers).AddCommand('Remove', @btnRemoveMemberClick);
   cbOrderFilter.ItemIndex := 0;
   cbBalanceFilter.ItemIndex := 0;
   SetGridHeaders(sgHits, ['ID', 'Household', 'Matched on'], [45, 230, 110]);
