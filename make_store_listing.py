@@ -63,7 +63,8 @@ Your data stays on your PC, in a folder you choose, which can be copied or backe
 
 manot is free software under the GNU General Public License, version 2 or later. The program's menus and windows are in English."""
 
-release_notes = """Version 1.0.14: order forms no longer have to list your families. People can type the names they want to send to, and manot matches them on your computer: clear names are taken, and doubtful ones wait for you under "Typed names...". Choosing a family is easier with the mouse: an "Add to Chosen list" button and right-click menus. OK no longer takes the first match when several fit and you have not clicked one.
+release_notes = """Version 1.0.15: manot starts properly when Windows display scaling is above 100%; before, it could stop with a "Position range overflow" message. The on-screen Hebrew keyboard has its rows and letters in the order of an Israeli keyboard; before, they were upside down and reversed.
+Version 1.0.14: order forms no longer have to list your families. People can type the names they want to send to, and manot matches them on your computer: clear names are taken, and doubtful ones wait for you under "Typed names...". Choosing a family is easier with the mouse: an "Add to Chosen list" button and right-click menus. OK no longer takes the first match when several fit and you have not clicked one.
 Version 1.0.13: column titles such as "Last name" are no longer cut off at the sides. Otherwise manot looks and works as it did before, and your data files are unchanged.
 Version 1.0.12: no changes to the Microsoft Store version; this release adds installers for people who download manot outside the Store.
 Version 1.0.11: better Hebrew search. Hebrew and English spellings are matched letter by letter, so כהן finds Cohen, Kohen and Cohn but no longer every Hannah, and לוי finds Levi and Levy but no longer Leah.
