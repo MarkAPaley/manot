@@ -121,9 +121,8 @@ type
   private
     FImp: TTallyImport;
     FIndex: TSearchIndex;
-    FItems: array of record
-      Row, Item: Integer;  // Rows[Row].Typed[Item]
-    end;
+    FItems: array of record Row, Item: Integer;  // Rows[Row].Typed[Item]
+      end;
     lblSummary: TLabel;
     sgNames: TStringGrid;
     procedure AcceptClick(Sender: TObject);
@@ -717,9 +716,9 @@ begin
   lblSummary.Caption := Format('%d form(s) in the file; %d will be imported. '
     + 'Select a row and use the buttons below to change what happens to it.',
     [Length(FImp.Rows), nAct]);
-  if FImp.UnsettledInAll > 0 then
-    lblSummary.Caption := Format('%d form(s) in the file; %d will be '
-      + 'imported. %s to check first: use "Typed names...".',
+  if FImp.UnsettledInAll > 0 then lblSummary.Caption :=
+      Format('%d form(s) in the file; %d will be ' +
+      'imported. %s to check first: use "Typed names...".',
       [Length(FImp.Rows), nAct, Plural(FImp.UnsettledInAll,
       'typed name', 'typed names')]);
 end;
@@ -888,7 +887,7 @@ begin
   RowMenu.DoubleClick(@MatchClick);
 
   // Those to check first. The order then stays, so nothing moves about.
-  for Pass in Boolean do for r := 0 to High(FImp.Rows) do
+  for Pass in boolean do for r := 0 to High(FImp.Rows) do
       if FImp.Rows[r].Status <> isDuplicate then
         for k := 0 to High(FImp.Rows[r].Typed) do
           if FImp.Rows[r].Typed[k].Settled = Pass then
@@ -956,8 +955,8 @@ begin
       sgNames.Cells[3, i + 1] := s;
       sgNames.Cells[4, i + 1] := How;
     end;
-  if n = 0 then
-    lblSummary.Caption := 'Every name is settled. Choose... changes one.'
+  if n = 0 then lblSummary.Caption :=
+      'Every name is settled. Choose... changes one.'
   else
     lblSummary.Caption := Plural(n, 'name', 'names') +
       ' to check, marked with a "?". Accept the family shown, if any, ' +

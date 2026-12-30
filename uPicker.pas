@@ -341,8 +341,7 @@ end;
 procedure TPickerDlg.HitsMouseDown(Sender: TObject; Button: TMouseButton;
   Shift: TShiftState; X, Y: Integer);
 begin
-  if (Button = mbLeft) and (GridRowAt(sgHits, X, Y) > 0) then
-    FPointed := True;
+  if (Button = mbLeft) and (GridRowAt(sgHits, X, Y) > 0) then FPointed := True;
 end;
 
 procedure TPickerDlg.HitsSelection(Sender: TObject; aCol, aRow: Integer);

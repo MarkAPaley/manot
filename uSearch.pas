@@ -170,14 +170,14 @@ var
 
   procedure AddSurname(var E: TSearchEntry; const ASurname: String);
   var
-    W: TStringArray;
+    w: TStringArray;
     i: Integer;
   begin
-    W := NameWords(ASurname);
-    if Length(W) = 0 then Exit;
-    for i := 0 to High(W) do W[i] := MakeWord(W[i]).Text;
+    w := NameWords(ASurname);
+    if Length(w) = 0 then Exit;
+    for i := 0 to High(w) do w[i] := MakeWord(w[i]).Text;
     SetLength(E.Surnames, Length(E.Surnames) + 1);
-    E.Surnames[High(E.Surnames)] := W;
+    E.Surnames[High(E.Surnames)] := w;
   end;
 
 begin
@@ -222,8 +222,7 @@ begin
     Words := NameWords(Legal);
     if Pos(',', Legal) > 0 then
       AddSurname(FEntries[n], Copy(Legal, 1, Pos(',', Legal) - 1))
-    else if Length(Words) > 0 then
-      AddSurname(FEntries[n], Words[High(Words)]);
+    else if Length(Words) > 0 then AddSurname(FEntries[n], Words[High(Words)]);
     Map.AddObject(IntToStr(FEntries[n].ID), TObject(PtrInt(n)));
     H.Next;
   end;
@@ -251,8 +250,8 @@ begin
   A := AOwner.Own(AData.OpenReader(tbAddresses));
   while not A.EOF do
   begin
-    AddText(Streets, A.FieldByName('HHID').AsInteger, A.FieldByName('ADDR1').AsString +
-      ' ' + A.FieldByName('CITY').AsString);
+    AddText(Streets, A.FieldByName('HHID').AsInteger,
+      A.FieldByName('ADDR1').AsString + ' ' + A.FieldByName('CITY').AsString);
     A.Next;
   end;
   A.Close;
@@ -306,6 +305,28 @@ begin
     Result.Skel := DaitchMokotoff(AWord, False);
     Result.Nick := CanonicalNick(Result.Text);
   end;
+end;
+
+// Every word of one of the household's surnames is among AWords.
+function TSearchIndex.SurnameIn(const E: TSearchEntry;
+  const AWords: array of TSearchWord): Boolean;
+var
+  i, j, k: Integer;
+  Found: Boolean;
+begin
+  for i := 0 to High(E.Surnames) do
+  begin
+    Found := False;
+    for j := 0 to High(E.Surnames[i]) do
+    begin
+      Found := False;
+      for k := 0 to High(AWords) do if AWords[k].Text = E.Surnames[i][j] then
+          Found := True;
+      if not Found then Break;
+    end;
+    if Found then Exit(True);
+  end;
+  Result := False;
 end;
 
 destructor TSearchIndex.Destroy;
@@ -443,75 +464,6 @@ begin
   end;
 end;
 
-// Every word of one of the household's surnames is among AWords.
-function TSearchIndex.SurnameIn(const E: TSearchEntry;
-  const AWords: array of TSearchWord): Boolean;
-var
-  i, j, k: Integer;
-  Found: Boolean;
-begin
-  for i := 0 to High(E.Surnames) do
-  begin
-    Found := False;
-    for j := 0 to High(E.Surnames[i]) do
-    begin
-      Found := False;
-      for k := 0 to High(AWords) do
-        if AWords[k].Text = E.Surnames[i][j] then Found := True;
-      if not Found then Break;
-    end;
-    if Found then Exit(True);
-  end;
-  Result := False;
-end;
-
-// The names in a line typed on a form, without "the", "family", titles and
-// initials. AInitials: some were dropped, so the line said more than this.
-// APlural: it reads as a plural or possessive ("the Cohens", "Cohen's").
-function TypedNameWords(const AText: String;
-  out AInitials, APlural: Boolean): TStringArray;
-const
-  FILLERS = ' THE FAMILY FAM MR MRS MS MISS MX DR RABBI משפחת משפחה ';
-var
-  w: String;
-begin
-  Result := nil;
-  AInitials := False;
-  APlural := False;
-  for w in NameWords(StringReplace(AText, '’', '''', [rfReplaceAll])) do
-  begin
-    if UTF8UpperCase(w) = 'THE' then APlural := True;
-    if Pos(' ' + UTF8UpperCase(w) + ' ', FILLERS) > 0 then Continue;
-    if UTF8Length(w) < 2 then
-    begin
-      AInitials := True;
-      Continue;
-    end;
-    SetLength(Result, Length(Result) + 1);
-    Result[High(Result)] := w;
-  end;
-  if Length(Result) = 0 then Exit;
-  w := UTF8LowerCase(Result[High(Result)]);
-  if Copy(w, Length(w) - 1, 2) = '''s' then APlural := True;
-end;
-
-// "Cohens" and "Cohen's" -> "Cohen", "Katzes" -> "Katz"; '' if not a plural.
-function Singular(const AWord: String): String;
-var
-  s, Stem: String;
-begin
-  Result := '';
-  s := LowerCase(AWord);
-  if (Length(s) < 4) or (s[Length(s)] <> 's') then Exit;
-  if s[Length(s) - 1] = '''' then Exit(Copy(AWord, 1, Length(AWord) - 2));
-  Stem := Copy(s, 1, Length(s) - 2);
-  if (s[Length(s) - 1] = 'e') and ((Stem[Length(Stem)] in ['s', 'x', 'z']) or
-    (Copy(Stem, Length(Stem) - 1, 2) = 'ch') or
-    (Copy(Stem, Length(Stem) - 1, 2) = 'sh')) then
-    Exit(Copy(AWord, 1, Length(AWord) - 2));
-  Result := Copy(AWord, 1, Length(AWord) - 1);
-end;
-
 function HasLetter(const s: String): Boolean;
 var
   i: Integer;
@@ -549,6 +501,54 @@ begin
   if (Length(Result) = 11) and (Result[1] = '1') then Delete(Result, 1, 1);
 end;
 
+// "Cohens" and "Cohen's" -> "Cohen", "Katzes" -> "Katz"; '' if not a plural.
+function Singular(const AWord: String): String;
+var
+  s, Stem: String;
+begin
+  Result := '';
+  s := LowerCase(AWord);
+  if (Length(s) < 4) or (s[Length(s)] <> 's') then Exit;
+  if s[Length(s) - 1] = '''' then Exit(Copy(AWord, 1, Length(AWord) - 2));
+  Stem := Copy(s, 1, Length(s) - 2);
+  if (s[Length(s) - 1] = 'e') and
+    ((Stem[Length(Stem)] in ['s', 'x', 'z']) or
+    (Copy(Stem, Length(Stem) - 1, 2) = 'ch') or
+    (Copy(Stem, Length(Stem) - 1, 2) = 'sh')) then
+    Exit(Copy(AWord, 1, Length(AWord) - 2));
+  Result := Copy(AWord, 1, Length(AWord) - 1);
+end;
+
+// The names in a line typed on a form, without "the", "family", titles and
+// initials. AInitials: some were dropped, so the line said more than this.
+// APlural: it reads as a plural or possessive ("the Cohens", "Cohen's").
+function TypedNameWords(const AText: String;
+  out AInitials, APlural: Boolean): TStringArray;
+const
+  FILLERS = ' THE FAMILY FAM MR MRS MS MISS MX DR RABBI משפחת משפחה ';
+var
+  w: String;
+begin
+  Result := nil;
+  AInitials := False;
+  APlural := False;
+  for w in NameWords(StringReplace(AText, '’', '''', [rfReplaceAll])) do
+  begin
+    if UTF8UpperCase(w) = 'THE' then APlural := True;
+    if Pos(' ' + UTF8UpperCase(w) + ' ', FILLERS) > 0 then Continue;
+    if UTF8Length(w) < 2 then
+    begin
+      AInitials := True;
+      Continue;
+    end;
+    SetLength(Result, Length(Result) + 1);
+    Result[High(Result)] := w;
+  end;
+  if Length(Result) = 0 then Exit;
+  w := UTF8LowerCase(Result[High(Result)]);
+  if Copy(w, Length(w) - 1, 2) = '''s' then APlural := True;
+end;
+
 function TSearchIndex.HasSurname(const AText: String): Boolean;
 var
   Words: TStringArray;
@@ -569,8 +569,8 @@ begin
     SetLength(Coded, Length(Coded) + 1);
     Coded[High(Coded)] := MakeWord(One);
   end;
-  for k := 0 to High(FEntries) do
-    if SurnameIn(FEntries[k], Coded) then Exit(True);
+  for k := 0 to High(FEntries) do if SurnameIn(FEntries[k], Coded) then
+      Exit(True);
 end;
 
 function TSearchIndex.MatchTyped(const AText: String): TTypedMatch;
@@ -581,7 +581,7 @@ var
   Hits: TSearchHitArray;
   M: TTypedMatch;
 
-  // The best household with every word of AWords among its names.
+// The best household with every word of AWords among its names.
   function Match(const AWords: TStringArray): TTypedMatch;
   var
     Coded: array of TSearchWord;
@@ -591,7 +591,7 @@ var
     BestStatus: char;
   begin
     Result := Default(TTypedMatch);
-    Result.Query := String.Join(' ', AWords);
+    Result.Query := string.Join(' ', AWords);
     Coded := nil;
     SetLength(Coded, Length(AWords));
     for t := 0 to High(AWords) do Coded[t] := MakeWord(AWords[t]);
@@ -639,14 +639,11 @@ var
     Result.Sure := BestExact and BestSurname and (BestStatus = 'A') and
       (Best >= Next + 50);
     Result.Several := (Next > 0) and (Best < Next + 50);
-    if Result.Several then
-      Result.Why := 'several families fit: choose'
+    if Result.Several then Result.Why := 'several families fit: choose'
     else if BestExact and not BestSurname then
       Result.Why := 'no full surname typed'
-    else if BestExact and (BestStatus = 'M') then
-      Result.Why := 'moved away'
-    else if BestExact and (BestStatus = 'L') then
-      Result.Why := 'in mourning';
+    else if BestExact and (BestStatus = 'M') then Result.Why := 'moved away'
+    else if BestExact and (BestStatus = 'L') then Result.Why := 'in mourning';
   end;
 
 begin

@@ -195,18 +195,18 @@ var
 
   procedure Add(const AText: String; const AMatch: TTypedMatch);
   var
-    T: TTypedName;
+    t: TTypedName;
   begin
-    T := Default(TTypedName);
-    T.Text := AText;
-    T.Settled := AMatch.Sure;
-    T.How := AMatch.Why;
+    t := Default(TTypedName);
+    t.Text := AText;
+    t.Settled := AMatch.Sure;
+    t.How := AMatch.Why;
     // one of several is no suggestion: too easy to accept the wrong one
-    if not AMatch.Several then T.Suggest := AMatch.ID;
-    T.Query := AMatch.Query;
-    if AMatch.Sure then IntArrayAdd(T.IDs, AMatch.ID);
+    if not AMatch.Several then t.Suggest := AMatch.ID;
+    t.Query := AMatch.Query;
+    if AMatch.Sure then IntArrayAdd(t.IDs, AMatch.ID);
     SetLength(Result, Length(Result) + 1);
-    Result[High(Result)] := T;
+    Result[High(Result)] := t;
   end;
 
 begin
@@ -245,13 +245,12 @@ begin
     // A comma: "Cohen, David" is one family, "the Cohens, the Levys" two.
     AllSurnames := AIndex.HasSurname(Parts[0]);
     LaterSurname := False;
-    for k := 1 to High(Parts) do
-      if AIndex.HasSurname(Parts[k]) then LaterSurname := True
+    for k := 1 to High(Parts) do if AIndex.HasSurname(Parts[k]) then
+        LaterSurname := True
       else
         AllSurnames := False;
     if AllSurnames and not M.Sure and (M.ID = 0) or
-      (AllSurnames and (Length(Parts) > 2)) then
-      for k := 0 to High(Parts) do
+      (AllSurnames and (Length(Parts) > 2)) then for k := 0 to High(Parts) do
       begin
         M := AIndex.MatchTyped(Parts[k]);
         // A lone word may be a first name after its surname.
@@ -294,14 +293,13 @@ begin
   Result := Copy(Rows[ARow].Recipients);
   for k := 0 to High(Rows[ARow].Typed) do with Rows[ARow].Typed[k] do
       if Settled then for i := 0 to High(IDs) do
-          if not IntArrayContains(Result, IDs[i]) then
-            IntArrayAdd(Result, IDs[i]);
+          if not IntArrayContains(Result, IDs[i]) then IntArrayAdd(Result, IDs[i]);
 end;
 
 procedure TTallyImport.Analyze;
 var
   r, k, n: Integer;
-  Imp, h, P, G: TDbf;
+  Imp, h, p, G: TDbf;
   ImpOwner, HOwner, POwner, GOwner: specialize TOwned<TDbf>;
   SeenSubmit, SeenResp, EmailToHH, GroupNames: TStringList;
   SeenSubmitOwner, SeenRespOwner, EmailToHHOwner,
@@ -347,15 +345,15 @@ begin
     h.Next;
   end;
   h.Close;
-  P := POwner.Own(FData.OpenReader(tbPeople));
-  while not P.EOF do
+  p := POwner.Own(FData.OpenReader(tbPeople));
+  while not p.EOF do
   begin
-    if Trim(P.FieldByName('EMAIL').AsString) <> '' then
-      EmailToHH.Add(UTF8LowerCase(Trim(P.FieldByName('EMAIL').AsString)) +
-        '=' + P.FieldByName('HHID').AsString);
-    P.Next;
+    if Trim(p.FieldByName('EMAIL').AsString) <> '' then
+      EmailToHH.Add(UTF8LowerCase(Trim(p.FieldByName('EMAIL').AsString)) +
+        '=' + p.FieldByName('HHID').AsString);
+    p.Next;
   end;
-  P.Close;
+  p.Close;
   G := GOwner.Own(FData.OpenReader(tbGroups));
   while not G.EOF do
   begin
@@ -604,8 +602,8 @@ begin
       for k := 0 to High(Typed) do if not Typed[k].Settled then
         begin
           Inc(nLeftOut);
-          LeftOut := LeftOut + LineEnding + Format('%s (form of %s, row %d)',
-            [Typed[k].Text, Name, Row]);
+          LeftOut := LeftOut + LineEnding +
+            Format('%s (form of %s, row %d)', [Typed[k].Text, Name, Row]);
           // each in the log by itself, as a log line has room for few names
           FData.LogChange(tbImports, SenderID,
             'Typed name not matched, no order added: ' + Typed[k].Text);
@@ -645,10 +643,12 @@ begin
     + 'order(s) replaced, %d new household(s).',
     [nRows, nOrders, nReplaced, nNew]);
   FData.LogChange(tbImports, 0, ExtractFileName(FFileName) + ': ' + Result);
-  if nLeftOut > 0 then Result := Result + LineEnding + LineEnding +
-      Plural(nLeftOut, 'typed name was', 'typed names were') +
-      ' not matched, so no order was added for:' + LeftOut + LineEnding +
-      LineEnding + 'Enter these with New order. They are also in the Log.';
+  if nLeftOut > 0 then Result :=
+      Result + LineEnding + LineEnding + Plural(nLeftOut,
+      'typed name was', 'typed names were') +
+      ' not matched, so no order was added for:' + LeftOut +
+      LineEnding + LineEnding +
+      'Enter these with New order. They are also in the Log.';
 end;
 
 function TTallyImport.Cell(ARow: Integer; AField: TImportField;
@@ -695,8 +695,8 @@ begin
     then Map[ifDonatedBy] := c
     else if (Map[ifRecipients] < 0) and
       Has(h, ['send mishloach', 'send to these', 'recipients',
-      'families', 'who would you like', 'sending to'])
-    then Map[ifRecipients] := c
+      'families', 'who would you like', 'sending to']) then
+      Map[ifRecipients] := c
     else if (Map[ifGroups] < 0) and Has(h, ['group']) then Map[ifGroups] := c
     else if (Map[ifCap] < 0) and Has(h, ['go over', 'cap', 'limit']) then
       Map[ifCap] := c
@@ -795,8 +795,8 @@ var
   r: Integer;
 begin
   Result := 0;
-  for r := 0 to High(Rows) do
-    if Rows[r].Action in ['A', 'R', 'N'] then Inc(Result, Unsettled(r));
+  for r := 0 to High(Rows) do if Rows[r].Action in ['A', 'R', 'N'] then
+      Inc(Result, Unsettled(r));
 end;
 
 destructor TTallyImport.Destroy;

@@ -86,8 +86,7 @@ begin
   FList.OnContextPopup := @ContextPopup;
 end;
 
-procedure TRowMenu.AddCommand(const ACaption: String;
-  AOnClick: TNotifyEvent);
+procedure TRowMenu.AddCommand(const ACaption: String; AOnClick: TNotifyEvent);
 var
   Item: TMenuItem;
 begin
