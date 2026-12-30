@@ -474,3 +474,4 @@ everything printed take Hebrew as well as English.
 | `fonts/` | The six bundled fonts, `manot-fonts.css`, licences |
 | `tests/manottest.lpr` | Console tests |
 | `bundleme.sh` | Builds and packages a release (see Building) |
+| `publish-release.sh` | Checks a packaged release and publishes it on GitHub (`--dry-run` only checks) |
