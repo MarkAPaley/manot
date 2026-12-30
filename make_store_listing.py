@@ -1,24 +1,27 @@
 """Build the Partner Center Store listing import folder for manot.
 
-Adapted from pasmembersort's make_store_listing.py (itself from OpenWP's).
-Rows, IDs and types copy a real Partner Center export (Field / ID / Type
-are not to be changed). Writes UTF-8 with BOM, CRLF, every cell quoted,
-as the export does.
+The template is a real Partner Center export, store-listing/listing.csv:
+its rows, IDs and types are kept, the fields set below are filled in for
+en-us, and every other field keeps what the file holds. (myfi's script
+works the same way.) Without that file the script stops: get one from
+Partner Center (Export, on the page below) and save it there.
 
     python3 make_store_listing.py      (from src)
 
-writes store-listing/listing.csv, store-listing/screenshots/ (the
-captioned shots in images/store-screenshots/captioned/, which
+writes store-listing/listing.csv (the file it replaces, if different, is
+kept as store-listing-archive/listing-<time>.csv), store-listing/screenshots/
+(the captioned shots in images/store-screenshots/captioned/, which
 images/store-screenshots/make_captioned.sh makes; its SHOTS list gives
 their order and the Store's caption for each) and
-store-listing/images/store-logo-300.png (from images/manot-icon.svg):
-the store-listing folder is in src, and git ignores it. In Partner Center: the app's Store listing page -> Import
-and export Store listings -> Import, and choose the store-listing folder.
+store-listing/images/store-logo-300.png (from images/manot-icon.svg).
+git ignores both folders. In Partner Center: the app's Store listing page
+-> Import and export Store listings -> Import, and choose the
+store-listing folder.
 
 For each release, set release_notes and check the text and the
 screenshots against the program as it then is.
 """
-import csv, re, shutil, subprocess, sys
+import csv, io, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 here = Path(__file__).resolve().parent
@@ -30,7 +33,6 @@ shots_dir = out / "screenshots"
 images_dir = out / "images"
 ROOT = out.name  # paths in the CSV must start with the imported folder's name
 
-PATH_T = "Relative path (or URL to file in Partner Center)"
 
 # Must match the reserved app name in Partner Center exactly.
 title = "manot (Mishloach Manot Manager)"
@@ -123,6 +125,33 @@ if missing:
     sys.exit(f"missing in {shots_src}: {', '.join(missing)} "
              "(run images/store-screenshots/make_captioned.sh)")
 
+# The template, checked before anything is written.
+template = out / "listing.csv"
+if not template.is_file():
+    sys.exit(f"error: no {template}, the Partner Center export used as the template.\n"
+             "In Partner Center: Store listing page -> Import and export Store listings -> Export.")
+old_bytes = template.read_bytes()
+rows = list(csv.reader(io.StringIO(old_bytes.decode("utf-8-sig"), newline="")))
+if not rows or rows[0][:5] != ["Field", "ID", "Type (Type)", "default", "en-us"]:
+    sys.exit(f"error: {template} does not look like a Partner Center export")
+index = {r[0]: r for r in rows[1:] if r}
+
+values = {"Description": description, "ReleaseNotes": release_notes, "Title": title,
+          "ShortDescription": short_description, "DevStudio": dev_studio,
+          "CopyrightTrademarkInformation": copyright_, "AdditionalLicenseTerms": license_terms,
+          "StoreLogo300x300": f"{ROOT}/images/store-logo-300.png"}
+for i in range(10):
+    shown = i < len(screenshots)
+    values[f"DesktopScreenshot{i + 1}"] = f"{ROOT}/screenshots/{i + 1:02d}.png" if shown else ""
+    values[f"DesktopScreenshotCaption{i + 1}"] = screenshots[i][1] if shown else ""
+for i in range(20):
+    values[f"Feature{i + 1}"] = features[i] if i < len(features) else ""
+for i in range(7):
+    values[f"SearchTerm{i + 1}"] = search_terms[i] if i < len(search_terms) else ""
+unknown = [k for k in values if k not in index]
+if unknown:
+    sys.exit(f"error: {template} has no rows for {', '.join(unknown)}")
+
 shots_dir.mkdir(parents=True, exist_ok=True)
 images_dir.mkdir(parents=True, exist_ok=True)
 
@@ -131,70 +160,30 @@ logo = images_dir / "store-logo-300.png"
 subprocess.run(["inkscape", str(icon_svg), "--export-type=png", f"--export-filename={logo}",
                 "-w", "300", "-h", "300"], check=True, capture_output=True)
 
-rows = []  # (field, id, type, default, en-us)
-T = "Text"
-rows += [
-    ("Description", 2, T, "", description),
-    ("ReleaseNotes", 3, T, "", release_notes),
-    ("Title", 4, T, title, ""),
-    ("ShortTitle", 5, T, "", ""),
-    ("SortTitle", 6, T, "", ""),
-    ("VoiceTitle", 7, T, "", ""),
-    ("ShortDescription", 8, T, "", short_description),
-    ("DevStudio", 9, T, dev_studio, ""),
-    ("CopyrightTrademarkInformation", 12, T, copyright_, ""),
-    ("AdditionalLicenseTerms", 13, T, license_terms, ""),
-]
 for old in shots_dir.glob("*.png"):
     old.unlink()
-for i in range(10):
-    path = ""
-    if i < len(screenshots):
-        name = f"{i + 1:02d}.png"
-        shutil.copy2(shots_src / screenshots[i][0], shots_dir / name)
-        path = f"{ROOT}/screenshots/{name}"
-    rows.append((f"DesktopScreenshot{i + 1}", 100 + i, PATH_T, "", path))
-for i in range(10):
-    cap = screenshots[i][1] if i < len(screenshots) else ""
-    rows.append((f"DesktopScreenshotCaption{i + 1}", 150 + i, T, "", cap))
-for kind, base in (("Mobile", 200), ("Xbox", 300), ("Holographic", 400)):
-    for i in range(10):
-        rows.append((f"{kind}Screenshot{i + 1}", base + i, PATH_T, "", ""))
-    for i in range(10):
-        rows.append((f"{kind}ScreenshotCaption{i + 1}", base + 50 + i, T, "", ""))
-rows.append(("StoreLogo720x1080", 600, PATH_T, "", ""))
-rows.append(("StoreLogo1080x1080", 601, PATH_T, "", ""))
-rows.append(("StoreLogo300x300", 602, PATH_T, "", f"{ROOT}/images/{logo.name}"))
-rows.append(("OverrideLogosForWin10", 603, "True/False", "FALSE", ""))
-for name, id_ in [("StoreLogoOverride150x150", 604), ("StoreLogoOverride71x71", 605),
-                  ("PromoImage1920x1080", 606), ("PromoImage2400x1200", 607),
-                  ("XboxBrandedKeyArt584x800", 608), ("XboxTitledHero1920x1080", 609),
-                  ("XboxFeaturedPromo1080x1080", 610), ("OptionalPromo358x358", 611),
-                  ("OptionalPromo1000x800", 612), ("OptionalPromo414x180", 613)]:
-    rows.append((name, id_, PATH_T, "", ""))
-for i in range(20):
-    rows.append((f"Feature{i + 1}", 700 + i, T, "", features[i] if i < len(features) else ""))
-for i in range(11):
-    rows.append((f"MinimumHardwareReq{i + 1}", 800 + i, T, "", ""))
-for i in range(11):
-    rows.append((f"RecommendedHardwareReq{i + 1}", 850 + i, T, "", ""))
-for i in range(7):
-    rows.append((f"SearchTerm{i + 1}", 900 + i, T, "", search_terms[i] if i < len(search_terms) else ""))
-rows.append(("TrailerToPlayAtTopOfListing", 999, PATH_T, "", ""))
-for i in range(15):
-    rows.append((f"Trailer{i + 1}", 1000 + i, PATH_T, "", ""))
-for i in range(15):
-    rows.append((f"TrailerTitle{i + 1}", 1020 + i, T, "", ""))
-for i in range(15):
-    rows.append((f"TrailerThumbnail{i + 1}", 1040 + i, PATH_T, "", ""))
+for i, (name, _) in enumerate(screenshots):
+    shutil.copy2(shots_src / name, shots_dir / f"{i + 1:02d}.png")
 
-with open(out / "listing.csv", "w", encoding="utf-8-sig", newline="") as f:
-    w = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\r\n")
-    w.writerow(["Field", "ID", "Type (Type)", "default", "en-us"])
-    for r in rows:
-        w.writerow([r[0], str(r[1]), r[2], r[3], r[4]])
+changed = []
+for k, v in values.items():
+    r = index[k]
+    r += [""] * (5 - len(r))
+    if r[4] != v:
+        changed.append(k)
+        r[4] = v
+if changed:
+    archive = here / "store-listing-archive"
+    archive.mkdir(exist_ok=True)
+    kept = archive / f"listing-{time.strftime('%Y-%m-%d_%H%M%S')}.csv"
+    kept.write_bytes(old_bytes)
+    with open(template, "w", encoding="utf-8-sig", newline="") as f:
+        csv.writer(f, lineterminator="\r\n").writerows(rows)
+    print(f"Changed: {', '.join(changed)} (the old file is {kept.relative_to(here)})")
+else:
+    print("listing.csv already says all this; not rewritten.")
 
-print(f"{len(rows)} rows, description {len(description)} chars, "
+print(f"{len(rows) - 1} rows, description {len(description)} chars, "
       f"release notes {len(release_notes)} chars, {len(screenshots)} screenshots -> {out}")
 print(f"Privacy policy URL (Partner Center > Properties): {privacy_url}")
 if not screenshots:
