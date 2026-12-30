@@ -374,7 +374,7 @@ uses
 const
   // What kind of build this is, for the About box: WPO is defined by the
   // "... WPO Pass1/2" build modes (bundleme.sh), DEBUG by the Debug mode.
-  BUILD_KIND = {$IFDEF DEBUG}'[Debug build]'{$ELSE}{$IFDEF WPO}'[WPO build]'{$ELSE}'[Release build]'{$ENDIF}{$ENDIF};
+  BUILD_KIND = {$IFDEF DEBUG}'Debug build'{$ELSE}{$IFDEF WPO}'WPO build'{$ELSE}'Release build'{$ENDIF}{$ENDIF};
 
 procedure TRecordScrollBox.ScrollBy(DeltaX, DeltaY: Integer);
 begin
@@ -2031,9 +2031,15 @@ begin
 end;
 
 procedure TfrmMain.mnuAboutClick(Sender: TObject);
+var
+  Kind: String;
 begin
-  MessageDlg('manot ' + MANOT_VERSION + ' ' + BUILD_KIND + LE +
-    'Mishloach Manot fundraiser manager.' + LE + LE +
+  // The Store package holds the same manot.exe as the installer and the zip,
+  // so only Windows can tell them apart.
+  Kind := BUILD_KIND;
+  if RunningAsStoreApp then Kind := Kind + ', Microsoft Store package';
+  MessageDlg('manot ' + MANOT_VERSION + ' [' + Kind + ']' +
+    LE + 'Mishloach Manot fundraiser manager.' + LE + LE +
     'Copyright (C) 2026 Mark A Paley.' + LE +
     'Free software under the GNU General Public License, version 2 or later.' +
     LE + 'Built with Lazarus, FreePascal and TDbf.' + LE + LE +
