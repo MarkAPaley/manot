@@ -33,7 +33,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, Buttons, ExtCtrls,
-  Grids, db, DBCtrls, DBGrids;
+  Grids, db, DBCtrls, DBGrids, uMUtils;
 
 // The Hebrew letter AKey gives on an Israeli keyboard, or AKey itself.
 function HebrewKey(const AKey: String): String;
@@ -100,8 +100,10 @@ var
   begin
     Result := TSpeedButton.Create(Self);
     Result.Parent := AParent;
-    Result.Align := alRight;
+    Result.Align := alLeft;
     Result.Width := AWidth;
+    // after the keys already there; equal positions would reverse them
+    Result.Left := PLACE_LAST + AParent.ControlCount;
     Result.Caption := ACaption;
     Result.Hint := AHint;
     Result.ShowHint := True;
@@ -118,7 +120,8 @@ var
     Result.Height := KEY_SIZE;
     Result.BevelOuter := bvNone;
     Result.BorderSpacing.Left := AIndent;
-    Result.Top := 10000;  // below the rows already there
+    // below the rows already there; equal positions would reverse them
+    Result.Top := PLACE_LAST + ControlCount;
   end;
 
 begin
@@ -137,21 +140,20 @@ begin
     for k := 1 to Length(ROWS[r]) do
     begin
       Key := ROWS[r][k];
-      B := AddKey(Row, HebrewKey(Key), 'The ' + UpperCase(Key) +
+      AddKey(Row, HebrewKey(Key), 'The ' + UpperCase(Key) +
         ' key types this in the Hebrew name.', KEY_SIZE, 0);
-      B.Align := alLeft;
-      B.Left := 10000;  // after the keys already there
     end;
   end;
-  // space, a hyphen, geresh and gershayim (in abbreviations), and Backspace
-  Row := AddRow(0);
-  AddKey(Row, '⌫', 'Delete the letter before the cursor (Backspace).',
-    70, 1);
+  // gershayim and geresh (in abbreviations), a hyphen, space and Backspace,
+  // set in so that the row ends at the right edge
+  Row := AddRow(49);
+  AddKey(Row, '״', 'Gershayim.', KEY_SIZE, 0);
+  AddKey(Row, '׳', 'Geresh.', KEY_SIZE, 0);
+  AddKey(Row, '-', 'A hyphen.', KEY_SIZE, 0);
   B := AddKey(Row, 'Space', 'A space.', 200, 0);
   B.Font.Size := 11;
-  AddKey(Row, '-', 'A hyphen.', KEY_SIZE, 0);
-  AddKey(Row, '׳', 'Geresh.', KEY_SIZE, 0);
-  AddKey(Row, '״', 'Gershayim.', KEY_SIZE, 0);
+  AddKey(Row, '⌫', 'Delete the letter before the cursor (Backspace).',
+    70, 1);
   ClientWidth := 10 * KEY_SIZE + INDENTS[1] + 2 * BorderWidth;
   ClientHeight := 4 * KEY_SIZE + 2 * BorderWidth;
   Screen.AddHandlerActiveControlChanged(@ActiveControlChanged);

@@ -129,7 +129,7 @@ begin
   edtSearch.BorderSpacing.Right := 6;
   edtSearch.OnChange := @DoSearch;
   edtSearch.OnKeyDown := @SearchKeyDown;
-  edtSearch.Top := 100000; // below the hint
+  edtSearch.Top := PLACE_LAST; // below the hint
   // a Clear button (a broom) at its right, as by the main window's search box
   AddClearButton(edtSearch, 'Clear the box, to look for another household.',
     @ClearClick);

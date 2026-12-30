@@ -31,6 +31,13 @@ interface
 uses
   Classes, SysUtils;
 
+const
+  // Top or Left for a new aligned control that belongs after its siblings: the
+  // LCL orders them by position, then moves them to where they really go. Keep
+  // it small. Windows display scaling multiplies it (by up to 5), and the LCL
+  // raises "Position range overflow" for a position above 32767.
+  PLACE_LAST = 5000;
+
 type
   { TFilePath (from filey's uManagedUtils, trimmed to what manot needs).
     Joins a directory and a file name with exactly one correct separator. }

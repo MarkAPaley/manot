@@ -187,17 +187,16 @@ end;
 // earlier alTop/alBottom ones, right of the earlier alLeft ones, and left of
 // the earlier alRight ones (so buttons read [Save] [Cancel]). Without this
 // the LCL stacks each new control in front of the previous ones.
-var
-  GPlaceSeq: Integer = 0;
-
 procedure PlaceLast(AControl: TControl);
+var
+  n: Integer;
 begin
   // Strictly increasing positions; equal ones would be ordered arbitrarily.
-  Inc(GPlaceSeq);
+  n := AControl.Parent.ControlCount;
   case AControl.Align of
-    alTop, alBottom: AControl.Top := 100000 + GPlaceSeq;
-    alLeft: AControl.Left := 100000 + GPlaceSeq;
-    alRight: AControl.Left := 50000 - GPlaceSeq;
+    alTop, alBottom: AControl.Top := PLACE_LAST + n;
+    alLeft: AControl.Left := PLACE_LAST + n;
+    alRight: AControl.Left := PLACE_LAST - n;
   end;
 end;
 

@@ -252,7 +252,30 @@ begin
   Result.AutoWrap := True;
   Result.AutoSize := True;
   Result.BorderSpacing.Around := 2;
-  Result.Top := 100000;
+  Result.Top := PLACE_LAST;
+end;
+
+// A captioned box stacked under the previous one; controls go into the
+// wrapping panel it returns.
+function GroupBox(AParent: TWinControl; const ACaption: String): TFlowPanel;
+var
+  G: TGroupBox;
+begin
+  G := TGroupBox.Create(AParent.Owner);
+  G.Top := PLACE_LAST + AParent.ControlCount * 10;
+  // keeps creation order under alTop
+  G.Parent := AParent;
+  G.Caption := ACaption;
+  G.Align := alTop;
+  G.AutoSize := True;
+  G.BorderSpacing.Around := 6;
+  Result := TFlowPanel.Create(AParent.Owner);
+  Result.Parent := G;
+  Result.Align := alTop;
+  Result.BevelOuter := bvNone;
+  Result.AutoWrap := True;
+  Result.AutoSize := True;
+  Result.BorderSpacing.Around := 4;
 end;
 
 function MakeButton(AParent: TWinControl; const ACaption: String;
@@ -317,32 +340,6 @@ end;
 function Stamped(const ABase: String): String;
 begin
   Result := ABase + '-' + FormatDateTime('yyyymmdd-hhnnss', Now);
-end;
-
-var
-  PlaceSeq: Integer = 0;
-
-// A captioned box stacked under the previous one; controls go into the
-// wrapping panel it returns.
-function GroupBox(AParent: TWinControl; const ACaption: String): TFlowPanel;
-var
-  G: TGroupBox;
-begin
-  G := TGroupBox.Create(AParent.Owner);
-  Inc(PlaceSeq);
-  G.Top := 100000 + PlaceSeq * 10; // keeps creation order under alTop
-  G.Parent := AParent;
-  G.Caption := ACaption;
-  G.Align := alTop;
-  G.AutoSize := True;
-  G.BorderSpacing.Around := 6;
-  Result := TFlowPanel.Create(AParent.Owner);
-  Result.Parent := G;
-  Result.Align := alTop;
-  Result.BevelOuter := bvNone;
-  Result.AutoWrap := True;
-  Result.AutoSize := True;
-  Result.BorderSpacing.Around := 4;
 end;
 
 { ---------------------------------------------------------------------------
@@ -966,8 +963,7 @@ begin
   MakeButton(G, 'Check a file against the archive...', @VerifyClick);
 
   lblLast := TLabel.Create(Self);
-  Inc(PlaceSeq);
-  lblLast.Top := 100000 + PlaceSeq * 10;
+  lblLast.Top := PLACE_LAST + Box.ControlCount * 10;
   lblLast.Parent := Box;
   lblLast.Align := alTop;
   lblLast.WordWrap := True;

@@ -513,7 +513,7 @@ begin
   Split.Name := 'splCards';  // remembered between sessions (uSplitters)
   Split.Parent := Self;
   Split.Align := alLeft;
-  Split.Left := 10000;
+  Split.Left := PLACE_LAST;
 
   pcEdit := TPageControl.Create(Self);
   pcEdit.Parent := PLeft;
