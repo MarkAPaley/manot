@@ -1,6 +1,6 @@
 /* manot - assets/manot-cards.js
 
-   Copyright (C) 2026 Mark A Paley
+   Copyright (C) 2026–2027 Mark A Paley
    GNU General Public License, version 2 or later (see license.txt).
 
    Runs inside every card page manot writes (uCards.pas), after the bundled

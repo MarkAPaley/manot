@@ -1,6 +1,6 @@
 program samplegen;
 { manot - samplegen.lpr
-  Copyright (C) 2026 Mark A Paley. GNU GPL version 2 or later.
+  Copyright (C) 2026–2027 Mark A Paley. GNU GPL version 2 or later.
 
   Regenerates the files in samples/ from the demo congregation, through the
   same routines the program's menus and buttons call:

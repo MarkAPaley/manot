@@ -1,6 +1,6 @@
 { manot - uMain.pas
 
-Copyright (C) 2026 Mark A Paley
+Copyright (C) 2026–2027 Mark A Paley
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -2040,7 +2040,7 @@ begin
   if RunningAsStoreApp then Kind := Kind + ', Microsoft Store package';
   MessageDlg('manot ' + MANOT_VERSION + ' [' + Kind + ']' +
     LE + 'Mishloach Manot fundraiser manager.' + LE + LE +
-    'Copyright (C) 2026 Mark A Paley.' + LE +
+    'Copyright (C) 2026–2027 Mark A Paley.' + LE +
     'Free software under the GNU General Public License, version 2 or later.' +
     LE + 'Built with Lazarus, FreePascal and TDbf.' + LE + LE +
     'Search uses Daitch-Mokotoff Soundex (Mokotoff and ' +

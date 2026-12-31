@@ -37,7 +37,7 @@ ROOT = out.name  # paths in the CSV must start with the imported folder's name
 # Must match the reserved app name in Partner Center exactly.
 title = "manot (Mishloach Manot Manager)"
 dev_studio = "Mark A Paley Software"
-copyright_ = "Copyright (C) 2026 Mark A. Paley"
+copyright_ = "Copyright (C) 2026–2027 Mark A. Paley"
 license_terms = "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html"
 # Partner Center asks for this on the Properties page, not in the listing CSV.
 # It is PRIVACY.md, published as a public gist (update the gist when PRIVACY.md changes).
